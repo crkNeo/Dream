@@ -79,7 +79,7 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 
 ## 重做美術圖
 
-圖由 `tools/bake/` 的程式產生：`models.py` 是房子、樹和物件，`ground.py` 是地面，`hero.py` 是主角，`figure.py` 是怪物，`skills.py` 是牙齒和技能圖示，`boss.py` 是王。改完執行 `ground.py`、`bake_scene.py` 或 `bake_figures.py`。檔案裡的路徑目前是雲端用的，要在自己的電腦執行得先改掉。
+圖由 `tools/bake/` 的程式產生：`models.py` 是房子、樹和物件，`ground.py` 是地面，`hero.py` 是主角，`figure.py` 是怪物，`skills.py` 是牙齒和技能圖示，`boss.py` 是王。`ines.py` 是 Ines，`shop.py` 是鋪子，`portraits.py` 處理立繪，`sound.py` 是音效。C 的部分第一次執行會自動編譯，需要 gcc 和 Python 的 numpy、pillow、opencv-python、cairocffi。怎麼執行見[交接日誌](docs/交接日誌.md)的「美術工具」。
 
 ## 資料夾
 
@@ -109,6 +109,8 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 
 ## 文件
 
+- [CLAUDE.md](CLAUDE.md)：給 Claude Code 的說明
+- [交接日誌](docs/交接日誌.md)：做到哪、下一步、還沒定案的事
 - [GDD](docs/GDD.md)：實作規格
 - [設計文件](docs/設計文件.md)：故事與規則的由來
 - [任務進度表](docs/任務進度表.md)：81 項任務與里程碑

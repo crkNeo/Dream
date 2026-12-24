@@ -1,10 +1,9 @@
 """把所有立體物件和地面烤成圖集。輸出 albedo／normal／data／extra／blocks 與 ground_*、cliff_*。"""
-import sys,json,os,time,numpy as np
-sys.path.insert(0,'/home/claude/maps')
+import sys,json,os,re,time,native,numpy as np
 from models import *
 import ground as G
 from PIL import Image
-OUT=sys.argv[1] if len(sys.argv)>1 else '/mnt/user-data/outputs/Dream/art/chased/'
+OUT=sys.argv[1] if len(sys.argv)>1 else str(native.ART/'chased')+'/'
 CAR_COLORS=('a84e64','4f7fa6','b8b4bc','5f8c74')
 def rects(cells):
     L=set(cells);R=[]
@@ -18,9 +17,12 @@ def rects(cells):
         R.append((x,y,x1-x+1,y1-y+1))
     return R
 def sizes():
-    from defs import D
+    """地塊檔裡用到哪幾種大小的房子，直接從 data/dreams/chased/ 讀。"""
     S=set()
-    for *_,r in D['chased']['chunks']:
+    for f in sorted((native.ROOT/'data/dreams/chased').glob('*.tres')):
+        m=re.search(r'^layout = "([^"]*)"',f.read_text(encoding='utf-8'),re.M)
+        if not m: continue
+        r=m[1].split('\n')
         for x,y,w,h in rects([(x,y) for y,row in enumerate(r) for x,s in enumerate(row) if s=='#']): S|={(w,h),(h,w)}
     return sorted(S)
 def layers(o):

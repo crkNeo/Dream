@@ -1,10 +1,10 @@
-"""鋪子：右邊是櫃台正對大門的店面，左邊用木框隔出諮詢室。先編譯 room.c，再執行 python3 shop.py。
+"""鋪子：右邊是櫃台正對大門的店面，左邊用木框隔出諮詢室。執行 python3 shop.py。
 輸出夜晚、傳送門打開、天亮三種光。"""
 import sys,math,random,json,ctypes,numpy as np
 from PIL import Image
-import rt;from rt import *
+import native,rt;from rt import *
 X,Y,Z=304,204,92;W,H,OX,OY=640,360,270,98;WALL=104
-room=ctypes.CDLL('/home/claude/shop/libroom.so');LT=np.dtype([('p','f4',3),('c','f4',3),('r','f4'),('power','f4'),('dir','f4',3),('spot','f4')]);assert LT.itemsize==room.lsize()
+room=native.load('room');LT=np.dtype([('p','f4',3),('c','f4',3),('r','f4'),('power','f4'),('dir','f4',3),('spot','f4')]);assert LT.itemsize==room.lsize()
 WOOD,WOOD2,DARK,BRASS,PAPER,GREEN,PLASTER='7d5236','5f3b29','3b2620','c9a050','eadcb8','2f5a4c','40605a'
 def rug(m,x0,x1,y0,y1): m.box(x0,x1,y0,y1,0,.7,'6b2638','PLAIN',rough=.98);[m.box(x0+a,x1-a,y0+a,y1-a,.7,.7+.12*(i+1),c,'PLAIN',rough=.98) for i,(a,c) in enumerate(((4,'c79a58'),(6,'7f2f42'),(14,'c79a58'),(15.5,'2f4a50')))]
 def lamp(m,x,y,z,col='2f8a6a'): # 櫃台的綠罩燈
@@ -84,7 +84,7 @@ def shoot(m,mode,rays=14):
     if mode=='dawn': s=(g[...,9]>.2)&(alb[...,2]>alb[...,0]*1.2);alb[s]=alb[s]*np.array([.0,.0,.0])+np.array([.93,.62,.50])*(.75+.5*alb[s].mean(1)[:,None])
     return tone(alb,g,o,mode),g,ids
 def save(name,rgb,a): Image.fromarray(np.dstack([np.clip(rgb*255,0,255),a*255]).astype('uint8')).save(OUT+name+'.png')
-OUT='/mnt/user-data/outputs/Dream/art/shop/'
+OUT=str(native.ART/'shop')+'/'
 def main(modes=('night','open','dawn')):
     info={}
     for mode in modes:

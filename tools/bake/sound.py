@@ -1,4 +1,4 @@
-"""暫用音效：全部用程式合成。執行：python3 sound.py 輸出資料夾"""
+"""暫用音效：全部用程式合成。執行：python3 sound.py ../../art/sound"""
 import sys,wave,numpy as np
 R=44100;rn=np.random.RandomState(3)
 def save(n,x): x=np.clip(x/np.abs(x).max()*.8,-1,1);w=wave.open(f'{sys.argv[1]}/{n}.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(R);w.writeframes((x*32767).astype('<i2').tobytes());w.close()

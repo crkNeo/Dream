@@ -1,14 +1,16 @@
-"""把立體模型轉成 8 方向像素動作圖。用法：python tools/bake_figures.py（需要 numpy、pillow）"""
+"""把立體模型轉成 8 方向像素動作圖。用法：python3 bake_figures.py [輸出資料夾] [只烤哪幾個，例如 hero ines]"""
 import math,json,sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
 import figure as F
-import hero as H  # 先編譯：gcc -O3 -ffast-math -fopenmp -shared -fPIC -o libsdf.so sdf.c -lm
-OUT=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parent.parent/'art'/'figures'
+import hero as H
+OUT=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[2]/'art'/'figures'
 COLUMNS=44
 F.FIRE=F.t('ffe9a0')
+ONLY=sys.argv[2:]
 def sheet(name,cell,actions,draw):
+    if ONLY and name not in ONLY and name!='steps': return
     F.CELL[:]=cell;P=cell[0];col=min(COLUMNS,4096//P);frames=[];info={};lamps={}
     for act,count,loops,extra in actions:
         info[act]=[len(frames)//8,count,loops]
@@ -47,3 +49,5 @@ if __name__=='__main__':
     sheet('beast',[80,40,58],[('idle',4,True,()),('walk',8,True,()),('windup',5,False,(True,)),('strike',6,True,(True,)),('stagger',3,False,())],lambda a,*r:F.beast_frame({'windup':'wind','strike':'rush','stagger':'stag'}.get(a,a),*r))
     sheet('thrower',[92,48,72],S,lambda a,*r:F.mob_frame(F.thrower,G.get(a,a),*r))
     sheet('keeper',[116,58,96],[('idle',6,True,()),('walk',8,True,()),('windup',6,False,()),('strike',4,False,()),('swing',5,False,(True,)),('stagger',3,False,())],lambda a,*r:F.mob_frame(F.keeper,G.get(a,a),*r))
+    import ines as I
+    sheet('ines',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('talk',6,True,()),('sleep',6,True,())],I.sprite)

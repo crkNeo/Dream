@@ -1,5 +1,6 @@
 import ctypes,numpy as np,math,random
-lib=ctypes.CDLL('/home/claude/v2/librt_px.so')
+import native
+lib=native.load('rt')
 M={k:i for i,k in enumerate('PLAIN SIDING BRICK SHINGLE PLANK METAL GLASS WINDOW BARK LEAF STONE PAINT RUBBER STUCCO GLOW CORRUG SOIL ROCKW ASPHALT CONC SAND DIRT'.split())}
 DT=np.dtype([('type','i4'),('np','i4'),('mat','i4'),('grp','i4'),('pl','f4',(12,4)),('a','f4',3),('b','f4',3),('ra','f4'),('rb','f4'),('col','f4',3),('col2','f4',3),('rough','f4'),('metal','f4'),('emis','f4'),('sway','f4'),('seed','f4'),('weight','f4'),('c','f4',3),('br','f4')])
 assert DT.itemsize==lib.psize(),(DT.itemsize,lib.psize())

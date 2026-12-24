@@ -30,4 +30,5 @@ exit /b 0
 :failed
 echo FAILED
 echo See tests\output\result.txt and run.log
-pause
+if not defined NO_PAUSE pause
+exit /b 1

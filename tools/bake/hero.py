@@ -2,7 +2,8 @@
 import ctypes,numpy as np,math,random,os
 from PIL import Image
 import cv2
-lib=ctypes.CDLL(os.path.join(os.path.dirname(os.path.abspath(__file__)),'libsdf.so'));cf=ctypes.c_float
+import native
+lib=native.load('sdf');cf=ctypes.c_float
 DT=np.dtype([('type','i4'),('grp','i4'),('op','i4'),('mat','i4'),('a','f4',3),('b','f4',3),('ra','f4'),('rb','f4'),('k','f4'),('onion','f4'),('col','f4',3),('col2','f4',3)]);assert DT.itemsize==lib.sz()
 hx=lambda h:[int(h[i:i+2],16)/255 for i in(0,2,4)]
 V=lambda *a:np.array(a,float)

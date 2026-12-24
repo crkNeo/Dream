@@ -1,7 +1,7 @@
 """Ines：夜班護理師。沿用主角的骨架，換身形、制服、外套、髮型和紅鞋。"""
 import math,random,numpy as np,cv2
-import hero3 as H
-from hero3 import V,Rig,ik,hx
+import hero as H
+from hero import V,Rig,ik,hx
 SKIN,SK2='c98f6c','a9705a';HAIR,HAIR2='5a2f33','7d444a';SC,SC2='4f7d9c','3d6582';CA,CA2='cdb48e','a98f69';RED,RED2='b0323f','d0606a'
 REST=dict(z=0,lean=.04,tw=0,hp=.12,hy=0,legs=((1.2,0),(-1.0,0)),RH=(6.6,-3.0,25.5),LH=(6.9,2.6,26.6),flap=0,sway=0,eyes='open',mouth=0,sit=0,cup=0)
 def build(look='ines',game=False,**pose):
@@ -76,8 +76,3 @@ def sprite(act,k,yaw,cell=(104,52,82)):
     a,b=H.build,H.pose;H.build,H.pose=build,pose
     try: return H.sprite(act,k,yaw,cell)[:2]
     finally: H.build,H.pose=a,b
-HP={16:1.6,28:1.2,21:1.3,22:1.3,38:1.3,12:4.0,11:1.6,14:2.0,15:1.5,17:1.6}
-def bust(who,W,Ht,S,yaw,cz=46,cx=.5,cy=.55,ss=6,el=.10,**q):
-    """半身像：和場上的小人用同一套分階上色，只是放大來畫。"""
-    b=build if who=='ines' else H.build;r,m,_=b(**({} if who=='ines' else {'look':'camel'}),**q);RT=H.turn(yaw);o=H.shoot(r,S*ss,W*ss,Ht*ss,W*ss*cx,Ht*ss*cy+cz*S*ss*math.cos(el),RT,el)
-    A,_,D,G,C=H.pixels(o,ss,W,Ht,HP);H.rim(A,None,C);return A

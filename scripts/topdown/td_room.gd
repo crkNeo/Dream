@@ -1,0 +1,692 @@
+class_name TdRoom
+extends Node2D
+## 斜俯視測試：一張小地圖，打倒守門的敵人後從門離開。
+
+signal enemy_fell(enemy: TdEnemy)
+
+const REPATH_TIME := 0.25
+const BUILD_BUDGET_MS := 8
+## 恐慌能傳多遠。
+const SPREAD_REACH := 96.0
+const MAX_THREADS := 5
+## 隔多久以內的命中算同一個數字。
+const MERGE_TIME := 0.12
+## 怪的輪廓邊光。
+const ENEMY_EDGE := Vector3(0.13, 0.08, 0.3)
+## 王比較高大，邊光亮一點才不會融進夜色。
+const BOSS_EDGE := Vector3(0.42, 0.2, 0.6)
+## 追擊時主角的描邊。
+const CHASE_EDGE := Vector3(0.75, 0.22, 1.0)
+const HERO := preload("res://art/figures/hero.tres")
+const SHADE := preload("res://art/figures/shade.tres")
+const BEAST := preload("res://art/figures/beast.tres")
+const GUARD := preload("res://art/figures/guard.tres")
+const STEPS := preload("res://art/figures/steps.tres")
+const SHEETS := {
+	TdEnemy.Kind.SHADE: SHADE,
+	TdEnemy.Kind.BEAST: BEAST,
+	TdEnemy.Kind.GUARD: GUARD,
+	TdEnemy.Kind.THROWER: preload("res://art/figures/thrower.tres"),
+	TdEnemy.Kind.KEEPER: preload("res://art/figures/keeper.tres"),
+}
+
+@export var first_seed := 0
+@export var themes: Array[DreamTheme] = []
+
+var shards := 0
+var kills := 0
+var elapsed := 0.0
+var finished := false
+var is_building := false
+## 正在王的場地。
+var is_arena := false
+var boss: TdBoss
+var has_failed := false
+var dream_index := 0
+var theme: DreamTheme
+var guard: TdEnemy
+## 接了委託才有。直接開這個場景就是測試用的跑圖。
+var story: TdStory
+var markers: Array[TdMarker] = []
+var exit_marker: TdMarker
+
+var _map_seed := 0
+var _build_token := 0
+var _failures := 0
+var _camera_at := Vector2.ZERO
+var _repath_left := 0.0
+var _down_time := 0.0
+var _jolt := 0.0
+var _veil := 0.0
+var _next_refusal := 0.0
+var _hit_labels: Dictionary[int, FloatingText] = {}
+
+@onready var map: TdMap = $Map
+@onready var world: Node2D = $World
+@onready var player: TdPlayer = $World/Player
+@onready var camera: Camera2D = $Camera
+@onready var hud: TdHud = $Ui/Hud
+@onready var lights: DreamLights = $Lights
+@onready var fog: DreamFog = $Fog
+@onready var effects: TdEffects = $Effects
+@onready var post: CanvasLayer = $Post
+
+
+## 主角的技能要在他準備好之前決定。
+func _enter_tree() -> void:
+	if not Story.is_dreaming():
+		return
+	var hero := get_node("World/Player") as TdPlayer
+	hero.has_shoes = Story.has_shoes
+	if not Story.has_chase:
+		# 還沒收押 Ines 的夢，E 先放耳語迷魂。
+		hero.loadout = hero.loadout.duplicate()
+		hero.loadout[2] = hero.bench[0]
+		hero.bench = []
+
+
+func _ready() -> void:
+	hud.room = self
+	fog.material = lights.fog_material
+	lights.set_enabled(true)
+	effects.world = world
+	effects.lights = lights
+	effects.map = map
+	player.swung.connect(_on_player_swung)
+	player.map = map
+	player.damaged.connect(_on_player_damaged)
+	player.dodged_attack.connect(func() -> void: _pop(player, "閃過", Color(0.5, 0.95, 0.8), 12))
+	player.attack_landed.connect(_on_attack_landed)
+	player.skill_used.connect(_on_skill_used)
+	player.skill_released.connect(_on_skill_released)
+	player.skill_refused.connect(_on_skill_refused)
+	player.shadow_grabbed.connect(func(enemy: TdEnemy) -> void: effects.fear.grab(enemy.ground))
+	player.chase_finished.connect(_on_chase_finished)
+	player.whisper_begun.connect(_on_whisper_begun)
+	player.whispered.connect(effects.love.whisper)
+	player.hopped.connect(_on_player_hopped)
+	player.tooth_broke.connect(effects.fear.chip)
+	if Story.is_dreaming():
+		story = TdStory.new(self)
+		add_child(story)
+		story.begin()
+	else:
+		build(first_seed if first_seed != 0 else randi())
+
+
+## 分步產生地圖，期間畫面顯示「入夢中」。
+func build(map_seed: int) -> void:
+	_build_token += 1
+	var token := _build_token
+	theme = themes[dream_index]
+	is_arena = false
+	has_failed = false
+	is_building = true
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	var layout := DreamLayout.new()
+	layout.begin(theme, map_seed)
+	while not layout.step(BUILD_BUDGET_MS):
+		await get_tree().process_frame
+		if token != _build_token:
+			return
+	if layout.error != "":
+		_failures += 1
+		if _failures < 4:
+			build(map_seed + 1)
+		else:
+			_failures = 0
+			has_failed = true
+			if story != null:
+				story.give_up()
+		return
+	_failures = 0
+	_apply(layout, map_seed)
+
+
+## 直接進王的場地。
+func build_arena(map_seed: int) -> void:
+	# 先確認有場地，才能打斷正在產生的地圖，不然會永遠停在「入夢中」。
+	if themes[dream_index].arena == null:
+		if not is_building:
+			_pop(player, "這個夢還沒有王", Color(0.8, 0.78, 0.9), 12)
+		return
+	_build_token += 1
+	theme = themes[dream_index]
+	var layout := DreamLayout.new()
+	layout.build_arena(theme, theme.arena, map_seed)
+	_apply(layout, map_seed)
+	is_arena = true
+	boss = _swap_guard_for_boss()
+
+
+## 一次算完，給自動檢查用。
+func build_now(map_seed: int) -> void:
+	_build_token += 1
+	theme = themes[dream_index]
+	var layout := DreamLayout.new()
+	layout.begin(theme, map_seed)
+	layout.finish()
+	_apply(layout, map_seed)
+
+
+func _apply(layout: DreamLayout, map_seed: int) -> void:
+	if layout.error != "":
+		push_error("夢境地圖產生失敗：%s" % layout.error)
+		return
+	is_building = false
+	is_arena = false
+	boss = null
+	_map_seed = map_seed
+	Feel.reset()
+	for child: Node in world.get_children():
+		if child != player:
+			world.remove_child(child)
+			child.queue_free()
+	markers.clear()
+	_hit_labels.clear()
+	shards = 0
+	kills = 0
+	elapsed = 0.0
+	_next_refusal = 0.0
+	finished = false
+	_down_time = 0.0
+	_repath_left = 0.0
+	RenderingServer.set_default_clear_color(theme.sky)
+	var has_art := theme.atlas != null
+	map.apply(layout, theme, lights.ground_material if has_art else null)
+	show_air(has_art and lights.is_enabled)
+	effects.clear()
+	player.revive_at(TdMap.cell_center(map.start_cell))
+	world.process_mode = Node.PROCESS_MODE_INHERIT
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = map_seed + 1
+	if has_art:
+		DreamScenery.new().build(layout, theme, lights, world, player)
+	else:
+		for y: int in map.size.y:
+			for x: int in map.size.x:
+				_add_prop(Vector2i(x, y))
+	player.dress(HERO, lights.figure_material(HERO, has_art))
+	var nearest := _nearest_pack(layout)
+	for cell: Vector2i in layout.pack_cells:
+		for kind: TdEnemy.Kind in _pick_pack(rng, cell == nearest):
+			_spawn_enemy(_spot_near(rng, cell), kind)
+	for cell: Vector2i in layout.shard_cells:
+		_add_marker(TdMap.cell_center(cell), false)
+	guard = _spawn_enemy(TdMap.cell_center(layout.guard_cell), TdEnemy.Kind.GUARD)
+	exit_marker = _add_marker(TdMap.cell_center(map.exit_cell), true)
+	_camera_at = player.position
+	camera.position = player.position
+	_update_lights(0.0)
+	hud.minimap.map = map
+	hud.minimap.queue_redraw()
+
+
+## 霧和最後的光暈。灰模用不到。
+func show_air(value: bool) -> void:
+	fog.visible = value
+	post.visible = value
+
+
+func goal_text() -> String:
+	if finished:
+		return ""
+	if exit_marker != null and exit_marker.is_open:
+		return "門開了，走進去離開" if story == null or is_arena else "門開了，裡面有東西在等"
+	if boss != null:
+		return "打倒「%s」" % theme.boss.title
+	if map.is_seen(map.exit_cell):
+		return "打倒守門的東西"
+	return "找到離開夢的門" if story == null else "找到這個夢最深處的門"
+
+
+func enemies() -> Array[TdEnemy]:
+	var found: Array[TdEnemy] = []
+	for child: Node in world.get_children():
+		var enemy := child as TdEnemy
+		if enemy != null:
+			found.append(enemy)
+	return found
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if story != null and _is_test_key(event):
+		return
+	if event.is_action_pressed("reset_room") and not event.is_echo():
+		if is_arena:
+			build_arena(randi())
+		else:
+			build(randi())
+	elif event.is_action_pressed("go_arena") and not event.is_echo():
+		build_arena(randi())
+	elif _pick_dream(event):
+		build(randi())
+	elif event.is_action_pressed("toggle_shake"):
+		Feel.shake_enabled = not Feel.shake_enabled
+	elif event.is_action_pressed("toggle_hitstop"):
+		Feel.hitstop_enabled = not Feel.hitstop_enabled
+	elif event.is_action_pressed("toggle_flash"):
+		Feel.flash_enabled = not Feel.flash_enabled
+		_pop(player, "閃光：%s" % ("正常" if Feel.flash_enabled else "減弱"), Color.WHITE, 12)
+	elif event.is_action_pressed("toggle_light"):
+		lights.set_enabled(not lights.is_enabled)
+		show_air(theme.atlas != null and lights.is_enabled)
+
+
+## 換地圖、直接打王、換夢，只有測試時能用。
+func _is_test_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	var is_number := key != null and key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9
+	return is_number or event.is_action("reset_room") or event.is_action("go_arena")
+
+
+## 數字鍵切換要測試的夢。
+func _pick_dream(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return false
+	var index := int(key.physical_keycode) - int(KEY_1)
+	if index < 0 or index >= themes.size():
+		return false
+	dream_index = index
+	return true
+
+
+func _physics_process(delta: float) -> void:
+	advance(delta)
+	if finished or is_building:
+		return
+	if player.state == TdPlayer.State.DODGE and Engine.get_physics_frames() % 2 == 0:
+		effects.ghost(player, lights.figure_material(HERO, false))
+
+
+func advance(delta: float) -> void:
+	if finished or is_building:
+		return
+	elapsed += delta
+	_repath_left -= delta
+	if _repath_left <= 0.0:
+		_repath_left = REPATH_TIME
+		map.update_distance(player.ground)
+		map.reveal(player.ground)
+		hud.minimap.queue_redraw()
+	if not player.is_alive():
+		_down_time += delta
+		if _down_time >= 1.5 and story != null:
+			story.wake()
+		elif _down_time >= 1.5:
+			if is_arena:
+				build_arena(_map_seed)
+			else:
+				build(_map_seed)
+		return
+	for marker: TdMarker in markers.duplicate():
+		if marker.ground.distance_to(player.ground) > 22.0:
+			continue
+		if marker.is_exit:
+			if marker.is_open:
+				_leave()
+		else:
+			shards += 1
+			player.heal(6.0)
+			markers.erase(marker)
+			marker.queue_free()
+
+
+## 走進門：招式和特效全部收掉，畫面不能停在一半。
+func _leave() -> void:
+	finished = true
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	player.casting = null
+	effects.clear()
+	for child: Node in world.get_children():
+		if child is TdPool or child is TdTooth or child is TdWhisper or child is TdLob:
+			child.queue_free()
+	if story != null:
+		story.pass_door()
+
+
+func _process(delta: float) -> void:
+	_tick_screen(delta)
+	var lead := (get_local_mouse_position() - player.position).limit_length(160.0) * 0.12
+	if player.scripted:
+		lead = Vector2.ZERO
+	var target := player.position + Vector2(0, -16) + lead
+	if is_instance_valid(boss) and boss.is_alive() and boss.state != TdEnemy.State.SLEEP:
+		# 王很高，鏡頭往牠那邊靠，頭才不會被切掉。
+		var toward := boss.position + Vector2(0, -50) - player.position
+		target += toward.limit_length(240.0) * 0.32
+	_camera_at = _camera_at.lerp(target, 1.0 - exp(-10.0 * delta))
+	# 鏡頭停在整數像素，像素圖才不會抖動。
+	camera.position = _camera_at.round()
+	camera.offset = Feel.shake_offset()
+	if not is_building:
+		_update_lights(delta)
+
+
+## 追擊時全場變暗，收刀後慢慢亮回來。
+func _tick_screen(delta: float) -> void:
+	var is_chasing := player.casting is SkillChase
+	_veil = move_toward(_veil, 1.0 if is_chasing else 0.0, delta * (14.0 if is_chasing else 5.0))
+	if not Feel.is_frozen():
+		_jolt = move_toward(_jolt, 0.0, delta * 18.0)
+	var finish := post.get_node("Finish") as ColorRect
+	var grade := finish.material as ShaderMaterial
+	grade.set_shader_parameter("veil", _veil * 0.85)
+	grade.set_shader_parameter("jolt", _jolt)
+	# 全場變暗時主角鑲一圈紫光，才不會找不到自己。
+	player.set_effect_color(&"outline_light", CHASE_EDGE * _veil)
+
+
+## 更新光影：提燈、出口、碎屑一定亮，附近的角色會擋光。
+func _update_lights(delta: float) -> void:
+	if theme == null or theme.atlas == null:
+		return
+	fog.position = camera.position
+	var carried: Array[DreamLamp] = [player.lantern_lamp()]
+	for marker: TdMarker in markers:
+		if marker.position.distance_to(camera.position) > 460.0:
+			continue
+		if marker.is_exit:
+			var power := 3.0 if marker.is_open else 1.3
+			var tint := Color(1.0, 0.66, 0.32) if marker.is_open else Color(0.35, 0.95, 0.85)
+			var at := marker.ground + Vector2(2, 12)
+			carried.append(DreamLamp.create(at, 30.0, 190.0, tint, power))
+		elif carried.size() < 8:
+			var at := marker.ground + Vector2(3, 3)
+			carried.append(DreamLamp.create(at, 14.0, 74.0, Color(0.3, 0.6, 1.0), 1.5))
+	if boss != null and boss.is_weak():
+		# 破綻時領口透出光。
+		carried.append(DreamLamp.create(
+			boss.ground + boss.aim * 40.0, 34.0, 210.0, Color(1.0, 0.7, 0.32), 3.0
+		))
+	DreamSprite.threats.clear()
+	var bodies: Array[Vector4] = [Vector4(player.ground.x, player.ground.y, 6.0, 40.0)]
+	for enemy: TdEnemy in enemies():
+		if enemy.is_alive() and enemy.position.distance_to(camera.position) < 460.0:
+			if enemy.state != TdEnemy.State.SLEEP and enemy.position.distance_to(player.position) < 200.0:
+				DreamSprite.threats.append(enemy.position)
+			bodies.append(Vector4(enemy.ground.x, enemy.ground.y, enemy.radius * 0.85, enemy.tall))
+	lights.tick(delta, camera.position, carried, bodies)
+
+
+func _add_prop(cell: Vector2i) -> void:
+	var type := map.type_at(cell)
+	if type == DreamLayout.VOID or type == DreamLayout.FLOOR:
+		return
+	var prop := TdProp.new()
+	prop.setup(cell, type, theme, player)
+	world.add_child(prop)
+
+
+## 在標記附近找一個站得下的位置。
+func _spot_near(rng: RandomNumberGenerator, cell: Vector2i) -> Vector2:
+	var center := TdMap.cell_center(cell)
+	for index: int in 12:
+		var at := center + Vector2(rng.randf_range(-70, 70), rng.randf_range(-70, 70))
+		if map.fits(at, 13.0) and map.has_line(center, at):
+			return at
+	return center
+
+
+## 離起點最近的一群。
+func _nearest_pack(layout: DreamLayout) -> Vector2i:
+	map.update_distance(TdMap.cell_center(map.start_cell))
+	var best := Vector2i(-1, -1)
+	for cell: Vector2i in layout.pack_cells:
+		if best.x < 0 or map.distance_at(cell) < map.distance_at(best):
+			best = cell
+	return best
+
+
+## 一群 3 到 4 隻。第一群只有靠近的，後面才混進別種，每群至少留一隻靠近的。
+func _pick_pack(rng: RandomNumberGenerator, is_first: bool) -> Array[TdEnemy.Kind]:
+	var pack: Array[TdEnemy.Kind] = []
+	for index: int in rng.randi_range(3, 4):
+		pack.append(TdEnemy.Kind.SHADE)
+	if is_first:
+		return pack
+	if rng.randf() < 0.5:
+		pack[0] = TdEnemy.Kind.BEAST
+	if rng.randf() < 0.6:
+		pack[1] = TdEnemy.Kind.THROWER
+	if pack.size() > 3 and rng.randf() < 0.75:
+		pack[2] = TdEnemy.Kind.KEEPER
+	return pack
+
+
+func _new_enemy(kind: TdEnemy.Kind) -> TdEnemy:
+	match kind:
+		TdEnemy.Kind.THROWER:
+			var thrower := TdThrower.new()
+			thrower.make_thrower()
+			return thrower
+		TdEnemy.Kind.KEEPER:
+			var keeper := TdKeeper.new()
+			keeper.make_keeper()
+			return keeper
+	var enemy := TdEnemy.new()
+	enemy.max_health = 60.0
+	if kind == TdEnemy.Kind.GUARD:
+		enemy.make_guard()
+	elif kind == TdEnemy.Kind.BEAST:
+		enemy.make_beast()
+	return enemy
+
+
+func _spawn_enemy(at: Vector2, kind: TdEnemy.Kind) -> TdEnemy:
+	var enemy := _new_enemy(kind)
+	enemy.map = map
+	var sheet: FigureSheet = SHEETS[kind]
+	enemy.place(at)
+	enemy.defeated.connect(_on_enemy_defeated.bind(enemy))
+	world.add_child(enemy)
+	enemy.dress(sheet, lights.figure_material(sheet, theme.atlas != null))
+	enemy.figure.material.set_shader_parameter("edge_light", ENEMY_EDGE)
+	_connect_enemy(enemy)
+	return enemy
+
+
+func _connect_enemy(enemy: TdEnemy) -> void:
+	enemy.panic_hurt.connect(_on_panic_hurt.bind(enemy))
+	enemy.charm_started.connect(_on_charm_started.bind(enemy))
+	enemy.charm_ended.connect(func() -> void: effects.love.break_love(enemy.ground, enemy.tall))
+	enemy.struck_kin.connect(_on_struck_kin)
+	enemy.landed.connect(effects.mobs.land)
+	enemy.shielded.connect(func(friend: TdEnemy) -> void:
+		effects.mobs.shield_up(enemy.ground, friend.ground))
+	enemy.shield_broken.connect(func() -> void:
+		effects.mobs.shield_break(enemy.ground, enemy.tall))
+	enemy.charged.connect(func() -> void: effects.dust(enemy.ground, 14))
+
+
+## 場地裡本來站守門人的地方，換成這個夢的王。
+func _swap_guard_for_boss() -> TdBoss:
+	var at := guard.ground
+	world.remove_child(guard)
+	guard.queue_free()
+	var king := TdBoss.new()
+	king.map = map
+	king.make_boss(theme.boss)
+	king.place(at)
+	king.defeated.connect(_on_enemy_defeated.bind(king))
+	world.add_child(king)
+	king.dress(STEPS, lights.figure_material(STEPS, theme.atlas != null))
+	king.figure.material.set_shader_parameter("edge_light", BOSS_EDGE)
+	_connect_enemy(king)
+	effects.steps.watch(king, lights.figure_material(STEPS, false))
+	king.enraged.connect(_on_boss_enraged)
+	guard = king
+	return king
+
+
+func _on_boss_enraged() -> void:
+	_kick(4.0, 8.0)
+	_say(boss, "腳步聲變多了", Color(1.0, 0.5, 0.42))
+
+
+## 頭上的一句話，比傷害數字高一截才不會疊在一起。
+func _say(enemy: TdEnemy, text: String, color: Color) -> void:
+	var label := _pop(enemy, text, color, 16)
+	label.position = enemy.position + Vector2(0, -enemy.tall - 52.0)
+
+
+func _add_marker(at: Vector2, as_exit: bool) -> TdMarker:
+	var marker := TdMarker.new()
+	marker.ground = at
+	marker.is_exit = as_exit
+	marker.position = TdMap.to_screen(at).round() + Vector2(0, map.drop_at(at))
+	marker.atlas = theme.atlas
+	marker.sheet_material = lights.sprite_material
+	world.add_child(marker)
+	markers.append(marker)
+	return marker
+
+
+func _on_enemy_defeated(enemy: TdEnemy) -> void:
+	kills += 1
+	enemy_fell.emit(enemy)
+	_spread_panic(enemy)
+	effects.vanish(enemy.ground, enemy.radius, enemy.tall)
+	if enemy == guard:
+		exit_marker.is_open = true
+
+
+## 揮出去的瞬間放光弧，第三段砸地揚塵。
+func _on_player_swung(step_index: int) -> void:
+	var step := player.current_step()
+	effects.slash(player, step, player.half_angle(), step_index)
+	if step.staggers:
+		effects.dust(player.ground + player.aim * step.reach * 0.7, 20)
+
+
+func _on_skill_used(skill: Skill) -> void:
+	if skill is SkillShadow:
+		lights.flash(player.ground, Color(0.6, 0.35, 1.0), 130.0, 1.8, 0.25)
+	elif skill is SkillTeeth:
+		effects.fear.jaws(player.ground, player.aim)
+	elif skill is SkillChase:
+		_kick(2.0, 3.0)
+
+
+func _on_skill_released(skill: Skill) -> void:
+	if skill is SkillTeeth:
+		effects.fear.spit(player.ground, player.aim)
+		_kick(3.0, 5.0)
+	elif skill is SkillShadow:
+		var data := skill.data
+		effects.fear.open_shadow((skill as SkillShadow).spot, data.radius * TdMap.TILE, data.duration)
+		_kick(3.0, 5.0)
+
+
+func _on_whisper_begun() -> void:
+	effects.love.whisper_open(player.ground, player.aim)
+	_kick(2.0, 3.0)
+
+
+func _on_charm_started(enemy: TdEnemy) -> void:
+	effects.love.fall_in_love(enemy)
+	_say(enemy, "恍神" if enemy.is_guard else "倒戈", Color(1.0, 0.72, 0.88))
+	_kick(2.5, 4.0)
+
+
+func _on_struck_kin(target: TdEnemy, hit: HitInfo, push: Vector2) -> void:
+	effects.love.betray(target.ground, push)
+	_show_damage(target, hit, Color(1.0, 0.6, 0.8))
+	Feel.shake(1.5)
+
+
+func _on_chase_finished(spots: Array[Vector2]) -> void:
+	effects.fear.finish_chase(spots)
+	_kick(4.0, 7.0)
+
+
+## 大招的瞬間：畫面錯色加震動。關掉震動時兩個都沒有。
+func _kick(color_split: float, shake: float) -> void:
+	Feel.shake(shake)
+	if Feel.shake_enabled and Feel.flash_enabled:
+		_jolt = maxf(_jolt, color_split)
+
+
+func _on_skill_refused(reason: String) -> void:
+	# 連按時不要疊一堆字。
+	if elapsed < _next_refusal:
+		return
+	_next_refusal = elapsed + 0.6
+	_pop(player, reason, Color(0.8, 0.78, 0.9), 12)
+
+
+## 每閃一次就在原地留下殘影。
+func _on_player_hopped(from: Vector2, to: Vector2, target: Vector2) -> void:
+	effects.ghost(player, lights.figure_material(HERO, false), Color(0.75, 0.4, 1.0, 1.6))
+	effects.fear.hop(from, to, target)
+
+
+## 沾到黑影的敵人倒下時，把身上的恐慌傳給附近的敵人。
+func _spread_panic(from: TdEnemy) -> void:
+	if not from.is_stained() or from.panic_count() == 0:
+		return
+	var layers := from.panic_layers()
+	effects.fear.erupt(from.ground)
+	var threads := 0
+	for enemy: TdEnemy in enemies():
+		if enemy == from or not enemy.is_alive():
+			continue
+		if enemy.ground.distance_to(from.ground) > SPREAD_REACH:
+			continue
+		if map.has_sight(from.ground, enemy.ground):
+			enemy.catch_panic(layers)
+			# 線太多會變成一團，一次最多畫幾條。
+			if threads < MAX_THREADS:
+				threads += 1
+				effects.fear.thread(from.ground, enemy.ground)
+
+
+func _on_panic_hurt(amount: float, enemy: TdEnemy) -> void:
+	_pop(enemy, "%d" % maxi(roundi(amount), 1), Color(0.78, 0.55, 1.0), 10)
+	effects.ink(enemy.ground, 6.0, 2)
+
+
+func _on_attack_landed(target: TdActor, hit: HitInfo, push: Vector2) -> void:
+	effects.hit(target.ground, push, hit.is_crit)
+	_show_damage(target, hit, Color.WHITE)
+
+
+func _show_damage(target: TdActor, hit: HitInfo, color: Color) -> void:
+	if hit.blocked > 0.0 and hit.amount < 0.5:
+		_pop(target, "擋住", Color(0.72, 0.72, 1.0), 12)
+		return
+	var id := target.get_instance_id()
+	var label: FloatingText = null
+	if is_instance_valid(_hit_labels.get(id)):
+		label = _hit_labels[id]
+	# 一把牙同時打中時合成一個數字，才看得清楚。
+	if label == null or label.age > MERGE_TIME:
+		label = _pop(target, "", color, 12)
+		_hit_labels[id] = label
+	label.age = 0.0
+	label.total += hit.amount
+	label.has_crit = label.has_crit or hit.is_crit
+	if label.has_crit:
+		label.color = Color(1.0, 0.8, 0.35)
+	# 越痛字越大。
+	label.font_size = clampi(roundi(9.0 + label.total * 0.18), 12, 22) + (3 if label.has_crit else 0)
+	var mark := "！" if label.has_crit else ""
+	label.text = "%d%s" % [roundi(label.total), mark]
+
+
+func _on_player_damaged(hit: HitInfo) -> void:
+	_pop(player, "-%d" % roundi(hit.amount), Color(1.0, 0.45, 0.45), 12)
+	lights.flash(player.ground, Color(1.0, 0.25, 0.25), 90.0, 1.8, 0.15)
+
+
+func _pop(target: TdActor, text: String, color: Color, font_size: int) -> FloatingText:
+	var label := FloatingText.new()
+	label.text = text
+	label.color = color
+	label.font_size = font_size
+	label.z_index = 5
+	label.position = target.position + Vector2(randf_range(-8, 8), -50.0)
+	add_child(label)
+	return label

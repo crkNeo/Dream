@@ -1,0 +1,117 @@
+# 夢境鋪子
+
+Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 的委託，從她進門到天亮。「被追卻跑不動」有正式美術，其他四個夢還是佔位圖。
+
+## 開始
+
+1. 在 Godot 的專案管理員按「匯入」，選這個資料夾的 `project.godot`。
+2. 按 F5 執行。
+
+也可以不開編輯器：雙擊 `play_story.bat` 從第一晚開始玩，雙擊 `play_topdown.bat` 只測試跑圖和打王。
+
+鋪子裡：WASD 走動，F 查看、說話、確定（手把是左搖桿和 B），Esc 或 Back 取消。進度目前只記在記憶體，關掉遊戲就從第一晚重來。
+
+| 按鍵 | 手把 | 動作 |
+| --- | --- | --- |
+| WASD 或方向鍵 | 左搖桿 | 移動 |
+| 空白鍵 | A | 閃避 |
+| 滑鼠左鍵（可按住） | X | 朝滑鼠方向揮打 |
+| 滑鼠右鍵 | Y | 碎牙散射 |
+| Q | RB | 黑影蔓延，或耳語迷魂 |
+| Tab | 十字鍵上 | 換 Q 的技能（技能架做好前的暫時做法） |
+| E | RT | 貼背追擊 |
+| | 右搖桿 | 瞄準，不推就自動瞄附近的敵人 |
+| R | | 換一張地圖；在王的場地是重打 |
+| B | | 直接去打王（目前只有「被追卻跑不動」有） |
+| 1 到 5 | | 換成另一個夢 |
+| F2、F3、F4、F5 | | 開關震動、命中停頓、光影、減少閃光 |
+
+## 調手感
+
+打開 `data/player_tuning.tres`，在右邊的屬性檢視器改數字：移動、閃避、每一段揮打的時間與範圍都在這裡。
+
+## 調技能、加技能
+
+每招一個檔案，在 `data/skills/`：倍率、冷卻、顆數、距離、恐慌層數都在裡面。兩招之間的間隔在 `data/player_tuning.tres` 的 Skill Gap。
+
+新增一招：在 `scripts/skills/` 寫一個繼承 `Skill` 的指令碼，建立對應的 `SkillData` 檔，再放進主角的 Loadout。不用改戰鬥程式。
+
+## 調王
+
+打開 `data/bosses/` 裡的檔案：體力、每招的傷害、範圍、預告時間、破綻都在裡面。
+
+## 改劇情和對話
+
+所有台詞都在 `scripts/story/story_lines.gd`，每段不超過 80 字（自動檢查會數）。委託單的內容在 `scripts/story/commission.gd`，三選一的說明在 `scripts/shop/choice_view.gd`。
+
+## 加一張新立繪
+
+原圖放進 `art/portraits/source/`，執行 `tools/bake/portraits.py`，會產生去背、閉眼、當票雕版三張。閉眼版要先在程式裡填眼睛的位置。
+
+## 做夢境地圖
+
+一個夢由許多「地塊」拼成。打開 `data/dreams/` 裡任一個夢的地塊檔，在屬性檢視器的 Layout 用文字畫：
+
+| 字 | 意思 |
+| --- | --- |
+| `.` | 地面 |
+| `,` | 鋪石小徑 |
+| `=` | 橋面 |
+| `_` | 空的，夢的邊界 |
+| `#` | 房子或高牆，會擋視線 |
+| `t`、`l`、`c` | 樹、路燈、矮障礙 |
+| `e`、`s` | 一群敵人、碎屑 |
+| `S`、`X`、`G` | 起點、離開的門、守門的敵人 |
+
+- 每一行要一樣長。
+- 邊上連續 4 格以上的 `.` 就是開口。主路的地塊至少要有 3 個開口，岔路盡頭至少 1 個。
+- 哪一區接哪一區、用什麼顏色，寫在同資料夾的 `theme.tres`。`a-b` 是直接相接，`a~b` 是中間用橋。
+
+## 自動檢查
+
+雙擊 `run_tests.bat`，或在編輯器打開 `tests/test_runner.tscn` 按 F6。結果與截圖會存到 `tests/output/`。
+
+雙擊 `record_story.bat` 會自動演一遍第一晚，存成 `tests/output/story.avi`。
+
+雙擊 `record_film.bat` 會自動玩 26 秒並錄成 `tests/output/film.avi`。
+
+雙擊 `record_skills.bat` 會把每招近看錄一遍（含慢動作），存成 `tests/output/show.avi`。
+
+## 重做美術圖
+
+圖由 `tools/bake/` 的程式產生：`models.py` 是房子、樹和物件，`ground.py` 是地面，`hero.py` 是主角，`figure.py` 是怪物，`skills.py` 是牙齒和技能圖示，`boss.py` 是王。改完執行 `ground.py`、`bake_scene.py` 或 `bake_figures.py`。檔案裡的路徑目前是雲端用的，要在自己的電腦執行得先改掉。
+
+## 資料夾
+
+- `scenes/`：場景
+- `scripts/core/`：傷害公式、手感、按鍵、測試房
+- `scripts/actors/`：主角與敵人
+- `scripts/topdown/`：斜俯視的地圖、主角、敵人
+- `scripts/skills/`：技能
+- `scripts/story/`：劇情進度、委託、台詞
+- `scripts/shop/`：鋪子、對話、當票、三選一、結算
+- `scripts/bosses/`：王的數值格式
+- `scripts/dream/`：夢境地圖的產生、場景佈置、光影
+- `shaders/`：光影著色器
+- `art/`：每個夢的圖集，由烘焙程式產生
+- `art/portraits/`：立繪；`art/shop/`：鋪子；`art/sound/`：暫用音效，全部由程式合成
+- `data/dreams/`：每個夢的地塊與連接方式
+- `addons/edgar.godot/`：開源的配置核心（MIT）
+- `scripts/ui/`：畫面資訊
+- `data/`：可調的數值
+- `docs/`：企劃與進度
+
+## 版本紀錄
+
+這個資料夾就是 GitHub 專案。每次收工用 GitHub Desktop 按「Commit」再按「Push origin」，雲端就有一份備份。
+
+不會放進 Git 的：`.godot/`（Godot 自己產生的快取）、`tests/output/`（截圖和錄影）、`_to_delete/`。
+
+## 文件
+
+- [GDD](docs/GDD.md)：實作規格
+- [設計文件](docs/設計文件.md)：故事與規則的由來
+- [任務進度表](docs/任務進度表.md)：81 項任務與里程碑
+- [任務追蹤日誌](docs/任務追蹤日誌.md)：每天做了什麼、花多久、卡在哪
+
+以這個資料夾的文件為準。每次收工：先更新任務進度表的狀態，再到日誌補一筆。

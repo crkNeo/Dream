@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://data/dreams/awake/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/awake/hallway.tres" id="c_hallway"]
+[ext_resource type="Resource" path="res://data/dreams/awake/kitchen.tres" id="c_kitchen"]
+[ext_resource type="Resource" path="res://data/dreams/awake/living.tres" id="c_living"]
+[ext_resource type="Resource" path="res://data/dreams/awake/stairs.tres" id="c_stairs"]
+[ext_resource type="Resource" path="res://data/dreams/awake/bathroom.tres" id="c_bathroom"]
+[ext_resource type="Resource" path="res://data/dreams/awake/dining.tres" id="c_dining"]
+[ext_resource type="Resource" path="res://data/dreams/awake/storage.tres" id="c_storage"]
+[ext_resource type="Resource" path="res://data/dreams/awake/nursery.tres" id="c_nursery"]
+[ext_resource type="Resource" path="res://data/dreams/awake/exit.tres" id="c_exit"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "以為醒了"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_hallway"), ExtResource("c_kitchen"), ExtResource("c_living"), ExtResource("c_stairs"), ExtResource("c_bathroom"), ExtResource("c_dining"), ExtResource("c_storage"), ExtResource("c_nursery"), ExtResource("c_exit")])
+areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "e:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-e", "e-home", "c-door", "b-left", "d-right")
+spacing = 0
+ground = Color(0.353, 0.388, 0.471, 1)
+ground_alt = Color(0.392, 0.431, 0.518, 1)
+edge_left = Color(0.220, 0.251, 0.333, 1)
+edge_right = Color(0.169, 0.196, 0.275, 1)
+building = Color(0.545, 0.576, 0.651, 1)
+plant = Color(0.361, 0.478, 0.408, 1)
+low = Color(0.604, 0.522, 0.455, 1)
+light = Color(1.000, 0.941, 0.769, 1)
+sky = Color(0.110, 0.133, 0.188, 1)
+edge_depth = 30.0

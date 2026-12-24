@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://data/dreams/chased/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/chased/street.tres" id="c_street"]
+[ext_resource type="Resource" path="res://data/dreams/chased/crossing.tres" id="c_crossing"]
+[ext_resource type="Resource" path="res://data/dreams/chased/park.tres" id="c_park"]
+[ext_resource type="Resource" path="res://data/dreams/chased/parking.tres" id="c_parking"]
+[ext_resource type="Resource" path="res://data/dreams/chased/alley.tres" id="c_alley"]
+[ext_resource type="Resource" path="res://data/dreams/chased/bend.tres" id="c_bend"]
+[ext_resource type="Resource" path="res://data/dreams/chased/playground.tres" id="c_playground"]
+[ext_resource type="Resource" path="res://data/dreams/chased/backyard.tres" id="c_backyard"]
+[ext_resource type="Resource" path="res://data/dreams/chased/exit.tres" id="c_exit"]
+[ext_resource type="Resource" path="res://art/chased/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/dreams/chased/arena.tres" id="c_arena"]
+[ext_resource type="Resource" path="res://data/bosses/footsteps.tres" id="4_boss"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "被追卻跑不動"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_street"), ExtResource("c_crossing"), ExtResource("c_park"), ExtResource("c_parking"), ExtResource("c_alley"), ExtResource("c_bend"), ExtResource("c_playground"), ExtResource("c_backyard"), ExtResource("c_exit")])
+areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "e:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "a-d", "d-c", "c-e", "e-door", "b-left", "e-right")
+spacing = 0
+arena = ExtResource("c_arena")
+boss = ExtResource("4_boss")
+atlas = ExtResource("3_atlas")
+ground = Color(0.169, 0.161, 0.251, 1)
+ground_alt = Color(0.192, 0.180, 0.286, 1)
+edge_left = Color(0.102, 0.090, 0.169, 1)
+edge_right = Color(0.075, 0.071, 0.129, 1)
+building = Color(0.271, 0.251, 0.380, 1)
+plant = Color(0.169, 0.259, 0.271, 1)
+low = Color(0.361, 0.271, 0.361, 1)
+light = Color(1.000, 0.812, 0.451, 1)
+sky = Color(0.055, 0.051, 0.090, 1)
+edge_depth = 26.0

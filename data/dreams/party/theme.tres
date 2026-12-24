@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://data/dreams/party/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/party/ballroom.tres" id="c_ballroom"]
+[ext_resource type="Resource" path="res://data/dreams/party/bar.tres" id="c_bar"]
+[ext_resource type="Resource" path="res://data/dreams/party/sofas.tres" id="c_sofas"]
+[ext_resource type="Resource" path="res://data/dreams/party/passage.tres" id="c_passage"]
+[ext_resource type="Resource" path="res://data/dreams/party/garden.tres" id="c_garden"]
+[ext_resource type="Resource" path="res://data/dreams/party/terrace.tres" id="c_terrace"]
+[ext_resource type="Resource" path="res://data/dreams/party/cloakroom.tres" id="c_cloakroom"]
+[ext_resource type="Resource" path="res://data/dreams/party/pool.tres" id="c_pool"]
+[ext_resource type="Resource" path="res://data/dreams/party/exit.tres" id="c_exit"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "跟不該夢到的人曖昧"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_ballroom"), ExtResource("c_bar"), ExtResource("c_sofas"), ExtResource("c_passage"), ExtResource("c_garden"), ExtResource("c_terrace"), ExtResource("c_cloakroom"), ExtResource("c_pool"), ExtResource("c_exit")])
+areas = PackedStringArray("home:start", "hall:hub", "a:path", "b:path", "c:path", "d:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-hall", "hall-a", "a-b", "b-c", "c-hall", "hall-d", "d-door", "b-left", "d-right")
+spacing = 0
+ground = Color(0.290, 0.141, 0.220, 1)
+ground_alt = Color(0.333, 0.169, 0.251, 1)
+edge_left = Color(0.173, 0.075, 0.137, 1)
+edge_right = Color(0.129, 0.055, 0.106, 1)
+building = Color(0.478, 0.231, 0.333, 1)
+plant = Color(0.247, 0.353, 0.290, 1)
+low = Color(0.561, 0.353, 0.290, 1)
+light = Color(1.000, 0.702, 0.627, 1)
+sky = Color(0.086, 0.039, 0.075, 1)
+edge_depth = 26.0

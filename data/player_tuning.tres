@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="PlayerTuning" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/attack_step.gd" id="1_step"]
+[ext_resource type="Script" path="res://scripts/core/player_tuning.gd" id="2_tuning"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("1_step")
+startup = 0.06
+active = 0.07
+recovery = 0.2
+chain_at = 0.4
+reach = 52.0
+height = 52.0
+power = 1.0
+lunge = 8.0
+knockback = 60.0
+staggers = false
+hitstop = 0.04
+shake = 0.0
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("1_step")
+startup = 0.06
+active = 0.07
+recovery = 0.22
+chain_at = 0.4
+reach = 56.0
+height = 52.0
+power = 1.0
+lunge = 10.0
+knockback = 70.0
+staggers = false
+hitstop = 0.05
+shake = 0.0
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("1_step")
+startup = 0.1
+active = 0.08
+recovery = 0.34
+chain_at = 0.6
+reach = 68.0
+height = 72.0
+power = 1.0
+lunge = 18.0
+knockback = 220.0
+staggers = true
+hitstop = 0.066
+shake = 4.0
+
+[resource]
+script = ExtResource("2_tuning")
+tile = 32.0
+move_speed = 5.0
+accel_time = 0.05
+stop_time = 0.04
+dodge_distance = 3.0
+dodge_time = 0.25
+dodge_invulnerable = 0.25
+dodge_cooldown = 1.2
+weapon_damage = 20.0
+crit_base = 0.07
+crit_damage = 1.5
+input_buffer = 0.2
+combo_window = 0.35
+hold_to_attack = true
+combo = Array[ExtResource("1_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])
+max_sleep = 100.0
+hurt_time = 0.2
+hurt_invulnerable = 0.6

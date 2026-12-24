@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/skill_whisper.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+title = "耳語迷魂"
+summary = "一句悄悄話在最多 4 個敵人之間傳開，越傳越動聽。著迷滿了就倒戈。"
+style = 1
+element = 1
+behavior = ExtResource("2_behavior")
+icon = 4
+power = 1.2
+cooldown = 5.0
+crit_base = 0.05
+charm = 50.0
+charm_step = 20.0
+count = 4
+reach = 6.5
+radius = 4.0
+action = "whisper"
+startup = 0.08
+recovery = 0.22

@@ -1,0 +1,8 @@
+.godot/
+/build/
+/_to_delete/
+/tests/output/*
+!/tests/output/.gdignore
+__pycache__/
+*.so
+*.tmp

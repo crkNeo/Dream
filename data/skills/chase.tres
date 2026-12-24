@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/skill_chase.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+title = "貼背追擊"
+summary = "連續閃到最多 4 個敵人背後。目標恐慌越多，傷害越高。"
+style = 0
+element = 0
+behavior = ExtResource("2_behavior")
+icon = 3
+power = 0.8
+cooldown = 5.0
+crit_base = 0.07
+panic = 2
+count = 4
+reach = 5.0
+knockback = 40.0
+action = "attack_1"
+startup = 0.0
+recovery = 0.16

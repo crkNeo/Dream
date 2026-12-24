@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "遊樂場"
+role = "branch"
+layout = "____....______
+__.......t.___
+_...s........_
+..t.....cc....
+........cc..s.
+....e.........
+..........e...
+..s.....t.....
+_......s....__
+___.....s..___"
+surface = "sand"
+marking = "none"
+fenced = true

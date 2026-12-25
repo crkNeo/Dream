@@ -6,8 +6,12 @@ extends Node2D
 ## → 入夢 → 三選一 → 結算 → 下一晚。
 
 const ART := "res://art/shop/"
-const HERO := preload("res://art/figures/hero.tres")
-const INES := preload("res://art/figures/ines.tres")
+const FIGURES: Dictionary[StringName, FigureSheet] = {
+	&"ines": preload("res://art/figures/ines.tres"),
+	&"paul": preload("res://art/figures/paul.tres"),
+	&"theo": preload("res://art/figures/theo.tres"),
+	&"grace": preload("res://art/figures/grace.tres"),
+}
 ## 家具佔的地面，順序是 x、y、寬、深。底線前面是哪一張圖。
 const SOLID := {
 	&"counter": Rect2(138, 115, 120, 26),
@@ -40,16 +44,29 @@ const TO_DOOR := Vector2(0, -1)
 const TO_ROOM: Array[Vector2] = [Vector2(150, 88), DOORWAY, Vector2(82, 92), BY_SEAT]
 const WAY_IN: Array[Vector2] = [Vector2(249, 40), GUEST_SPOT]
 const REACH := 40.0
+const TAKE_HINT := "時鐘旁的東西可以拿下來了。"
 const TALK_REACH := 84.0
 
 var hero := ShopActor.new()
 var guest: ShopActor
+## 站在鋪子裡的客人是誰。
+var guest_id := &""
 var phone := ShopPhone.new()
 var portal := ShopPortal.new()
 var talk := TalkBox.new()
 var ticket := TicketView.new()
 var choice := ChoiceView.new()
 var dawn := DawnView.new()
+var start := StartView.new()
+var upgrades := UpgradeView.new()
+var ledger := TalentView.new()
+var rack := LinkView.new()
+var chest := GearView.new()
+var pouch := ShardView.new()
+## 越後面的畫在越上面，輸入也先給它。
+var views: Array[ShopView] = [
+	talk, ticket, choice, dawn, start, upgrades, ledger, rack, chest, pouch
+]
 ## 過場或對話時主角不能走。
 var is_busy := true
 var hint := ""
@@ -80,6 +97,9 @@ func _build() -> void:
 	_room.centered = false
 	add_child(_room)
 	add_child(ShopJars.new())
+	var street := ShopWindow.new()
+	street.shop = self
+	add_child(street)
 	_world.y_sort_enabled = true
 	add_child(_world)
 	for part: StringName in SOLID:
@@ -89,14 +109,13 @@ func _build() -> void:
 	_world.add_child(portal)
 	_world.add_child(_chair_ticket)
 	set_light("night")
-	hero.setup(HERO, BEHIND_COUNTER)
+	hero.setup(Gear.look(), BEHIND_COUNTER)
 	hero.aim = TO_DOOR
 	_world.add_child(hero)
 	hero.walls.assign(SOLID.values())
 	hero.walls.append_array(BLOCKS)
 	phone.position = Vector2(0, _front_edge(SOLID[&"counter"], PHONE_AT.x) + 1.0)
 	phone.offset = PHONE_AT - Vector2(24, 24) - phone.position
-	phone.rang.connect(func() -> void: Story.rings += 1)
 	_world.add_child(phone)
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -106,9 +125,14 @@ func _build() -> void:
 	_curtain.color = Color(0.02, 0.01, 0.03)
 	_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_curtain)
-	for view: ShopView in [talk, ticket, choice, dawn]:
+	for view: ShopView in views:
 		layer.add_child(view)
 	talk.cue.connect(_on_cue)
+	upgrades.upgraded.connect(_play.bind("stamp"))
+	rack.linked.connect(_play.bind("stamp"))
+	rack.returning.connect(_give_back)
+	chest.changed.connect(_play.bind("stamp"))
+	ticket.changed.connect(_play.bind("stamp"))
 	for title: String in ["bell", "stamp", "door", "rain"]:
 		var player := AudioStreamPlayer.new()
 		player.stream = load("res://art/sound/%s.wav" % title) as AudioStream
@@ -172,6 +196,8 @@ func light() -> String:
 
 
 func _physics_process(delta: float) -> void:
+	if hero.sheet != Gear.look():
+		hero.dress(Gear.look())
 	hero.move = Vector2.ZERO
 	if is_busy or is_viewing():
 		near = &""
@@ -184,13 +210,13 @@ func _physics_process(delta: float) -> void:
 
 
 func is_viewing() -> bool:
-	return talk.visible or ticket.visible or choice.visible or dawn.visible
+	return views.any(func(view: ShopView) -> bool: return view.visible)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	for view: ShopView in [talk, ticket, choice, dawn]:
-		if view.visible:
-			if view.handle(event):
+	for index: int in range(views.size() - 1, -1, -1):
+		if views[index].visible:
+			if views[index].handle(event):
 				get_viewport().set_input_as_handled()
 			return
 	if is_busy or event is InputEventMouseButton or not ShopView.is_confirm(event):
@@ -205,10 +231,14 @@ func spots() -> Dictionary[StringName, Vector2]:
 	var found: Dictionary[StringName, Vector2] = {
 		&"board": Vector2(158, 14),
 		&"phone": Vector2(237, 150),
+		&"ledger": Vector2(172, 150),
 		&"shelf": Vector2(28, 40),
 		&"bench": Vector2(266, 156),
+		&"chest": Vector2(34, 194),
 		&"seat": BY_SEAT,
 	}
+	if Shelf.can_take() and not Shelf.things().is_empty():
+		found[&"things"] = Vector2(30, 166)
 	if portal.is_open():
 		found[&"dream"] = PORTAL
 		found.erase(&"seat")
@@ -220,6 +250,7 @@ func spots() -> Dictionary[StringName, Vector2]:
 func label_of(spot: StringName) -> String:
 	var names := {
 		&"board": "看委託牆", &"phone": "電話", &"shelf": "架子", &"bench": "改造台",
+		&"ledger": "帳本", &"chest": "木箱", &"things": "拿下牆上的東西",
 		&"dream": "走進夢裡",
 		&"seat": "椅子",
 		&"guest": "說話",
@@ -237,8 +268,10 @@ func _find_near() -> StringName:
 			# 電話在櫃台上，兩邊都碰得到。
 			gap = minf(gap, hero.ground.distance_to(Vector2(237, 106)))
 		elif spot == &"guest":
-			# 隔著櫃台也能聊，而且比旁邊的東西優先。
-			gap = 0.0 if gap < TALK_REACH else INF
+			# 隔著櫃台也能聊。還沒談過的優先；談過了還在等的，不能擋住旁邊的東西。
+			var is_new := Story.offered == null and Story.phase != Story.Phase.SLEEPING
+			is_new = is_new and gap < hero.ground.distance_to(all[&"board"])
+			gap = INF if gap >= TALK_REACH else 0.0 if is_new else REACH - 0.1
 		if gap < best_gap:
 			best = spot
 			best_gap = gap
@@ -263,39 +296,53 @@ func interact(spot: StringName) -> void:
 			await talk.say(StoryLines.phone(_phone_talks))
 			_phone_talks += 1
 		&"shelf":
-			if Story.kept().is_empty():
-				await talk.say(StoryLines.empty_shelf())
+			if Story.records.is_empty():
+				await talk.say(StoryLines.empty(&"shelf"))
 			else:
-				await talk.say(_shelf_lines())
+				await rack.ask()
+				await _hear_from(rack.sent_back)
 		&"bench":
-			await talk.say(StoryLines.bench())
+			if Story.records.is_empty():
+				await talk.say(StoryLines.bench())
+			else:
+				await upgrades.ask()
+		&"chest":
+			if Story.bag.is_empty() and Gear.is_bare():
+				await talk.say(StoryLines.empty(&"chest"))
+			else:
+				await chest.ask()
+		&"things":
+			await _take_things()
+		&"ledger":
+			if Story.records.is_empty():
+				await talk.say(StoryLines.ledger())
+			else:
+				await ledger.ask()
 	is_busy = false
-
-
-func _shelf_lines() -> Array[StoryLines.Line]:
-	var lines: Array[StoryLines.Line] = []
-	for record: DreamRecord in Story.kept():
-		var held := record.nights_held(Story.night)
-		var text := "%s的夢。押了 %d 晚。" % [record.client, held]
-		if record.is_main:
-			text += "再 %d 晚就烙印。" % maxi(3 - held, 0)
-		lines.append(StoryLines.line(StoryLines.KEEPER, text))
-	return lines.slice(0, 3)
 
 
 # ---- 流程 ----
 
 
 func _run() -> void:
+	if not Story.is_started:
+		Story.is_started = true
+		if Story.load_game() or Story.is_too_new:
+			if await start.ask():
+				SaveFile.shelve(Story.save_path)
+				Story.reset()
+			elif Story.is_too_new:
+				get_tree().quit()
+				return
 	match Story.phase:
 		Story.Phase.OPENING:
 			await _open_first_night()
-		Story.Phase.WAITING:
-			await _curtain_up()
-			await _guest_arrives()
-		Story.Phase.OFFERED:
-			await _curtain_up()
-			await _guest_arrives()
+		Story.Phase.WAITING, Story.Phase.OFFERED:
+			if Story.night > 1:
+				await _start_free_night()
+			else:
+				await _curtain_up()
+				await _guest_arrives(&"ines")
 		Story.Phase.SLEEPING:
 			await _back_from_waking()
 		Story.Phase.CHOOSING:
@@ -310,6 +357,7 @@ func _open_first_night() -> void:
 	await ticket.show_mine()
 	await talk.say(StoryLines.opening())
 	Story.phase = Story.Phase.WAITING
+	Story.save()
 	await _curtain_up()
 	is_busy = false
 	hint = "左搖桿　走動　　B　查看" if InputSetup.using_pad else "WASD　走動　　F　查看"
@@ -317,25 +365,50 @@ func _open_first_night() -> void:
 	while is_viewing():
 		await get_tree().process_frame
 	is_busy = true
-	await _guest_arrives()
+	await _guest_arrives(&"ines")
 
 
-## Ines 推門進來，直直走到櫃台前。
-func _guest_arrives() -> void:
+## 客人推門進來，直直走到櫃台前。
+func _guest_arrives(who: StringName) -> void:
 	hint = ""
 	_play("bell")
-	_add_guest(STREET)
+	_add_guest(who, STREET)
 	await guest.walk(WAY_IN)
 	guest.face(hero.ground)
 	hint = "和客人說話"
 	is_busy = false
 
 
-func _add_guest(at: Vector2) -> void:
+func _add_guest(who: StringName, at: Vector2) -> void:
+	guest_id = who
 	guest = ShopActor.new()
-	guest.setup(INES, at)
+	guest.setup(FIGURES[who], at)
 	guest.glow = hero.glow
 	_world.add_child(guest)
+
+
+## 熟客今晚要來，還沒說到話。第四晚只有烙印了才來。
+func _is_visit_due() -> bool:
+	if Story.visited_night == Story.night:
+		return false
+	if Story.night == 4:
+		return Shelf.is_branded(&"ines")
+	return Story.night in [2, 3] and Story.fate_of(&"ines") >= 0
+
+
+## 換場景回來時，沒說到話的人還站在櫃台前等：熟客排前面，再來才是今晚的主線。
+func _keep_guest() -> void:
+	var due := Commission.due()
+	var has_come := Story.offered != null or Story.phase != Story.Phase.FREE
+	if guest != null or not has_come:
+		return
+	if _is_visit_due():
+		_add_guest(&"ines", GUEST_SPOT)
+	elif due != null:
+		_add_guest(due.client_id, GUEST_SPOT)
+	else:
+		return
+	guest.aim = Vector2(0, 1)
 
 
 func _meet_guest() -> void:
@@ -343,30 +416,45 @@ func _meet_guest() -> void:
 	guest.face(hero.ground)
 	hero.face(guest.ground)
 	guest.action = "talk"
-	if Story.night == 1:
-		if Story.phase == Story.Phase.WAITING:
-			await talk.say(StoryLines.ines_first())
-			Story.offer(Commission.ines())
-		else:
-			await talk.say(StoryLines.ines_waits())
+	if Story.fate_of(guest_id) >= 0:
+		# 主線做完了，熟客只是路過。
+		var fate := Story.fate_of(guest_id) as DreamRecord.Fate
+		await talk.say(StoryLines.visit(Story.night, fate))
+		await _end_visit()
+		return
+	var is_new := Story.offered == null
+	if is_new:
+		await talk.say(StoryLines.first(guest_id))
+		Story.offer(Commission.due())
+	if Story.phase == Story.Phase.SLEEPING:
+		await talk.say(StoryLines.busy(guest_id))
 		guest.action = "idle"
-		await _sign_ticket()
-	else:
-		await talk.say(StoryLines.ines_second(Story.fate_of(&"ines") as DreamRecord.Fate))
-		guest.action = "idle"
-		await _guest_leaves()
-		_open_for_random()
+		hint = "走進諮詢室的傳送門"
+		return
+	if not is_new:
+		await talk.say(StoryLines.waits(guest_id))
+	guest.action = "idle"
+	await _sign_ticket()
+
+
+## 熟客說完話就走，今晚的主線才進來。
+func _end_visit() -> void:
+	guest.action = "idle"
+	Story.visited_night = Story.night
+	Story.save()
+	await _guest_leaves()
+	await _open_doors()
 
 
 ## 當面談的客人，直接在櫃台簽當票，不用去看牆。
 func _sign_ticket() -> void:
 	var picked := await ticket.sign(Story.offered)
 	if picked < 0:
-		hint = "想好了，再和她說話"
+		hint = "想好了，再和 %s 說話" % Story.offered.client
 		return
 	_play("stamp")
 	Story.accept(Story.offered)
-	hint = "她進諮詢室了"
+	hint = "客人進諮詢室了"
 	await guest.walk(TO_ROOM)
 	await guest.sit(SEAT, Vector2(1, 0))
 	await _pause(0.9)
@@ -394,12 +482,21 @@ func _guest_leaves() -> void:
 	_world.remove_child(guest)
 	guest.queue_free()
 	guest = null
+	guest_id = &""
 
 
 ## 牆上只有散客的單子。他們不想露面，把票釘著就走。
 func _read_board() -> void:
 	if Story.phase == Story.Phase.SLEEPING:
-		await talk.say(StoryLines.taken(Story.job.is_main))
+		if Story.job.is_main:
+			await talk.say(StoryLines.taken())
+		elif await ticket.hold(Story.job) >= 0:
+			_play("stamp")
+			Story.give_up()
+			portal.shut()
+			_chair_ticket.visible = false
+			set_light("night")
+			await _open_doors()
 		return
 	if Story.board.is_empty():
 		await talk.say(StoryLines.old_tickets())
@@ -412,6 +509,42 @@ func _read_board() -> void:
 	_chair_ticket.visible = true
 	await _pause(0.4)
 	await _open_portal()
+
+
+## 錯過的傳奇從牆上拿。空著的位置直接穿上。
+func _take_things() -> void:
+	await talk.say(StoryLines.empty(&"things"))
+	var names := Shelf.take_things().map(func(base: GearBase) -> String:
+		var is_worn := Story.worn.any(
+			func(item: GearItem) -> bool: return item != null and item.base == base
+		)
+		return base.title + ("（穿上了）" if is_worn else "（在木箱）"))
+	# 一次說四件，才放得進對話框。
+	for index: int in range(0, names.size(), 4):
+		var part := "、".join(names.slice(index, index + 4))
+		await talk.say([StoryLines.line(StoryLines.NONE, part)] as Array[StoryLines.Line])
+	hint = hint.replace(TAKE_HINT, "")
+
+
+## 架上散客的夢要歸還。
+func _give_back(dream: DreamRecord) -> void:
+	# 疊在上面的時候，底下的架子不能跟著搖桿動。
+	rack.is_grid = false
+	var kind := await pouch.ask(dream.worth)
+	rack.is_grid = true
+	if kind < 0:
+		return
+	Shelf.give_back(dream, Gear.SHARDS[kind])
+	rack.settle_down()
+
+
+## 從架上把主線的夢還回去，本人不會再來一趟，東西和話都留在門口。
+func _hear_from(given: Array[DreamRecord]) -> void:
+	for dream: DreamRecord in given:
+		var is_here := guest != null and dream.client_id == guest_id
+		await talk.say(StoryLines.sent_back(dream.client_id, dream.is_left, is_here))
+		if is_here:
+			await _end_visit()
 
 
 func _enter_dream() -> void:
@@ -429,8 +562,9 @@ func _back_from_waking() -> void:
 	hero.place(BACK_FROM_DREAM)
 	hero.aim = Vector2(1, 0)
 	if Story.job.is_main:
-		_add_guest(SEAT)
+		_add_guest(Story.job.client_id, SEAT)
 		guest.sit(SEAT, Vector2(1, 0), true)
+	_keep_guest()
 	await _curtain_up()
 	if Story.just_woke:
 		await talk.say(StoryLines.woke(Story.job.is_main))
@@ -444,11 +578,21 @@ func _decide() -> void:
 	hero.aim = Vector2(1, 0)
 	var is_main := Story.job.is_main
 	if is_main:
-		_add_guest(SEAT)
+		_add_guest(Story.job.client_id, SEAT)
 		guest.sit(SEAT, Vector2(1, 0), true)
+	_keep_guest()
+	if is_main:
+		# 打倒王之後才說出真相，再決定去留。
+		await talk.say(StoryLines.truth(guest_id))
+	var kind := -1
 	var fate := await choice.ask(Story.job)
+	while fate == DreamRecord.Fate.RETURNED and not is_main:
+		kind = await pouch.ask(Story.job.returned())
+		if kind >= 0:
+			break
+		fate = await choice.ask(Story.job)
 	_play("stamp")
-	var record := Story.settle(fate)
+	var record := Story.settle(fate, Gear.SHARDS[kind] if kind >= 0 else &"")
 	await _curtain_up()
 	if is_main:
 		await _pause(0.5)
@@ -457,13 +601,21 @@ func _decide() -> void:
 		hero.face(guest.ground)
 		await _pause(0.4)
 		guest.action = "talk"
-		await talk.say(StoryLines.ines_wakes(fate))
+		await talk.say(StoryLines.wakes(guest_id, fate))
 		guest.action = "idle"
+		var last := StoryLines.wakes(guest_id, fate, true)
+		if not last.is_empty():
+			await guest.walk([Vector2(82, 92), DOORWAY, Vector2(150, 70), WAY_IN[0]])
+			guest.face(hero.ground)
+			await _pause(0.5)
+			await talk.say(last)
 		await _guest_leaves()
 		await _fade(Color(0.95, 0.72, 0.56), 0.9)
 		set_light("dawn")
 		await _curtain_up()
-	await dawn.show_result(record)
+	if record.points > 0:
+		_play("bell", 1.6)
+	await dawn.show_result(record, hero.position)
 	if is_main:
 		await _fade(Color(0.02, 0.01, 0.03), 0.8)
 		Story.next_night()
@@ -472,25 +624,38 @@ func _decide() -> void:
 		hero.aim = TO_DOOR
 		await _start_free_night()
 	else:
-		_open_for_random()
+		await _open_doors()
 
 
-## 第二晚起：熟客先來一趟，之後可以一直接隨機單。
+## 第二晚起：熟客先來一趟，接著是今晚的主線。散客單隨時能接。
 func _start_free_night() -> void:
+	_keep_guest()
 	await _curtain_up()
-	var has_visited := false
-	for record: DreamRecord in Story.records:
-		has_visited = has_visited or record.night == Story.night
-	if Story.fate_of(&"ines") >= 0 and not has_visited:
+	if guest == null and _is_visit_due():
 		await _pause(1.0)
-		await _guest_arrives()
+		await _guest_arrives(&"ines")
 	else:
-		_open_for_random()
+		await _open_doors()
 
 
-func _open_for_random() -> void:
+## 補滿委託牆。今晚的主線還沒處理的話，客人會進來等，不催。
+func _open_doors() -> void:
 	Story.refill_board()
-	hint = "第 %d 晚的主線還沒寫好。牆上的散客單可以一直接。" % Story.night
+	var due := Commission.due()
+	if due == null:
+		hint = "第 %d 晚的主線還沒寫好。牆上有散客單，架子上可以整理夢。" % Story.night
+		_hint_things()
+		return
+	if guest == null:
+		await _pause(1.0)
+		await _guest_arrives(due.client_id)
+	hint = "櫃台前有客人。牆上的散客單也可以先接。"
+	_hint_things()
+
+
+func _hint_things() -> void:
+	if Shelf.can_take() and not Shelf.things().is_empty():
+		hint += TAKE_HINT
 
 
 # ---- 小工具 ----
@@ -501,7 +666,8 @@ func _on_cue(title: StringName) -> void:
 		phone.ring_now()
 
 
-func _play(title: String) -> void:
+func _play(title: String, pitch := 1.0) -> void:
+	_sounds[title].pitch_scale = pitch
 	_sounds[title].play()
 
 

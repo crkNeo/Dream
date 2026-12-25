@@ -30,7 +30,7 @@ func think() -> void:
 		if danger.windup - danger.age < 0.16:
 			player.press_dodge()
 		return
-	if boss.move == TdBoss.Move.CHASE and boss._run_left > 0.0 and offset.length() < 90.0:
+	if boss.is_rushing() and offset.length() < 90.0:
 		player.move_direction = boss.aim.orthogonal()
 		player.press_dodge()
 		return

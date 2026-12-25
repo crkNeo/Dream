@@ -7,19 +7,21 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 1. 在 Godot 的專案管理員按「匯入」，選這個資料夾的 `project.godot`。
 2. 按 F5 執行。
 
-也可以不開編輯器：雙擊 `play_story.bat` 從第一晚開始玩，雙擊 `play_topdown.bat` 只測試跑圖和打王。
+也可以不開編輯器：雙擊 `play_story.bat` 玩故事（有存檔會先問要繼續還是從第一晚開始），雙擊 `play_topdown.bat` 只測試跑圖和打王。
 
-鋪子裡：WASD 走動，F 查看、說話、確定（手把是左搖桿和 B），Esc 或 Back 取消。進度目前只記在記憶體，關掉遊戲就從第一晚重來。
+鋪子裡：WASD 走動，F 查看、說話、確定（手把是左搖桿和 B），Esc 或 Back 取消；在夢裡是暫停。每次有進展就自動存檔；在夢裡打到一半關掉，會回到入夢之前。
+
+存檔在 `%APPDATA%\Godot\app_userdata\夢境鋪子\save.json`。`.bak` 是上一次的，檔名有 `.old` 的是重新開始前的進度，有 `.broken` 的是讀不出來的。
 
 | 按鍵 | 手把 | 動作 |
 | --- | --- | --- |
 | WASD 或方向鍵 | 左搖桿 | 移動 |
 | 空白鍵 | A | 閃避 |
 | 滑鼠左鍵（可按住） | X | 朝滑鼠方向揮打 |
-| 滑鼠右鍵 | Y | 碎牙散射 |
-| Q | RB | 黑影蔓延，或耳語迷魂 |
-| Tab | 十字鍵上 | 換 Q 的技能（技能架做好前的暫時做法） |
-| E | RT | 貼背追擊 |
+| 滑鼠右鍵 | Y | 當票飛擲 |
+| Q | RB | 按櫃台鈴 |
+| Tab | 十字鍵上 | 只有測試場景：輪流換 Q 的技能。委託中的三招在鋪子的架子上裝 |
+| E | RT | 蓋章重壓 |
 | | 右搖桿 | 瞄準，不推就自動瞄附近的敵人 |
 | R | | 換一張地圖；在王的場地是重打 |
 | B | | 直接去打王（目前只有「被追卻跑不動」有） |
@@ -32,7 +34,19 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 
 ## 調技能、加技能
 
-每招一個檔案，在 `data/skills/`：倍率、冷卻、顆數、距離、恐慌層數都在裡面。兩招之間的間隔在 `data/player_tuning.tres` 的 Skill Gap。
+每招一個檔案，在 `data/skills/`：倍率、冷卻、顆數、距離、恐慌層數都在裡面。有第二下的招，Delay 是隔多久，After Power 是第二下的倍率。兩招之間的間隔在 `data/player_tuning.tres` 的 Skill Gap。
+
+改造台每級多痛（揮打另外算）、每級多貴，在 `data/upgrades.tres`。改完跑 `python tools/balance.py`，看十晚下來錢夠不夠、打王要多久。
+
+天賦樹在 `tools/make_talents.py` 改名稱、數值和位置，改完跑一次，它會寫出 `data/talents.tres`。
+
+輔助寶石的數值在 `data/supports/`，一顆一個檔。`on_` 開頭的五顆是觸發輔助，威力、冷卻和條件的數字在 `scripts/core/damage.gd` 的 `TRIGGER_` 開頭。
+
+裝備的詞綴、範圍和掉落機率在 `tools/make_gear.py` 改，改完跑一次，它會寫出 `data/gear.tres`。圖示和換裝的主角圖用 `tools/bake/gear.py` 產生。
+
+每個夢的規則（幾秒被追上、幾秒暗下來、幾秒忘一招）在 `data/dreams/<夢>/theme.tres` 的「規則」。
+
+委託單每階的難度、詞綴和報酬在 `data/jobs.tres`。
 
 新增一招：在 `scripts/skills/` 寫一個繼承 `Skill` 的指令碼，建立對應的 `SkillData` 檔，再放進主角的 Loadout。不用改戰鬥程式。
 
@@ -65,7 +79,9 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 
 - 每一行要一樣長。
 - 邊上連續 4 格以上的 `.` 就是開口。主路的地塊至少要有 3 個開口，岔路盡頭至少 1 個。
-- 哪一區接哪一區、用什麼顏色，寫在同資料夾的 `theme.tres`。`a-b` 是直接相接，`a~b` 是中間用橋。
+- 哪一區接哪一區、用什麼顏色，寫在同資料夾的 `theme.tres`。`a-b` 是直接相接，`a~b` 是中間用橋。燈和窗戶的顏色也在那裡。
+- 遊戲裡用哪張地圖，看委託單的 `place`，也就是資料夾名稱。主線寫在 `scripts/story/commission.gd` 的 `MAINS`，名字寫在 `PLACES`。
+- 現在有正式美術的是 `chased`（深夜街區）、`hospital`（Ines）、`doors`（Paul）、`notes`（Theo）、`office`（Grace），其他四張是佔位圖。用 `play_topdown.bat` 按 1～9 切換。
 
 ## 自動檢查
 
@@ -75,11 +91,11 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 
 雙擊 `record_film.bat` 會自動玩 26 秒並錄成 `tests/output/film.avi`。
 
-雙擊 `record_skills.bat` 會把每招近看錄一遍（含慢動作），存成 `tests/output/show.avi`。
+雙擊 `record_skills.bat` 會把三招基礎技能近看錄一遍（含慢動作），存成 `tests/output/show.avi`。要錄別組就在後面加名字：`record_skills.bat support`（輔助）、`gear`（裝備）、`fear`、`whisper`、`boss`。
 
 ## 重做美術圖
 
-圖由 `tools/bake/` 的程式產生：`models.py` 是房子、樹和物件，`ground.py` 是地面，`hero.py` 是主角，`figure.py` 是怪物，`skills.py` 是牙齒和技能圖示，`boss.py` 是王。`ines.py` 是 Ines，`shop.py` 是鋪子，`portraits.py` 處理立繪，`sound.py` 是音效。C 的部分第一次執行會自動編譯，需要 gcc 和 Python 的 numpy、pillow、opencv-python、cairocffi。怎麼執行見[交接日誌](docs/交接日誌.md)的「美術工具」。
+圖由 `tools/bake/` 的程式產生：`models.py` 是房子、樹和物件，`ground.py` 是地面，`hospital.py`、`doors.py`、`notes.py` 是 Ines、Paul、Theo 的地圖，`hero.py` 是主角，`figure.py` 是怪物，`skills.py` 是燈泡、當票、鈴、印章和技能圖示，`boss.py` 是王。`ines.py` 是 Ines，`paul.py` 是 Paul，`shop.py` 是鋪子，`portraits.py` 處理立繪，`sound.py` 是音效。C 的部分第一次執行會自動編譯，需要 gcc 和 Python 的 numpy、pillow、opencv-python、cairocffi。怎麼執行見[交接日誌](docs/交接日誌.md)的「美術工具」。
 
 ## 資料夾
 

@@ -113,6 +113,10 @@ func _draw() -> void:
 			draw_colored_polygon(_lane(reach), back)
 			if part > 0.05:
 				draw_colored_polygon(_lane(reach * part), fill)
+			# 圓和扇形都有框。少了框，在白地磚的燈下會看不清楚。
+			var border := _lane(reach)
+			border.append(border[0])
+			draw_polyline(border, edge, 1.5)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

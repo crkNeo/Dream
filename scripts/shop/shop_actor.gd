@@ -27,13 +27,17 @@ var _route: Array[Vector2] = []
 
 
 func setup(new_sheet: FigureSheet, at: Vector2) -> void:
-	sheet = new_sheet
-	_figure.texture = sheet.color
+	dress(new_sheet)
 	_figure.centered = false
 	_figure.region_enabled = true
 	add_child(_figure)
 	place(at)
 	_show()
+
+
+func dress(new_sheet: FigureSheet) -> void:
+	sheet = new_sheet
+	_figure.texture = sheet.color
 
 
 static func to_screen(at: Vector2) -> Vector2:

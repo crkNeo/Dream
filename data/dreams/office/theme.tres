@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/office/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/bosses/roster.tres" id="4_boss"]
+[ext_resource type="Resource" path="res://art/figures/roster.tres" id="5_king"]
+[ext_resource type="Resource" path="res://data/dreams/office/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/office/rows.tres" id="c_rows"]
+[ext_resource type="Resource" path="res://data/dreams/office/meeting.tres" id="c_meeting"]
+[ext_resource type="Resource" path="res://data/dreams/office/aisle.tres" id="c_aisle"]
+[ext_resource type="Resource" path="res://data/dreams/office/printer.tres" id="c_printer"]
+[ext_resource type="Resource" path="res://data/dreams/office/hr.tres" id="c_hr"]
+[ext_resource type="Resource" path="res://data/dreams/office/pantry.tres" id="c_pantry"]
+[ext_resource type="Resource" path="res://data/dreams/office/seat.tres" id="c_seat"]
+[ext_resource type="Resource" path="res://data/dreams/office/last.tres" id="c_last"]
+[ext_resource type="Resource" path="res://data/dreams/office/arena.tres" id="c_arena"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "沒有牆的辦公室"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_rows"), ExtResource("c_meeting"), ExtResource("c_aisle"), ExtResource("c_printer"), ExtResource("c_hr"), ExtResource("c_pantry"), ExtResource("c_seat"), ExtResource("c_last")])
+areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "e:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-a", "d-e", "e-door", "b-left", "c-right")
+spacing = 0
+rule = "燈一照，大家都在看你。光裡不能放技能"
+light_every = 10.0
+wears_out = true
+arena = ExtResource("c_arena")
+boss = ExtResource("4_boss")
+boss_sheet = ExtResource("5_king")
+atlas = ExtResource("3_atlas")
+street = Color(0.74, 0.9, 1.0, 1)
+window = Color(0.7, 0.88, 1.0, 1)
+sky = Color(0.03, 0.045, 0.085, 1)
+edge_depth = 26.0

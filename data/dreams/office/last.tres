@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "最後一張亮著的桌子"
+role = "exit"
+layout = "####______####
+####......####
+####......####
+_.....X.....__
+_..l.....l.r__
+..............
+......G.......
+..............
+..e.......e...
+_............_
+____......____"
+surface = "walk"
+marking = "none"
+fenced = false

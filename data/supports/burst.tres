@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SupportData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/support_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"burst"
+title = "倒下爆開"
+brief = "倒下的敵人會炸開"
+summary = "打中後 4 秒內倒下的敵人會炸開，傷害是他體力上限的 40%，還會接著炸。"
+tint = Color(0.62, 0.95, 0.7, 1)
+burst = 0.4

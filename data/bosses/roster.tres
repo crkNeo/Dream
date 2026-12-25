@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+title = "念名單的人"
+max_health = 5000.0
+weak_line = "踩到自己的名單了，快打！"
+rage_line = "下一位。"

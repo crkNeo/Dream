@@ -19,11 +19,12 @@ func _draw() -> void:
 	if host.shield > 0.0:
 		var covered := width * host.shield / maxf(host.shield_full, 1.0)
 		draw_rect(Rect2(-width * 0.5, top + 1.0, covered, 2), Color(0.66, 0.66, 1.0))
-	# 恐慌層數：每層一格紫色。
+	# 恐慌層數：每層一格紫色，第 11 層起疊在上面變亮。
 	for index: int in host.panic_count():
 		var at := Vector2(-width * 0.5 + (index % 10) * 3.0, top + 5.0)
 		draw_rect(Rect2(at - Vector2.ONE * 0.5, Vector2(3, 4)), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(at, Vector2(2, 3)), Color(0.78, 0.5, 1.0))
+		var tint := Color(0.78, 0.5, 1.0) if index < 10 else Color(1.0, 0.88, 1.0)
+		draw_rect(Rect2(at, Vector2(2, 3)), tint)
 	# 著迷：累積時往右長，倒戈時變成剩下的時間。
 	if charm > 0.0:
 		var tint := Color(1.0, 0.72, 0.86) if host.is_in_love() else Color(1.0, 0.36, 0.62)

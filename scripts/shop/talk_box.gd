@@ -7,7 +7,10 @@ signal cue(name: StringName)
 const SPEED := 26.0
 const FOLDER := "res://art/portraits/"
 const TALL := 318.0
-const NAMES := {&"keeper": "代班掌櫃", &"ines": "Ines"}
+const NAMES := {
+	&"keeper": "代班掌櫃", &"ines": "Ines", &"paul": "Paul", &"theo": "Theo",
+	&"grace": "Grace"
+}
 
 var lines: Array[StoryLines.Line] = []
 var index := 0

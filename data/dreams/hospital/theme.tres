@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/hospital/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/bosses/footsteps.tres" id="4_boss"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/corridor.tres" id="c_corridor"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/station.tres" id="c_station"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/ward.tres" id="c_ward"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/turn.tres" id="c_turn"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/waiting.tres" id="c_waiting"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/deep.tres" id="c_deep"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/linen.tres" id="c_linen"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/empty.tres" id="c_empty"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/last.tres" id="c_last"]
+[ext_resource type="Resource" path="res://data/dreams/hospital/arena.tres" id="c_arena"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "走不到底的夜班"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_corridor"), ExtResource("c_station"), ExtResource("c_ward"), ExtResource("c_turn"), ExtResource("c_waiting"), ExtResource("c_deep"), ExtResource("c_linen"), ExtResource("c_empty"), ExtResource("c_last")])
+areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "e:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-a", "c-e", "e-door", "b-left", "e-right")
+spacing = 0
+rule = "別停下來，有人照你走過的路跟來"
+chase_delay = 5.0
+arena = ExtResource("c_arena")
+boss = ExtResource("4_boss")
+atlas = ExtResource("3_atlas")
+street = Color(0.72, 0.93, 1.0, 1)
+window = Color(1.0, 0.72, 0.4, 1)
+sky = Color(0.04, 0.06, 0.09, 1)
+edge_depth = 26.0

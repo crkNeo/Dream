@@ -26,12 +26,14 @@ const SURFACES := {"road": 1, "lot": 2, "grass": 3, "brick": 4, "sand": 5, "walk
 const WALK := 6
 const STONE := 7
 const CAR: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
-const TILE_TYPES := {"_": VOID, "#": BUILDING, "t": TREE, "l": LAMP, "c": LOW}
+const TILE_TYPES := {"_": VOID, "#": BUILDING, "t": TREE, "l": LAMP, "c": LOW, "r": LOW}
 
 var size := Vector2i.ZERO
 var cells := PackedByteArray()
 var start_cell := Vector2i.ZERO
 var exit_cell := Vector2i.ZERO
+## 最深處那樣東西的位置，沒有的話是 (-1, -1)。
+var relic_cell := Vector2i(-1, -1)
 var guard_cell := Vector2i.ZERO
 var pack_cells: Array[Vector2i] = []
 var shard_cells: Array[Vector2i] = []
@@ -234,6 +236,7 @@ func _clear_grids() -> void:
 	houses.clear()
 	cars.clear()
 	single_places.clear()
+	relic_cell = Vector2i(-1, -1)
 	surfaces = PackedByteArray()
 	surfaces.resize(cells.size())
 	markings = PackedByteArray()
@@ -263,6 +266,8 @@ func _stamp_chunk(chunk: DreamChunk, corner: Vector2i, is_flipped: bool, index: 
 			markings[index_of(cell)] = _marking(chunk, Vector2i(x, y), is_flipped)
 			if symbol == "c":
 				single_places[cell] = chunk.marking
+			elif symbol == "r":
+				relic_cell = cell
 			if type != FLOOR:
 				continue
 			match symbol:

@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://scripts/skills/skill_teeth.gd" id="2_behavior"]
+[ext_resource type="Script" path="res://scripts/skills/skill_bulb.gd" id="2_behavior"]
 
 [resource]
 script = ExtResource("1_data")
-title = "碎牙散射"
-summary = "扇形撒出 8 顆牙，每顆疊 1 層恐慌。貼臉可以全中。"
+id = &"teeth"
+title = "燈泡散射"
+summary = "扇形丟出 8 顆小燈泡，每顆疊 1 層恐慌。貼臉可以全中。"
 style = 2
 element = 0
 behavior = ExtResource("2_behavior")

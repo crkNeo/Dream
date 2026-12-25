@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_data")
+id = &"whisper"
 title = "耳語迷魂"
 summary = "一句悄悄話在最多 4 個敵人之間傳開，越傳越動聽。著迷滿了就倒戈。"
 style = 1
@@ -22,3 +23,5 @@ radius = 4.0
 action = "whisper"
 startup = 0.08
 recovery = 0.22
+brand_title = "叫錯名字"
+brand_summary = "倒戈的敵人回神或倒下時，會爆開。"

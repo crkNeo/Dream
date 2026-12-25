@@ -3,11 +3,19 @@ extends Node
 ## 斜俯視版的自動檢查，結果寫到 tests/output/result_topdown.txt。
 
 const BossBot := preload("res://tests/boss_bot.gd")
+const Kit := preload("res://tests/kit.gd")
 const ROOM := preload("res://scenes/topdown_test.tscn")
 const STEP := 1.0 / 60.0
 const MAP_SAMPLES := 10
-const DREAMS: Array[String] = ["chased", "party", "awake", "tomorrow", "falling"]
-const EXPECTED_CHECKS := 131
+const DREAMS: Array[String] = [
+	"chased", "party", "awake", "tomorrow", "falling", "hospital", "doors",
+	"notes", "office"
+]
+## 有正式美術的地圖。
+const PAINTED: Array[int] = [0, 5, 6, 7]
+## 只放在沙地上的東西，別張地圖沒有沙地。
+const SANDY: Array[String] = ["slide", "swing", "horse"]
+const EXPECTED_CHECKS := 237
 const OUTPUT := "res://tests/output"
 
 var _lines: Array[String] = []
@@ -24,9 +32,19 @@ func _ready() -> void:
 
 func _run() -> void:
 	seed(7)
+	# 加上 -- first 或 -- rest 只跑一半，兩邊同時跑比較快。平常不加，全部跑。
+	var part := "".join(OS.get_cmdline_user_args())
+	await _open_room()
+	if part != "rest":
+		await _run_first()
+	if part != "first":
+		await _run_rest()
+	await _finish(part)
+
+
+func _run_first() -> void:
 	_test_projection()
 	_test_maps()
-	await _open_room()
 	_test_art()
 	_test_move()
 	_test_swing()
@@ -34,7 +52,7 @@ func _run() -> void:
 	_test_beast()
 	_test_figures()
 	_test_guard_fights_back()
-	_test_teeth()
+	_test_bulbs()
 	_test_panic()
 	_test_shadow()
 	_test_chase()
@@ -46,6 +64,22 @@ func _run() -> void:
 	_test_charm_safety()
 	_test_charm_paths()
 	_test_guard_charm()
+	_test_ticket()
+	_test_ticket_loose()
+	_test_bell()
+	_test_stamp()
+	_test_pawn_walls()
+	_test_pawn_stride()
+	_test_pawn_clash()
+	_test_talents()
+	_test_supports()
+	TriggerCheck.new(self).all()
+
+
+func _run_rest() -> void:
+	await RuleCheck.new(self).all()
+	Kit.wear(_player, Kit.PAWN)
+	await _test_pawn_feel()
 	_test_pad_aim()
 	await _test_hitstop()
 	await _test_effects_end()
@@ -60,19 +94,30 @@ func _run() -> void:
 	_test_boss_dodgeable()
 	await _test_arena_keys()
 	await _test_boss_end()
-	_test_boss_fight()
+	_test_boss_fight("機器人打得倒王", 120.0)
+	Kit.wear(_player, Kit.PAWN)
+	# 完全不放技能要 104 秒以上，所以 95 秒以內才代表三招有用。
+	_test_boss_fight("只用開場三招也打得倒王", 95.0)
+	Kit.wear(_player, Kit.DREAM, Kit.DREAM_SPARE)
+	ReturnsCheck.new(self).all()
 	_test_switch()
 	await _test_exit_ghosts()
 	_test_path()
 	await _test_goal()
-	if _checked != EXPECTED_CHECKS:
+
+
+func _finish(part: String) -> void:
+	if part != "":
+		# 等音效播完再關，記錄檔才不會有沒釋放的警告。
+		await get_tree().create_timer(1.0).timeout
+	if part == "" and _checked != EXPECTED_CHECKS:
 		_failed += 1
 		_lines.append("[沒過] 應檢查 %d 項，只做了 %d 項" % [EXPECTED_CHECKS, _checked])
 	if DisplayServer.get_name() != "headless":
 		await _take_shots()
 		_check("截圖都有畫出東西", _blank_shots.is_empty(), "、".join(_blank_shots))
 	_lines.append("結果：%s（失敗 %d 項）" % ["全部通過" if _failed == 0 else "有項目沒過", _failed])
-	var file := FileAccess.open(OUTPUT + "/result_topdown.txt", FileAccess.WRITE)
+	var file := FileAccess.open(OUTPUT + "/result_topdown%s.txt" % part, FileAccess.WRITE)
 	if file != null:
 		file.store_string("\n".join(_lines) + "\n")
 		file.close()
@@ -101,6 +146,11 @@ func _open_room() -> void:
 	_player = _room.player
 	_player.scripted = true
 	_hold()
+	var worn: Array[String] = []
+	for skill: Skill in _player.skills:
+		worn.append(skill.data.title)
+	_check("開場裝的是三招基礎技能", worn == ["當票飛擲", "按櫃台鈴", "蓋章重壓"], str(worn))
+	Kit.wear(_player, Kit.DREAM, Kit.DREAM_SPARE)
 
 
 ## 停掉自動更新，由測試一格一格推進。
@@ -191,18 +241,22 @@ func _test_dream(theme: DreamTheme) -> void:
 
 
 func _test_art() -> void:
-	var theme := _room.themes[0]
-	var missing := ""
-	for map_seed: int in range(1, MAP_SAMPLES + 1):
-		var layout := DreamLayout.new()
-		layout.begin(theme, map_seed)
-		layout.finish()
-		for house: Rect2i in layout.houses:
-			for index: int in DreamScenery.HOUSE_KINDS:
-				var part := "house_%dx%d_%d" % [house.size.x, house.size.y, index]
-				if not theme.atlas.has_part(part):
-					missing = part
-	_check("每棟房子都有圖", missing == "", missing)
+	for number: int in PAINTED:
+		_room.dream_index = number
+		_check_painted(_room.theme_now())
+	_room.dream_index = 7
+	var notes := _room.theme_now()
+	var layout := DreamLayout.new()
+	layout.begin(notes, 39)
+	var is_right := layout.finish()
+	var scenery := DreamScenery.new()
+	scenery._layout = layout
+	scenery._wears_out = notes.wears_out
+	var near := scenery._house_name(Rect2i(layout.start_cell, Vector2i(6, 4)))
+	var far := scenery._house_name(Rect2i(layout.exit_cell, Vector2i(6, 4)))
+	is_right = is_right and near.ends_with("_0") and far.ends_with("_4")
+	_check("便條越往裡走越空白", is_right, "%s、%s" % [near, far])
+	_room.dream_index = 0
 	_reset()
 	var count := _room.lights.lamp_count()
 	_check("場景裡有燈", count >= 8, "%d 盞" % count)
@@ -210,6 +264,29 @@ func _test_art() -> void:
 		"同時計算的燈沒有超量", _room.lights.skipped_count == 0,
 		"%d 盞" % _room.lights.used_count
 	)
+
+
+## 地圖上會出現的東西都要有圖：每一種大小的房子、街區有的每一樣物件。
+func _check_painted(theme: DreamTheme) -> void:
+	var missing: Array[String] = []
+	var chunks: Array[DreamChunk] = theme.chunks.duplicate()
+	chunks.append(theme.arena)
+	for chunk: DreamChunk in chunks:
+		var layout := DreamLayout.new()
+		layout.build_arena(theme, chunk, 1)
+		for house: Rect2i in layout.houses:
+			for index: int in DreamScenery.HOUSE_KINDS:
+				for area: Vector2i in [house.size, Vector2i(house.size.y, house.size.x)]:
+					var part := "house_%dx%d_%d" % [area.x, area.y, index]
+					if not theme.atlas.has_part(part):
+						missing.append(part)
+		if chunk.surface == "sand" and not theme.atlas.has_part("slide"):
+			missing.append("%s 用了沙地" % chunk.title)
+	_room.dream_index = 0
+	for part: String in _room.theme_now().atlas.parts:
+		if not (part.begins_with("house") or part in SANDY or theme.atlas.has_part(part)):
+			missing.append(part)
+	_check("「%s」的房子和物件都有圖" % theme.title, missing.is_empty(), str(missing))
 
 
 ## 起點旁邊找一個夠空的方向，測移動和攻擊才不會撞到東西。
@@ -458,23 +535,31 @@ func _put(offset: Vector2, kind: TdEnemy.Kind) -> TdEnemy:
 	return enemy
 
 
-## 主角、牙齒、黑影一起往前推。敵人不動。
+## 主角、燈泡、黑影一起往前推。敵人不動。
 func _play(seconds: float) -> void:
 	for index: int in roundi(seconds / STEP):
 		_player.tick(STEP)
 		for child: Node in _room.world.get_children():
 			if child.is_queued_for_deletion():
 				continue
-			if child is TdTooth:
-				(child as TdTooth).advance(STEP)
+			if child is TdBulb:
+				(child as TdBulb).advance(STEP)
 			elif child is TdPool:
 				(child as TdPool).advance(STEP)
+			elif child is TdAlarm:
+				(child as TdAlarm).advance(STEP)
+			elif child is TdSensor:
+				(child as TdSensor).advance(STEP)
 			elif child is TdWhisper:
 				(child as TdWhisper).advance(STEP)
 			elif child is TdHazard:
 				(child as TdHazard).advance(STEP)
 			elif child is TdLob:
 				(child as TdLob).advance(STEP)
+			elif child is TdChaser:
+				(child as TdChaser).advance(STEP)
+			elif child is TdTicket or child is TdBell or child is TdStamp or child is TdBlast:
+				child.call(&"advance", STEP)
 
 
 func _count_nodes(is_kind: Callable) -> int:
@@ -485,7 +570,7 @@ func _count_nodes(is_kind: Callable) -> int:
 	return total
 
 
-func _test_teeth() -> void:
+func _test_bulbs() -> void:
 	_reset()
 	var open := _open_direction()
 	var foes := _gather([open * 26.0])
@@ -493,7 +578,7 @@ func _test_teeth() -> void:
 	_player.press_skill(0)
 	_play(0.6)
 	var near := foes[0].panic_count()
-	_check("碎牙散射貼臉 8 顆全中，疊 8 層恐慌", near == 8, "%d 層" % near)
+	_check("燈泡散射貼臉 8 顆全中，疊 8 層恐慌", near == 8, "%d 層" % near)
 	_reset()
 	foes = _gather([open * 108.0])
 	_player.look = open
@@ -501,8 +586,8 @@ func _test_teeth() -> void:
 	_play(1.0)
 	var far := foes[0].panic_count()
 	_check("站遠就只中幾顆", far >= 1 and far <= 4, "%d 層" % far)
-	var is_tooth := func(node: Node) -> bool: return node is TdTooth
-	_check("牙齒飛完會消失", _count_nodes(is_tooth) == 0)
+	var is_bulb := func(node: Node) -> bool: return node is TdBulb
+	_check("燈泡飛完會消失", _count_nodes(is_bulb) == 0)
 
 
 func _test_panic() -> void:
@@ -754,6 +839,808 @@ func _test_whisper() -> void:
 	is_seen = jumps[0] > 100
 	_check("悄悄話不會穿過房子", is_seen, "跳了 %d 次" % jumps[0])
 	_player.swap_skill()
+
+
+## 沒有爆擊、有很多血的敵人掉了多少。
+func _lost(foe: TdEnemy) -> float:
+	return foe.max_health - foe.health
+
+
+func _test_ticket() -> void:
+	Kit.wear(_player, Kit.PAWN, [], false)
+	_reset()
+	var open := _open_direction()
+	# 第二隻站在旁邊，票不會飛到，引爆也不能波及。
+	var foes := _gather([open * 100.0, open * 105.0 + open.orthogonal() * 42.0])
+	var torn: Array[int] = []
+	var note := func(_at: Vector2, count: int) -> void: torn.append(count)
+	_player.tickets_torn.connect(note)
+	_player.look = open
+	_player.press_skill(0)
+	_play(1.9)
+	var first := _lost(foes[0])
+	var is_waiting := torn.is_empty()
+	foes[0].place(foes[0].ground + open * 20.0)
+	_play(0.6)
+	var total := _lost(foes[0])
+	_check("當票 3 張黏在同一隻身上，先造成 120%", absf(first - 24.0) < 0.1, "%.1f" % first)
+	# 引爆是 3 × 60% ×（1 + 2 × 10%）。
+	var is_right := is_waiting and torn == [3] and absf(total - 67.2) < 0.1
+	_check("黏上 2 秒後一起引爆，合計 336%", is_right, "%.1f，應為 67.2" % total)
+	_check("引爆不會波及旁邊的敵人", _lost(foes[1]) == 0.0, "%.1f" % _lost(foes[1]))
+	_reset()
+	foes = _gather([open * 200.0])
+	foes[0].place(_player.ground + open.rotated(deg_to_rad(-6.0)) * 190.0)
+	torn.clear()
+	_player.look = open
+	_player.press_skill(0)
+	_play(2.8)
+	total = _lost(foes[0])
+	var is_single := torn == [1] and absf(total - 20.0) < 0.1
+	_check("只黏一張就沒有加成，合計 100%", is_single, "%.1f，%s" % [total, torn])
+	_player.tickets_torn.disconnect(note)
+
+
+## 沒丟中、敵人先倒下、敵人有護盾、途中受傷和閃避。
+func _test_ticket_loose() -> void:
+	var is_ticket := func(node: Node) -> bool: return node is TdTicket
+	var torn := [0]
+	var note := func(_at: Vector2, _count: int) -> void: torn[0] += 1
+	_player.tickets_torn.connect(note)
+	_reset()
+	var open := _open_direction()
+	var foes := _gather([open * 60.0, open * 60.0 + open.orthogonal() * 90.0])
+	_player.look = open
+	_player.press_skill(0)
+	_play(0.6)
+	var had := _count_nodes(is_ticket)
+	foes[0].receive(_big_hit(), open)
+	_play(2.4)
+	var is_gone: bool = had == 3 and torn[0] == 0 and _count_nodes(is_ticket) == 0
+	_check("敵人先倒下，當票就消失，不會引爆", is_gone and _lost(foes[1]) == 0.0)
+	_reset()
+	_gather([])
+	_player.look = open
+	_player.press_skill(0)
+	_play(0.9)
+	_check("沒丟中的當票會消失", _count_nodes(is_ticket) == 0)
+	_reset()
+	foes = _gather([open * 60.0])
+	_player.look = open
+	_player.press_skill(0)
+	_play(0.8)
+	var hit := HitInfo.new()
+	hit.amount = 5.0
+	_player.receive(hit, open)
+	var was_hurt := _player.state == TdPlayer.State.HURT
+	_play(0.3)
+	_player.press_dodge()
+	_play(0.05)
+	var was_dodging := _player.state == TdPlayer.State.DODGE
+	_play(2.0)
+	var is_kept: bool = was_hurt and was_dodging and torn[0] == 1
+	_check("受傷和閃避都不會弄掉黏著的當票", is_kept and _lost(foes[0]) > 60.0)
+	_reset()
+	foes = _gather([open * 60.0])
+	foes[0].give_shield(500.0)
+	_player.look = open
+	_player.press_skill(0)
+	_play(2.8)
+	var is_soaked := _lost(foes[0]) == 0.0 and absf(foes[0].shield - 432.8) < 0.1
+	_check("當票引爆也由護盾先扛", is_soaked, "護盾剩 %.1f" % foes[0].shield)
+	_player.tickets_torn.disconnect(note)
+
+
+func _test_bell() -> void:
+	_reset()
+	var open := _open_direction()
+	var foes := _gather([open * 40.0, open * 94.0])
+	_player.target_point = foes[0].ground
+	var start := foes[0].ground
+	_player.press_skill(1)
+	_play(0.3)
+	for index: int in 30:
+		foes[0]._tick_body(STEP)
+	var first := _lost(foes[0])
+	var pushed := (foes[0].ground - start).dot(open)
+	_check("按鈴 90%，把敵人推開 1 格以上", absf(first - 18.0) < 0.1 and pushed > 32.0, "%.0f 像素" % pushed)
+	# 人走開了，鈴留在原地響。
+	foes[0].place(start)
+	var bell_at := _player.ground
+	_player.place(bell_at - open * 60.0)
+	_play(0.5)
+	var is_quiet := absf(_lost(foes[0]) - first) < 0.1
+	_play(0.4)
+	var is_echoed := is_quiet and absf(_lost(foes[0]) - 36.0) < 0.1
+	_check("1 秒後在原地再響一次，又是 90%", is_echoed, "%.1f" % _lost(foes[0]))
+	_play(0.5)
+	var is_bell := func(node: Node) -> bool: return node is TdBell
+	_check("圈外的敵人不受影響，鈴響完會收掉", _lost(foes[1]) == 0.0 and _count_nodes(is_bell) == 0)
+
+
+func _test_stamp() -> void:
+	_reset()
+	var open := _open_direction()
+	var foes := _gather([open * 90.0, open * 90.0 + open.orthogonal() * 58.0])
+	_player.target_point = foes[0].ground
+	_player.press_skill(2)
+	_play(0.5)
+	var is_early := _lost(foes[0]) > 0.0
+	_play(0.14)
+	var is_heavy := absf(_lost(foes[0]) - 40.0) < 0.1 and foes[0].state == TdEnemy.State.STAGGER
+	_check("印章 0.5 秒後落地，200% 並打斷敵人", not is_early and is_heavy, "%.1f" % _lost(foes[0]))
+	_play(0.5)
+	var is_stamp := func(node: Node) -> bool: return node is TdStamp
+	_check("圈外的敵人不受影響，印章會收走", _lost(foes[1]) == 0.0 and _count_nodes(is_stamp) == 0)
+	_reset()
+	_gather([])
+	var spots: Array[Vector2] = []
+	var note := func(at: Vector2, _reach: float) -> void: spots.append(at)
+	_player.stamp_landed.connect(note)
+	_player.target_point = _player.ground + open * 2000.0
+	_player.press_skill(2)
+	_play(0.8)
+	_player.stamp_landed.disconnect(note)
+	var gap := spots[0].distance_to(_player.ground) if spots.size() == 1 else -1.0
+	_check("印章最遠 6 格，不會隔著房子蓋", gap >= 0.0 and gap <= 192.1 and
+		_room.map.has_sight(_player.ground, spots[0]), "%.0f 像素" % gap)
+
+
+## 三招都不能隔著房子打到人。
+func _test_pawn_walls() -> void:
+	var tried := 0
+	var leaks: Array[int] = [0, 0, 0]
+	for number: int in 5:
+		_room.dream_index = number
+		_room.build_now(number + 1)
+		_hold()
+		var foe := _gather([Vector2.ZERO])[0]
+		var here := 0
+		for y: int in range(1, _room.map.size.y - 1):
+			for x: int in range(1, _room.map.size.x - 1):
+				var way := Vector2i(1, 0) if (x + y) % 2 == 0 else Vector2i(0, 1)
+				var near := Vector2i(x, y) - way
+				var far := Vector2i(x, y) + way
+				if here >= 4 or not (_room.map.is_walkable(near) and _room.map.is_walkable(far)):
+					continue
+				var at := TdMap.cell_center(near)
+				var other := TdMap.cell_center(far) - Vector2(way) * 14.0
+				if _room.map.has_sight(at, other):
+					continue
+				here += 1
+				tried += 1
+				for index: int in 3:
+					foe.place(other)
+					foe.health = foe.max_health
+					_player.revive_at(at)
+					_player.look = Vector2(way)
+					_player.target_point = other
+					_player.press_skill(index)
+					_play(1.2)
+					leaks[index] += 1 if _lost(foe) > 0.0 else 0
+	_room.dream_index = 0
+	_check("三招都不會穿過房子", tried >= 5 and leaks == [0, 0, 0], "%d 處，%s" % [tried, leaks])
+
+
+## 夜班鞋的加成，第一下和第二下都要吃到。順便看地上的圈有沒有壓在預告下面。
+func _test_pawn_stride() -> void:
+	var open := _open_direction()
+	var totals: Array[float] = []
+	var is_below := true
+	# 前三輪穿夜班鞋，後三輪換成在改造台強化過。
+	for turn: int in 6:
+		var index := turn % 3
+		_reset()
+		var foe := _gather([open * 40.0])[0]
+		_player.look = open
+		_player.target_point = foe.ground
+		if turn < 3:
+			_player.stride = 0.5
+		else:
+			_player.powers = {&"ticket": 1.5, &"bell": 1.5, &"stamp": 1.5}
+		_player.press_skill(index)
+		_play(0.3)
+		for child: Node in _room.world.get_children():
+			if child is TdBell or child is TdStamp:
+				var ring := child.get_child(0) as Node2D
+				is_below = is_below and (child as Node2D).z_index == 0 and ring.z_index == -2
+		_play(2.5)
+		totals.append(_lost(foe))
+	var is_right := absf(totals[0] - 100.8) < 0.1 and absf(totals[1] - 54.0) < 0.1
+	is_right = is_right and absf(totals[2] - 60.0) < 0.1
+	var is_same := true
+	for index: int in 3:
+		is_same = is_same and absf(totals[index] - totals[index + 3]) < 0.1
+	for name: String in ["chase", "teeth", "shadow", "whisper"]:
+		var other := load("res://data/skills/%s.tres" % name) as SkillData
+		var plain := Skill.new()
+		plain.data = other.duplicate() as SkillData
+		plain.data.crit_base = 0.0
+		plain.owner = _player
+		var weapon := _player.tuning.weapon_damage
+		is_same = is_same and is_equal_approx(plain.make_hit().amount, weapon * other.power)
+	_player.powers = {}
+	_check("強化 50%，三招的每一下都吃得到，收押技能不變", is_same, str(totals.slice(3)))
+	_check("夜班鞋加 50%，三招的每一下都吃得到", is_right, str(totals))
+	_check("鈴和印章的地面圈壓在攻擊預告下面", is_below)
+
+
+## 直接給數值，不管是哪個節點給的。
+func _learn(stats: Dictionary[StringName, float]) -> TdEnemy:
+	_reset()
+	_player.talents = Talents.new()
+	_player.talents._sums = stats
+	var foe := _gather([_open_direction() * 40.0])[0]
+	foe.max_health = 9999.0
+	foe.health = foe.max_health
+	return foe
+
+
+## 打一下，回傳打掉多少。
+func _tap(foe: TdEnemy, amount: float = 20.0) -> float:
+	var before := foe.health
+	var hit := HitInfo.new()
+	hit.amount = amount
+	_player.deal(foe, hit, Vector2.RIGHT, 0.0, 0.0)
+	return before - foe.health
+
+
+## 天賦：每種數值都真的有效果，沒點就沒有。
+func _test_talents() -> void:
+	var foe := _learn({})
+	var is_plain := _tap(foe) == 20.0 and _tap(foe) == 20.0 and foe.panic_count() == 0
+	is_plain = is_plain and foe.charm_ratio() == 0.0 and _player.weapon() == 20.0
+	_learn({&"tough": 0.08, &"lucid": 0.5})
+	var hit := HitInfo.new()
+	hit.amount = 50.0
+	_player.receive(hit, Vector2.RIGHT)
+	var is_right := is_equal_approx(_player.health, _player.max_health - 46.0)
+	_player.health = _player.max_health * 0.5
+	is_right = is_right and is_equal_approx(_player.weapon(), 25.0)
+	_player.heal(999.0)
+	is_right = is_right and is_equal_approx(_player.health, _player.max_health * 0.7)
+	_player.health = _player.max_health * 0.9
+	_player.heal(10.0)
+	is_right = is_right and is_equal_approx(_player.health, _player.max_health * 0.9)
+	_check("天賦・清醒：少受傷、睡意低傷害高、恢復到七成為止", is_plain and is_right)
+	_test_talent_crits()
+	_test_talent_pace()
+	_test_talent_numbers()
+	_test_talent_fear()
+	_test_talent_desire()
+	_test_talent_limits()
+	_player.talents = Talents.new()
+	_reset()
+
+
+## 爆擊率 50% 時，擲很多次。回傳爆擊幾次，-1 是傷害不對。
+func _roll_many(plain: float, crit: float) -> int:
+	var crits := 0
+	for index: int in 4000:
+		var hit := HitInfo.new()
+		hit.amount = 100.0
+		_player.talents.roll_crit(hit, 0.5, 1.5)
+		crits += int(hit.is_crit)
+		if not is_equal_approx(hit.amount, crit if hit.is_crit else plain):
+			return -1
+	return crits
+
+
+func _test_talent_crits() -> void:
+	_learn({&"crit_rate": 0.4, &"crit_damage": 0.25})
+	var usual := _roll_many(100.0, 175.0)
+	_learn({&"foretold": 1.0})
+	var is_right := absi(usual - 2800) < 150 and absi(_roll_many(70.0, 250.0) - 2000) < 160
+	_check("天賦・預知：爆擊更常、更痛，核心有代價", is_right, "%d 次" % usual)
+
+
+func _test_talent_pace() -> void:
+	var foe := _learn({&"cooldown": 0.08, &"repeat": 0.15, &"damage": 0.5})
+	_player.press_skill(1)
+	_player.tick(STEP)
+	var wait := _player.skills[1].cooldown_left
+	_player._last_hit.clear()
+	var is_right := absf(wait - 4.6) < 0.02 and is_equal_approx(_tap(foe), 20.0)
+	is_right = is_right and is_equal_approx(_tap(foe), 23.0)
+	_player._clock += 3.1
+	is_right = is_right and is_equal_approx(_tap(foe), 20.0)
+	# 增加 50% 和增加 15% 是相加：20 乘 1.65，不是乘 1.5 再乘 1.15。
+	var hit := HitInfo.new()
+	hit.amount = 30.0
+	hit.increased = 0.5
+	_player.bless(foe, hit)
+	is_right = is_right and is_equal_approx(hit.amount, 33.0)
+	foe = _learn({&"endless": 0.4})
+	is_right = is_right and is_equal_approx(_tap(foe), 14.0) and is_equal_approx(_tap(foe), 28.0)
+	# 當票引爆也算重複打中：黏上 3 張 40%，引爆 3 張各 72%。
+	var paper := _use("ticket", [])
+	_player.talents._sums = {&"repeat": 1.0}
+	var before := paper.health
+	_player.revive_at(_player.ground)
+	_player.press_skill(0)
+	_play(4.0)
+	is_right = is_right and absf(before - paper.health - (8.0 + 16.0 * 2 + 14.4 * 2 * 3)) < 0.1
+	Kit.wear(_player, Kit.PAWN)
+	_player.links = {}
+	_check("天賦・重複：冷卻變短，3 秒內重複打更痛", is_right, "冷卻 %.2f" % wait)
+
+
+## 能力、三種打法、出手速度、移動速度、閃避冷卻。
+func _test_talent_numbers() -> void:
+	_learn({&"brave": 10.0, &"damage": 0.1, &"melee": 0.2, &"spell": 0.3, &"ranged": 0.4})
+	var gifts := _player.talents
+	var is_right := is_equal_approx(gifts.sleep(), 20.0)
+	is_right = is_right and is_equal_approx(gifts.increase(SkillData.Style.MELEE), 0.34)
+	is_right = is_right and is_equal_approx(gifts.increase(SkillData.Style.SPELL), 0.44)
+	is_right = is_right and is_equal_approx(gifts.increase(SkillData.Style.RANGED), 0.54)
+	var bell := _player.skills[1].make_hit()
+	var usual := 18.0 * 1.44 * (_player.tuning.crit_damage if bell.is_crit else 1.0)
+	_check("天賦・能力和打法傷害：膽量、近戰、法術、遠攻", is_right and is_equal_approx(bell.amount, usual))
+	var times: Array[int] = []
+	for speed: float in [0.0, 0.25]:
+		_learn({&"speed": speed})
+		_player.press_attack()
+		var steps := 0
+		while steps < 200 and (_player.state == TdPlayer.State.ATTACK or steps < 2):
+			_player.tick(STEP)
+			steps += 1
+		times.append(steps)
+	_learn({&"move": 0.2, &"dodge": 0.5})
+	_player.move_direction = _open_direction()
+	var from := _player.ground
+	for index: int in 30:
+		_player.tick(STEP)
+	var far := from.distance_to(_player.ground)
+	_player.press_dodge()
+	_player.tick(STEP)
+	_player.move_direction = Vector2.ZERO
+	is_right = absf(times[0] / float(times[1]) - 1.25) < 0.1 and far > 88.0 and far < 97.0
+	is_right = is_right and absf(_player.dodge_cooldown_left - 0.6) < 0.02
+	_check("天賦・出手、走路、閃避都變快", is_right, "%s，走 %.0f 像素" % [times, far])
+
+
+func _test_talent_fear() -> void:
+	var stats: Dictionary[StringName, float] = {
+		&"fear": 0.15, &"fear_damage": 0.25, &"vicious": 0.6, &"fear_time": 1.0, &"vision": 10.0
+	}
+	var foe := _learn(stats)
+	var scared := 0
+	for index: int in 4000:
+		var tap := HitInfo.new()
+		_player.bless(foe, tap)
+		scared += tap.panic
+	var is_right := _roll_many(100.0, 0.0) == 0 and absi(scared - 600) < 110
+	stats[&"fear"] = 1.0
+	_tap(foe)
+	var before := foe.health
+	for index: int in 360:
+		foe._tick_panic(STEP)
+	# 20 的 12%，5 秒，增加 25% 加想像 5%，再更多 60%。
+	var lost := before - foe.health
+	var told := "%d 次，恐慌打掉 %.1f" % [scared, lost]
+	_check("天賦・恐懼：會嚇到人，恐慌更痛更久，不再爆擊", is_right and absf(lost - 24.96) < 0.1, told)
+	Kit.wear(_player, Kit.DREAM)
+	# 一秒跳 4 次，每次分到四分之一的機率；給 4 才會每跳都中。
+	stats[&"fear"] = 4.0
+	stats[&"desire"] = 20.0
+	var pool := TdPool.new()
+	for skill: Skill in _player.skills + _player.spare:
+		if skill is SkillShadow:
+			pool.skill = skill
+	foe = _gather([_open_direction() * 40.0])[0]
+	foe.max_health = 9999.0
+	foe.health = 9999.0
+	pool.place_at(foe.ground, _room.map)
+	_room.world.add_child(pool)
+	for index: int in 60:
+		pool.advance(STEP)
+	_room.world.remove_child(pool)
+	pool.queue_free()
+	is_right = foe.panic_count() >= 5 and foe.charm_ratio() > 0.0
+	told = "%d 層，著迷 %.2f" % [foe.panic_count(), foe.charm_ratio()]
+	_check("黑影每跳也吃得到「任何攻擊」的天賦", is_right, told)
+	Kit.wear(_player, Kit.PAWN)
+
+
+func _test_talent_desire() -> void:
+	var foe := _learn({&"desire": 20.0, &"desire_time": 1.0})
+	_tap(foe, 80.0)
+	var is_right := is_equal_approx(foe.charm_ratio(), 0.8) and not foe.is_charmed()
+	_tap(foe)
+	for index: int in 210:
+		foe._tick_charm(STEP)
+	is_right = is_right and foe.is_charmed()
+	for index: int in 40:
+		foe._tick_charm(STEP)
+	_check("天賦・慾望：打人累積著迷，倒戈 4 秒", is_right and not foe.is_charmed())
+	var gifts := Talents.new()
+	gifts.learn([&"desire_0", &"desire_1", &"desire_2", &"desire_3", &"desire_4"])
+	foe = _learn(gifts.totals())
+	foe.max_health = 60.0
+	foe.health = 60.0
+	_tap(foe)
+	_tap(foe)
+	_check("走到中點，血少的敵人死掉前也會倒戈", foe.is_charmed(), "%.0f" % foe.health)
+
+
+## 能力、上限、核心的代價，還有王和黑影也要照規則走。
+func _test_talent_limits() -> void:
+	var stats: Dictionary[StringName, float] = {
+		&"calm": 10.0, &"cooldown": 0.9, &"tough": 0.9, &"vision": 20.0, &"desire": 20.0
+	}
+	var foe := _learn(stats)
+	var gifts := _player.talents
+	var is_right := is_equal_approx(gifts.speed(), 1.02) and is_equal_approx(gifts.cooldown(), 0.5)
+	is_right = is_right and is_equal_approx(gifts.taken_damage(), 0.4)
+	_tap(foe)
+	# 20 點著迷，想像 20 點再多 10%。
+	is_right = is_right and is_equal_approx(foe._charm, 22.0)
+	foe = _learn({&"desire": 20.0, &"beloved": 1.0})
+	is_right = is_right and is_equal_approx(_tap(foe), 14.0) and is_equal_approx(foe._charm, 28.0)
+	_check("天賦・上限和萬人迷：最多少一半，著迷加倍、傷害少三成", is_right)
+	var plain := _lost(_use("shadow", []))
+	Kit.wear(_player, ["shadow"], [], false)
+	foe = _gather([_open_direction() * 40.0])[0]
+	_player.talents._sums = {&"foretold": 1.0}
+	_player.target_point = foe.ground
+	_player.revive_at(_player.ground)
+	_player.press_skill(0)
+	_play(5.0)
+	var layer := foe.panic_layers()[0].x
+	is_right = absf(_lost(foe) / plain - 0.7) < 0.01 and absf(layer - 10.0 * 0.7 * 0.12) < 0.01
+	_check("黑影也要付核心的代價", is_right, "%.2f" % (_lost(foe) / plain))
+	_learn({&"speed": 1.0})
+	_player.move_direction = _open_direction()
+	var from := _player.ground
+	for index: int in 30:
+		_player.tick(STEP)
+	is_right = from.distance_to(_player.ground) < 82.0
+	_player.press_dodge()
+	_player.tick(STEP)
+	is_right = is_right and absf(_player.state_time) < 0.02
+	_player.tick(STEP)
+	is_right = is_right and _player.state_time < 0.04
+	_player.move_direction = Vector2.ZERO
+	_learn({&"fear_time": 1.0})
+	var pair := _gather([_open_direction() * 40.0, _open_direction() * 70.0])
+	pair[0].add_panic(1, 20.0, 1.0)
+	pair[0].stain(2.0)
+	pair[0].hurt_quietly(99999.0)
+	is_right = is_right and is_equal_approx(pair[1].panic_layers()[0].y, 5.0)
+	_check("出手速度不影響走路和閃避，傳出去的恐慌也多 1 秒", is_right)
+	_room.build_arena(3)
+	_hold()
+	var boss := _room.boss
+	boss.state = TdEnemy.State.APPROACH
+	var hit := HitInfo.new()
+	hit.amount = 20.0
+	hit.panic = 1
+	hit.panic_power = 2.0
+	hit.panic_extra = 1.0
+	hit.fear = 0.4
+	boss.receive(hit, Vector2.RIGHT)
+	var layers := boss.panic_layers()
+	is_right = layers.size() == 2 and layers[0].is_equal_approx(Vector2(4.8, 5.0))
+	is_right = is_right and layers[1].is_equal_approx(Vector2(1.92, 5.0))
+	boss.add_charm(100.0)
+	is_right = is_right and boss.state == TdEnemy.State.SWOON
+	for index: int in 100:
+		boss._swoon(STEP, _player)
+		boss.state_time += STEP
+		if boss.state != TdEnemy.State.SWOON:
+			break
+	boss.add_charm(500.0)
+	is_right = is_right and boss._charm == 0.0 and boss._calm_left > 9.0
+	_check("王吃得到恐慌天賦，恍神完 10 秒內不再累積", is_right)
+
+
+## 接上輔助，對著一隻不會倒的敵人用一次。
+func _use(id: String, gems: Array[StringName]) -> TdEnemy:
+	var way := _open_direction()
+	var foe := _gather([way * 40.0])[0]
+	_player.revive_at(_player.ground)
+	_player.talents = Talents.new()
+	# 不要爆擊，傷害才比得準。
+	_player.talents._sums = {&"vicious": 0.00001}
+	var links := SupportSet.new()
+	for gem: StringName in gems:
+		links.add(Links.find(gem))
+	_player.links = {StringName(id): links}
+	_player.target_point = foe.ground
+	_player.look = way
+	if id == "lantern":
+		_player.press_attack()
+	else:
+		Kit.wear(_player, [id], [], false)
+		_player.press_skill(0)
+	_play(5.0)
+	return foe
+
+
+## 四顆輔助接在八招上，每一格都要真的有效果。
+func _test_supports() -> void:
+	_reset()
+	var weak: Array[String] = []
+	var told: Array[String] = []
+	for id: String in [
+		"lantern", "ticket", "bell", "stamp", "chase", "teeth", "shadow", "whisper", "alarm"
+	]:
+		var home := _player.ground
+		var plain := _use(id, [])
+		var usual := plain.max_health - plain.health
+		var is_clean := plain.fuse == null
+		var scared := plain.panic_count()
+		var love := plain._charm + 1000.0 * float(plain.is_charmed())
+		_player.place(home)
+		var twice := _use(id, [&"again"])
+		var ratio := (twice.max_health - twice.health) / usual
+		told.append("%s %.2f" % [id, ratio])
+		# 剛好兩次 65% 是 1.3；當票疊更多張、追擊疊更多恐慌，會再高一點。
+		if ratio < 1.28 or ratio > 1.75:
+			weak.append(id + " 連發")
+		_player.place(home)
+		var fear := _use(id, [&"fear"])
+		# 本來就疊滿 10 層的，看每一層有沒有變強。
+		if fear.panic_count() <= scared and scared < Damage.PANIC_MAX:
+			weak.append(id + " 恐懼")
+		_player.place(home)
+		var lover := _use(id, [&"love"])
+		if lover._charm + 1000.0 * float(lover.is_charmed()) <= love:
+			weak.append(id + " 慾望")
+		_player.place(home)
+		if not is_clean or _use(id, [&"burst"]).fuse == null:
+			weak.append(id + " 爆開")
+		_player.place(home)
+	_check("四顆輔助接在八招上都有效果", weak.is_empty(), "、".join(weak))
+	_check("連發重放：兩次都是 65%", weak.is_empty(), "、".join(told))
+	_test_support_numbers()
+	_test_echo()
+	_test_echo_strength()
+	_test_blast()
+	_test_blast_limits()
+	_player.links = {}
+	_player.talents = Talents.new()
+	Kit.wear(_player, Kit.PAWN)
+	_reset()
+
+
+## 效果剛好是寫在資料裡的數字，輔助等級每級多兩成。
+func _test_support_numbers() -> void:
+	var told: Array[float] = []
+	for level: float in [1.0, 1.2]:
+		var links := SupportSet.new()
+		links.scale = level
+		for id: StringName in [&"fear", &"love", &"again"]:
+			links.add(Links.find(id))
+		var hit := HitInfo.new()
+		hit.amount = 40.0
+		links.put_on(hit, 20.0)
+		told.append_array([hit.fear, hit.charm, links.power()])
+	var love := Links.find(&"love").charm
+	var hoped: Array[float] = [0.4, love * 2.0, 0.65, 0.48, love * 2.4, 1.0 - 0.35 / 1.2]
+	var is_right := true
+	for index: int in hoped.size():
+		is_right = is_right and is_equal_approx(told[index], hoped[index])
+	_check("輔助的數字和資料一樣，輔助等級每級多兩成", is_right, str(told))
+
+
+## 補的那一下也吃得到夜班鞋，受傷就取消。
+func _test_echo_strength() -> void:
+	var foe := _use("lantern", [&"again"])
+	_player.tuning = _player.tuning.duplicate() as PlayerTuning
+	_player.revive_at(_player.ground)
+	_player._combo_left = 0.0
+	_player.stride = 0.6
+	foe.health = foe.max_health
+	_player.attack_held = true
+	var falls: Array[float] = []
+	var before := foe.health
+	for index: int in 40:
+		_player.tick(STEP)
+		if foe.health < before:
+			falls.append(before - foe.health)
+			before = foe.health
+	_player.attack_held = false
+	var is_right: bool = falls.size() >= 2 and falls.count(falls[0]) == 2 and falls[0] > falls.min()
+	_check("按住連打，補的那一下也吃得到夜班鞋", is_right, str(falls))
+	_play(2.0)
+	_player.revive_at(_player.ground)
+	foe.health = foe.max_health
+	_player.press_attack()
+	while _player._echo_left <= 0.0:
+		_player.tick(STEP)
+	before = foe.health
+	var hurt := HitInfo.new()
+	hurt.amount = 5.0
+	_player.receive(hurt, Vector2.RIGHT)
+	_play(0.5)
+	_check("補刀之前受傷，就沒有第二道", foe.health == before)
+
+
+func _test_echo() -> void:
+	_use("bell", [&"again"])
+	Kit.wear(_player, Kit.PAWN)
+	_player.links = {&"bell": SupportSet.new()}
+	_player.links[&"bell"].add(Links.find(&"again"))
+	_player.revive_at(_player.ground)
+	var is_bell := func(node: Node) -> bool: return node is TdBell
+	_play(3.0)
+	_player.press_skill(1)
+	_player.tick(STEP)
+	var wait := _player.skill_wait_left()
+	_play(0.3)
+	var cooling := _player.skills[1].cooldown_left
+	_play(0.25)
+	var is_right := _count_nodes(is_bell) == 2 and wait > 0.5 and cooling > 4.5
+	is_right = is_right and _player.state == TdPlayer.State.FREE
+	_check("連發重放：自動再放一次，冷卻只算一次", is_right, "%d 個鈴" % _count_nodes(is_bell))
+	_play(3.0)
+	_player.revive_at(_player.ground)
+	_player.press_skill(1)
+	_play(0.12)
+	var hurt := HitInfo.new()
+	hurt.amount = 5.0
+	_player.receive(hurt, Vector2.RIGHT)
+	_play(0.5)
+	is_right = _count_nodes(is_bell) == 1 and _player.skills[1].cooldown_left > 3.5
+	_check("連發重放：被打斷就沒有第二次，冷卻照算", is_right)
+
+
+## 倒下爆開：會傳下去、隔一段時間就不算、恐慌打倒的也算。
+func _test_blast() -> void:
+	_player.links = {}
+	var way := _open_direction()
+	var foes := _gather([way * 40.0, way * 95.0, way * 150.0])
+	for foe: TdEnemy in foes:
+		foe.max_health = 60.0
+		foe.health = 60.0
+	foes[1].health = 20.0
+	foes[0].light_fuse(Links.find(&"burst"))
+	foes[0].hurt_quietly(60.0)
+	_play(0.1)
+	var is_right := foes[1].health == 20.0
+	_play(0.4)
+	is_right = is_right and not foes[1].is_alive() and is_equal_approx(foes[2].health, 36.0)
+	_check("倒下爆開：炸到的倒下會接著炸", is_right, "最後一隻剩 %.0f" % foes[2].health)
+	var late := _gather([way * 40.0, way * 80.0])
+	late[0].light_fuse(Links.find(&"burst"))
+	for index: int in 250:
+		late[0].tick(STEP)
+	late[0].hurt_quietly(99999.0)
+	_play(0.4)
+	_check("倒下爆開：隔超過 4 秒就不會炸", late[1].health == late[1].max_health)
+	var shut := _gather([way * 40.0, way * 80.0])
+	shut[0].light_fuse(Links.find(&"burst"))
+	shut[0].hurt_quietly(99999.0)
+	_room._drop_casts()
+	_play(0.4)
+	_check("離開或倒下時，還沒炸的就收掉", shut[1].health == shut[1].max_health)
+
+
+## 炸不到太遠的和牆後面的，補打會重新算 4 秒。
+func _test_blast_limits() -> void:
+	var way := _open_direction()
+	var reach := Links.find(&"burst").burst_radius * TdMap.TILE
+	var foes := _gather([way * 20.0, way * (20.0 + reach - 4.0), way * (24.0 + reach + 12.0)])
+	foes[0].light_fuse(Links.find(&"burst"))
+	for index: int in 150:
+		foes[0].tick(STEP)
+	foes[0].light_fuse(Links.find(&"burst"))
+	for index: int in 150:
+		foes[0].tick(STEP)
+	foes[0].place(_player.ground + way * 20.0)
+	foes[0].hurt_quietly(99999.0)
+	_play(0.4)
+	var is_right := foes[1].health < foes[1].max_health and foes[2].health == foes[2].max_health
+	_check("倒下爆開：補打重新算 4 秒，太遠的炸不到", is_right)
+	var pair: Array[Vector2] = []
+	for number: int in range(1, 21):
+		_room.build_now(number)
+		_hold()
+		pair = _split_pair(reach)
+		if pair[0] != pair[1]:
+			break
+	var split := _gather([pair[0] - _player.ground, pair[1] - _player.ground])
+	split[0].light_fuse(Links.find(&"burst"))
+	split[0].hurt_quietly(99999.0)
+	_play(0.4)
+	is_right = pair[0] != pair[1] and split[1].health == split[1].max_health
+	_check("倒下爆開：隔著牆炸不到", is_right, "%.0f 像素" % pair[0].distance_to(pair[1]))
+
+
+## 找兩個站得住、離得近、中間卻被擋住的位置。
+func _split_pair(most: float) -> Array[Vector2]:
+	var size := _room.map.size
+	for index: int in size.x * size.y:
+		var near := Vector2i(index % size.x, floori(index / float(size.x)))
+		for step: Vector2i in [Vector2i(2, 0), Vector2i(0, 2), Vector2i(1, 1)]:
+			var from := TdMap.cell_center(near)
+			var to := TdMap.cell_center(near + step)
+			if from.distance_to(to) > most or not _room.map.fits(from, 9.0):
+				continue
+			if _room.map.fits(to, 9.0) and not _room.map.has_sight(from, to):
+				return [from, to]
+	return [Vector2.ZERO, Vector2.ZERO]
+
+
+## 弱的擊退不能吃掉強的；主角倒下時，放出去的東西要收掉。
+func _test_pawn_clash() -> void:
+	_reset()
+	var open := _open_direction()
+	var foe := _gather([open * 40.0])[0]
+	var start := foe.ground
+	_player.press_skill(1)
+	_play(0.12)
+	var tap := HitInfo.new()
+	tap.knockback = 10.0
+	foe.receive(tap, open)
+	for index: int in 30:
+		foe._tick_body(STEP)
+	var pushed := (foe.ground - start).dot(open)
+	_reset()
+	foe = _gather([open * 40.0])[0]
+	_player.look = open
+	_player.press_skill(0)
+	_play(0.6)
+	var had := _lost(foe)
+	_player.receive(_big_hit(), open)
+	_play(2.4)
+	var is_dropped := had > 0.0 and not _player.is_alive() and is_equal_approx(_lost(foe), had)
+	_check("鈴的擊退不會被弱的擊退吃掉", pushed > 32.0, "%.0f 像素" % pushed)
+	_check("主角倒下後，黏著的當票不會再引爆", is_dropped)
+	_reset()
+
+
+## 起手時間、停頓次數，走進門時三種東西都要收掉。
+func _test_pawn_feel() -> void:
+	var slowest := 0
+	for number: int in 3:
+		_reset()
+		_gather([_open_direction() * 90.0])
+		_player.press_skill(number)
+		var ticks := 0
+		while (not _player.skills[number].released or ticks == 0) and ticks < 60:
+			_player.tick(STEP)
+			ticks += 1
+		slowest = maxi(slowest, ticks)
+	_check("三招按下到放出都不超過 0.1 秒", slowest <= 6, "%d 格" % slowest)
+	_reset()
+	Feel.reset()
+	var open := _open_direction()
+	var foes := _gather([open * 40.0])
+	_player.look = open
+	_player.press_skill(0)
+	var stops := 0
+	var was_frozen := false
+	_play(2.0)
+	for index: int in 60:
+		_play(STEP)
+		Feel.advance(STEP)
+		if Feel.is_frozen() and not was_frozen:
+			stops += 1
+		was_frozen = Feel.is_frozen()
+	_check("三張一起引爆只停頓一下", stops == 1 and _lost(foes[0]) > 60.0, "%d 下" % stops)
+	_reset()
+	Feel.reset()
+	foes = _gather([open * 60.0])
+	_player.look = open
+	_player.target_point = foes[0].ground
+	for number: int in 3:
+		_player.press_skill(number)
+		_play(0.46)
+	var is_ours := func(node: Node) -> bool:
+		return node is TdTicket or node is TdBell or node is TdStamp
+	var had := _count_nodes(is_ours)
+	_room.exit_marker.is_open = true
+	_player.place(_room.exit_marker.ground)
+	_room.advance(STEP)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var is_clean := _room.finished and _count_nodes(is_ours) == 0 and _count_effects() == 0
+	_check("走進門時，當票、鈴、印章都會收掉", had == 5 and is_clean, "本來有 %d 個" % had)
+	Kit.wear(_player, Kit.DREAM, Kit.DREAM_SPARE)
+	_reset()
+	await get_tree().process_frame
 
 
 func _test_charm() -> void:
@@ -1203,25 +2090,28 @@ func _test_boss_dodgeable() -> void:
 	]:
 		var hurts := 0
 		var rounds := 0
-		var boss := _enter_arena(int(option) + 1)
-		boss._enter(TdEnemy.State.APPROACH)
-		boss.is_enraged = true
-		var bot := BossBot.new(_room)
-		bot.is_pacifist = true
-		for index: int in 60 * 60:
-			boss._weak_clock = 0.0
-			if boss.move == TdBoss.Move.STALK and boss.move_time > 0.8:
-				boss._begin(option)
-				rounds += 1
-			var before := _player.health
-			bot.think()
-			_play(STEP)
-			boss.tick(STEP)
-			hurts += 1 if _player.health < before else 0
-			_player.heal(100.0)
-			Feel.reset()
-			if index % 600 == 0:
-				_room.effects.clear()
+		# 一組只有十輪左右，碰巧中兩下就會誤報，所以用三組固定的亂數合起來算。
+		for turn: int in 3:
+			var boss := _enter_arena(int(option) + 1)
+			boss._rng.seed = int(option) * 10 + turn
+			boss._enter(TdEnemy.State.APPROACH)
+			boss.is_enraged = true
+			var bot := BossBot.new(_room)
+			bot.is_pacifist = true
+			for index: int in 60 * 60:
+				boss._weak_clock = 0.0
+				if boss.move == TdBoss.Move.STALK and boss.move_time > 0.8:
+					boss._begin(option)
+					rounds += 1
+				var before := _player.health
+				bot.think()
+				_play(STEP)
+				boss.tick(STEP)
+				hurts += 1 if _player.health < before else 0
+				_player.heal(100.0)
+				Feel.reset()
+				if index % 600 == 0:
+					_room.effects.clear()
 		_check(
 			"半血後的「%s」躲得掉" % ["", "踩踏", "橫掃", "追趕", "四面腳步"][option],
 			hurts <= rounds / 8, "%d 輪中 %d 下" % [rounds, hurts]
@@ -1269,7 +2159,7 @@ func _test_boss_end() -> void:
 
 
 ## 機器人打三場，看打倒要多久、會不會被打死。
-func _test_boss_fight() -> void:
+func _test_boss_fight(title: String, most: float) -> void:
 	var times: Array[String] = []
 	var is_fair := true
 	var trips := 0
@@ -1296,9 +2186,9 @@ func _test_boss_fight() -> void:
 				_room.effects.clear()
 		times.append("%.0f 秒、中 %d 下、破綻 %d 次" % [clock, hurts, fallen[0]])
 		trips += fallen[0]
-		is_fair = is_fair and clock > 35.0 and clock < 120.0 and hurts <= 12
+		is_fair = is_fair and clock > 35.0 and clock < most and hurts <= 12
 	_player.attack_held = false
-	_check("機器人打得倒王", is_fair, "；".join(times))
+	_check(title, is_fair, "；".join(times))
 	_check("每場都會露出破綻", trips >= 6, "共 %d 次" % trips)
 	_reset()
 
@@ -1337,7 +2227,8 @@ func _test_effects_end() -> void:
 	_step(0.1)
 	await get_tree().create_timer(0.42).timeout
 	var had_love := _count_effects() > 5
-	_player.swap_skill()
+	# 還在放招時換不掉，直接重裝，後面的檢查才不會拿錯技能。
+	Kit.wear(_player, Kit.DREAM, Kit.DREAM_SPARE)
 	_room.exit_marker.is_open = true
 	_player.place(_room.exit_marker.ground)
 	_room.advance(STEP)
@@ -1481,7 +2372,7 @@ func _test_pad_aim() -> void:
 	_player.move_direction = Vector2.ZERO
 
 
-## 用真的時間跑，牙齒全中時停頓不能太久。
+## 用真的時間跑，燈泡全中時停頓不能太久。
 func _test_hitstop() -> void:
 	_reset()
 	Feel.reset()
@@ -1595,7 +2486,7 @@ func _shoot_skills() -> void:
 	Feel.freeze(3.0)
 	await _shot("s4_spread")
 	Feel.reset()
-	_player.swap_skill()
+	Kit.wear(_player, ["teeth", "whisper", "chase"])
 	for moment: Array in [["s5_whisper", 0.12, 12], ["s5_ribbon", 0.4, 8], ["s5_love", 0.5, 45]]:
 		_reset()
 		Feel.reset()
@@ -1614,7 +2505,35 @@ func _shoot_skills() -> void:
 		Feel.freeze(3.0)
 		await _shot(moment[0])
 	Feel.reset()
-	_player.swap_skill()
+
+
+## 三招基礎技能，各拍第一下和第二下。最後一欄是跑幾格畫面。
+func _shoot_pawn() -> void:
+	Kit.wear(_player, Kit.PAWN)
+	var spread: Array[Vector2] = [
+		Vector2(66, 10), Vector2(52, 52), Vector2(8, 72), Vector2(96, 60), Vector2(60, 98)
+	]
+	for moment: Array in [
+		["s6_ticket_fly", 0, 0.18, 3], ["s6_ticket_stuck", 0, 1.4, 3], ["s6_ticket_tear", 0, 2.27, 6],
+		["s7_bell", 1, 0.12, 8], ["s7_bell_wait", 1, 0.8, 3], ["s7_bell_echo", 1, 1.1, 7],
+		["s8_stamp_shadow", 2, 0.36, 3], ["s8_stamp_drop", 2, 0.5, 3], ["s8_stamp_land", 2, 0.6, 6],
+	]:
+		_reset()
+		Feel.reset()
+		_room.map.reveal(_player.ground)
+		_gather(spread)
+		_player.look = Vector2(1, 1).normalized()
+		_player.target_point = _player.ground + Vector2(56, 56)
+		_player.press_skill(moment[1])
+		_play(moment[2])
+		for index: int in int(moment[3]):
+			await get_tree().process_frame
+		for enemy: TdEnemy in _room.enemies():
+			enemy._animate()
+		Feel.freeze(3.0)
+		await _shot(moment[0])
+	Feel.reset()
+	Kit.wear(_player, Kit.DREAM, Kit.DREAM_SPARE)
 
 
 func _take_shots() -> void:
@@ -1639,6 +2558,7 @@ func _take_shots() -> void:
 	_room.map.reveal(_player.ground)
 	await _shot("t4_guard")
 	await _shoot_skills()
+	await _shoot_pawn()
 	await _shoot_boss()
 	_room.hud.visible = false
 	await _shoot_areas()

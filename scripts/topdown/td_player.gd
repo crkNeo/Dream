@@ -16,7 +16,19 @@ signal whisper_begun
 signal whispered(from: Vector2, to: Vector2, order: int)
 signal skill_refused(reason: String)
 signal hopped(from: Vector2, to: Vector2, target: Vector2)
-signal tooth_broke(at: Vector2, heading: Vector2)
+signal bulb_broke(at: Vector2, heading: Vector2)
+signal ticket_stuck(at: Vector2)
+signal ticket_lost(at: Vector2)
+## 同一隻身上的當票一起引爆。
+signal tickets_torn(at: Vector2, count: int)
+signal bell_rung(at: Vector2, reach: float, is_echo: bool)
+signal stamp_landed(at: Vector2, reach: float)
+signal alarm_shook(at: Vector2, reach: float, beat: int)
+## 倒戈的敵人替主角擋下一次。
+signal covered(by: TdEnemy)
+signal blasted(at: Vector2, reach: float)
+## 裝備「受傷時震開敵人」。
+signal shocked(at: Vector2, reach: float)
 
 enum State { FREE, ATTACK, DODGE, HURT, DOWN, CAST }
 
@@ -29,6 +41,8 @@ const AFTER_GAP := 0.15
 const SWAP_SLOT := 1
 ## 手把自動瞄準的距離。
 const PAD_REACH := 200.0
+## 接了「連發重放」的揮打，隔多久補上第二道。
+const ECHO_GAP := 0.1
 
 @export var tuning: PlayerTuning
 ## 右鍵、Q、E 依序放什麼。
@@ -49,7 +63,24 @@ var attack_held := false
 var target_point := Vector2.ZERO
 var skills: Array[Skill] = []
 var spare: Array[Skill] = []
+## 在改造台強化過的技能，倍率要乘多少。
+var powers: Dictionary[StringName, float] = {}
+## 敵人打人是平常的幾倍痛，跟著單子的階級走。
+var harm := 1.0
+var talents := Talents.new()
+## 每一招接了哪些輔助。
+var links: Dictionary[StringName, SupportSet] = {}
+## 已經烙印、這趟用得到的招。
+var branded: Array[StringName] = []
+## 夢的規則「越來越暗」用的，1 是最亮。
+var glow := 1.0
+## 觸發輔助會自己放的招，不佔按鍵。
+var triggers: Array[Trigger] = []
 var casting: Skill
+## 現在想不起來的那一招，放不出來。
+var forgotten: Skill
+## 夢的規則「頭上的燈」：站在光裡，不能放技能。
+var is_lit := false
 ## 還要多久才能放下一招。
 var skill_gap_left := 0.0
 ## 夜班鞋：走路累積下一擊的力道。
@@ -68,18 +99,31 @@ var _combo_left := 0.0
 var _next_step := 0
 var _invulnerable_left := 0.0
 var _already_hit: Array[TdActor] = []
+## 這一揮已經讓手電筒亮過了。連發補的第二道不再算。
+var _has_lit := false
+## 第二道揮打：還有多久、第幾段、朝哪裡。
+var _echo_left := 0.0
+var _echo_index := 0
+var _echo_aim := Vector2.RIGHT
+var _echo_stride := 0.0
+var _no_links := SupportSet.new()
+## 每個敵人上次被打中的時間，天賦「越打越順」用。
+var _last_hit: Dictionary[int, float] = {}
+## 閃避反擊還剩多久。
+var _riposte_left := 0.0
 var _walk_phase := 0.0
 var _clock := 0.0
 
 
 func _ready() -> void:
 	add_to_group("td_player")
-	max_health = tuning.max_sleep
+	max_health = tuning.max_sleep + talents.sleep()
 	health = max_health
 	for data: SkillData in loadout:
 		skills.append(Skill.create(data, self))
 	for data: SkillData in bench:
 		spare.append(Skill.create(data, self))
+	Trigger.arm(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -189,8 +233,13 @@ func current_step() -> AttackStep:
 	return tuning.combo[step_index]
 
 
-func half_angle() -> float:
-	return deg_to_rad(HALF_ANGLES[mini(step_index, HALF_ANGLES.size() - 1)])
+## 第幾段揮打掃多寬。
+func half_angle(index: int) -> float:
+	return deg_to_rad(HALF_ANGLES[mini(index, HALF_ANGLES.size() - 1)])
+
+
+func links_of(id: StringName) -> SupportSet:
+	return links.get(id, _no_links)
 
 
 ## 技能進行中的短暫無敵。
@@ -204,22 +253,30 @@ func is_invulnerable() -> bool:
 
 func tick(delta: float) -> void:
 	_clock += delta
-	state_time += delta
+	# 出手速度只影響揮打和放招的動作，不影響走路和閃避。
+	var pace := delta * (talents.speed() if state in [State.ATTACK, State.CAST] else 1.0)
+	state_time += pace
 	dodge_cooldown_left = maxf(dodge_cooldown_left - delta, 0.0)
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 	for skill: Skill in skills + spare:
 		skill.cooldown_left = maxf(skill.cooldown_left - delta, 0.0)
 	skill_gap_left = maxf(skill_gap_left - delta, 0.0)
+	_riposte_left = maxf(_riposte_left - delta, 0.0)
+	talents.rush = talents.total(&"riposte") if _riposte_left > 0.0 else 0.0
 	_tick_body(delta)
+	_tick_echo(delta)
+	if is_alive():
+		for trigger: Trigger in triggers:
+			trigger.tick(delta)
 	match state:
 		State.FREE:
 			_tick_free(delta)
 		State.ATTACK:
-			_tick_attack(delta)
+			_tick_attack(pace)
 		State.DODGE:
 			_tick_dodge(delta)
 		State.CAST:
-			_tick_cast(delta)
+			_tick_cast(pace)
 		State.HURT:
 			if state_time >= tuning.hurt_time:
 				_enter(State.FREE)
@@ -237,24 +294,71 @@ func receive(hit: HitInfo, direction: Vector2) -> bool:
 	if is_invulnerable():
 		if state == State.DODGE:
 			dodged_attack.emit()
+			for trigger: Trigger in triggers:
+				if trigger.support.trigger == Trigger.DODGE:
+					trigger.pull(ground)
 		return false
+	if hit.amount > 0.0 and talents.total(&"stand_in") > 0.0 and _hide_behind():
+		return false
+	hit.amount *= talents.taken_damage() * harm
 	if not super.receive(hit, direction):
 		return false
+	for trigger: Trigger in triggers:
+		trigger.lose(hit.amount)
 	_velocity = Vector2.ZERO
 	_combo_left = 0.0
 	_next_step = 0
 	_skill_buffer = 0.0
+	_echo_left = 0.0
 	_drop_cast()
 	if is_alive():
 		_invulnerable_left = tuning.hurt_invulnerable
 		_enter(State.HURT)
+		if randf() < talents.total(&"shock"):
+			_shock()
 	else:
 		_enter(State.DOWN)
 	return true
 
 
+## 傳奇「別人的外套」：離最近的倒戈敵人替主角挨這一下，然後回神。
+func _hide_behind() -> bool:
+	var friend: TdEnemy = null
+	for actor: TdActor in living_enemies():
+		var enemy := actor as TdEnemy
+		if enemy == null or not enemy.is_charmed():
+			continue
+		if friend == null or enemy.ground.distance_to(ground) < friend.ground.distance_to(ground):
+			friend = enemy
+	if friend == null:
+		return false
+	# 和受傷後一樣空一小段，同一招的好幾下才不會把倒戈的一次用完。
+	_invulnerable_left = tuning.hurt_invulnerable
+	covered.emit(friend)
+	friend.is_spent = true
+	return true
+
+
+## 把身邊的敵人推開，不造成傷害。
+func _shock() -> void:
+	shocked.emit(ground, Damage.SHOCK_REACH)
+	for enemy: TdActor in living_enemies():
+		if enemy.ground.distance_to(ground) > Damage.SHOCK_REACH + enemy.radius * 0.5:
+			continue
+		if map == null or map.has_sight(ground, enemy.ground):
+			var hit := HitInfo.new()
+			hit.knockback = Damage.SHOCK_PUSH
+			enemy.receive(hit, (enemy.ground - ground).normalized())
+
+
 func heal(amount: float) -> void:
-	health = minf(health + amount, max_health)
+	var most := max_health * (Damage.LUCID_CAP if talents.total(&"lucid") > 0.0 else 1.0)
+	health = maxf(health, minf(health + amount, most))
+
+
+## 武器基礎傷害，加上天賦「清醒夢」。
+func weapon() -> float:
+	return tuning.weapon_damage * (1.0 + talents.total(&"lucid") * (1.0 - health / max_health))
 
 
 func revive_at(at: Vector2) -> void:
@@ -277,7 +381,12 @@ func revive_at(at: Vector2) -> void:
 	skill_gap_left = 0.0
 	for skill: Skill in skills + spare:
 		skill.cooldown_left = 0.0
+	for trigger: Trigger in triggers:
+		trigger.reset()
 	_already_hit.clear()
+	_echo_left = 0.0
+	_last_hit.clear()
+	_riposte_left = 0.0
 	_enter(State.FREE)
 
 
@@ -307,11 +416,12 @@ func _tick_free(delta: float) -> void:
 		return
 	var moving := move_direction != Vector2.ZERO
 	var ramp := tuning.accel_time if moving else tuning.stop_time
-	var target := move_direction * tuning.speed_px()
+	var speed := tuning.speed_px() * (1.0 + talents.total(&"move"))
+	var target := move_direction * speed
 	if ramp <= 0.0:
 		_velocity = target
 	else:
-		_velocity = _velocity.move_toward(target, tuning.speed_px() / ramp * delta)
+		_velocity = _velocity.move_toward(target, speed / ramp * delta)
 	if moving:
 		aim = move_direction
 	_walk_phase += _velocity.length() * delta * 0.09
@@ -327,6 +437,7 @@ func _start_attack(index: int) -> void:
 	_attack_buffer = 0.0
 	_velocity = Vector2.ZERO
 	_already_hit.clear()
+	_has_lit = false
 	_spend_stride()
 	_enter(State.ATTACK)
 
@@ -338,21 +449,50 @@ func _tick_attack(delta: float) -> void:
 	if state_time >= step.startup and state_time - delta < step.startup:
 		swung.emit(step_index)
 	if state_time >= step.startup and state_time - delta < step.hit_end():
-		_strike(step)
+		_strike(step_index, _already_hit)
 	if state_time < step.hit_end():
 		return
+	if state_time - delta < step.hit_end() and links_of(Story.LANTERN).extra_casts() > 0:
+		_echo_left = ECHO_GAP
+		_echo_index = step_index
+		_echo_aim = aim
+		# 補刀之前可能已經接下一段，夜班鞋的加成要自己記著。
+		_echo_stride = _stride_used
 	if _try_dodge() or _try_skill():
 		return
 	var follow_up := (step_index + 1) % tuning.combo.size()
 	if state_time >= step.chain_time():
 		if _wants_attack():
+			# 多出來的零頭帶到下一段，出手速度加一點點才有用。
+			var spare_time := state_time - step.chain_time()
 			_start_attack(follow_up)
+			state_time = spare_time if spare_time < delta else 0.0
 			return
 		if move_direction != Vector2.ZERO:
 			_finish_attack(follow_up)
 			return
 	if state_time >= step.total_time():
 		_finish_attack(follow_up)
+
+
+## 「連發重放」的第二道揮打：不佔動作，人已經在走也會補上。
+func _tick_echo(delta: float) -> void:
+	if _echo_left <= 0.0:
+		return
+	_echo_left -= delta
+	if _echo_left > 0.0:
+		return
+	var facing := aim
+	var used := _stride_used
+	var was_lit := _has_lit
+	_has_lit = true
+	aim = _echo_aim
+	_stride_used = _echo_stride
+	swung.emit(_echo_index)
+	_strike(_echo_index, [])
+	aim = facing
+	_stride_used = used
+	_has_lit = was_lit
 
 
 func _finish_attack(follow_up: int) -> void:
@@ -379,7 +519,10 @@ func _tick_cast(delta: float) -> void:
 	if casting.can_cancel() and _try_dodge():
 		_drop_cast()
 		return
-	if is_over:
+	if is_over and casting.again():
+		_enter(State.CAST)
+		skill_used.emit(casting)
+	elif is_over:
 		_drop_cast()
 		# 追擊本身就很長，收刀後也留一點空檔。
 		skill_gap_left = maxf(skill_gap_left, AFTER_GAP)
@@ -392,7 +535,7 @@ func _try_skill() -> bool:
 	if _wanted_skill.cooldown_left > 0.0:
 		return false
 	_skill_buffer = 0.0
-	var reason := _wanted_skill.refusal()
+	var reason := Trigger.why_not(_wanted_skill)
 	if reason != "":
 		skill_refused.emit(reason)
 		return false
@@ -429,32 +572,49 @@ func living_enemies() -> Array[TdActor]:
 	return found
 
 
-func _strike(step: AttackStep) -> void:
+func _strike(index: int, struck: Array[TdActor]) -> void:
+	var step := tuning.combo[index]
+	var set_on := links_of(Story.LANTERN)
 	for enemy: TdActor in living_enemies():
-		if enemy in _already_hit or not in_sector(enemy, step.reach, half_angle()):
+		if enemy in struck or not in_sector(enemy, step.reach, half_angle(index)):
 			continue
 		if map != null and not map.has_sight(ground, enemy.ground):
 			continue
-		_already_hit.append(enemy)
+		struck.append(enemy)
 		var hit := HitInfo.new()
-		hit.is_crit = randf() < Damage.crit_chance(tuning.crit_base)
-		hit.amount = Damage.base_amount(tuning.weapon_damage, step.power, 0.0, [_stride_used])
-		if hit.is_crit:
-			hit.amount *= tuning.crit_damage
+		var strength: float = step.power * powers.get(Story.LANTERN, 1.0) * set_on.power()
+		hit.increased = talents.increase(SkillData.Style.MELEE)
+		hit.amount = Damage.base_amount(weapon(), strength, hit.increased, [_stride_used])
+		talents.roll_crit(hit, tuning.crit_base, tuning.crit_damage)
 		hit.knockback = step.knockback
 		hit.staggers = step.staggers
+		set_on.put_on(hit, tuning.weapon_damage)
 		var push := (enemy.ground - ground).normalized()
-		deal(enemy, hit, push if push != Vector2.ZERO else aim, step.hitstop, step.shake)
+		var has_hit := deal(enemy, hit, push if push != Vector2.ZERO else aim, step.hitstop, step.shake)
+		if has_hit and not _has_lit:
+			_has_lit = true
+			glow = minf(glow + Damage.GLOW_BACK, 1.0)
 
 
 ## 所有打到敵人的地方都走這裡，停頓、震動和數字才會一致。
 func deal(enemy: TdActor, hit: HitInfo, push: Vector2, hitstop: float, shake: float) -> bool:
+	bless(enemy, hit)
+	var before := Trigger.ails_of(enemy)
 	if not enemy.receive(hit, push):
 		return false
+	Trigger.notice(enemy, hit, before)
 	Feel.freeze(hitstop)
 	Feel.shake(maxf(shake, 2.0 if hit.is_crit else 0.0))
 	attack_landed.emit(enemy, hit, push)
 	return true
+
+
+## 把「任何攻擊」都算的天賦加進這一下。
+func bless(enemy: TdActor, hit: HitInfo, share: float = 1.0) -> void:
+	var id := enemy.get_instance_id()
+	var is_repeat: bool = _clock - _last_hit.get(id, -INF) <= Damage.REPEAT_TIME
+	_last_hit[id] = _clock
+	talents.add_to(hit, is_repeat, tuning.weapon_damage, share)
 
 
 func _try_dodge() -> bool:
@@ -470,8 +630,9 @@ func _try_dodge() -> bool:
 	_knockback = Vector2.ZERO
 	_combo_left = 0.0
 	_next_step = 0
-	dodge_cooldown_left = tuning.dodge_cooldown
+	dodge_cooldown_left = tuning.dodge_cooldown * (1.0 - talents.total(&"dodge"))
 	_invulnerable_left = maxf(_invulnerable_left, tuning.dodge_invulnerable)
+	_riposte_left = tuning.dodge_time + Damage.RIPOSTE_TIME
 	_enter(State.DODGE)
 	return true
 

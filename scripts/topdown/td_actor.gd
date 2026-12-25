@@ -94,7 +94,9 @@ func receive(hit: HitInfo, direction: Vector2) -> bool:
 	_flash_left = FLASH_TIME
 	# 命中停頓會凍住動作，閃白要在停頓前就亮。
 	set_effect(&"white", 0.8)
-	_knockback = direction * hit.knockback
+	# 弱的擊退不能蓋掉還沒退完的強擊退，不然鈴剛把人震開，當票一爆就停住。
+	if hit.knockback >= _knockback.length():
+		_knockback = direction * hit.knockback
 	damaged.emit(hit)
 	if not is_alive():
 		defeated.emit()

@@ -1,16 +1,10 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/topdown/td_room.gd" id="1_room"]
 [ext_resource type="Script" path="res://scripts/topdown/td_map.gd" id="2_map"]
 [ext_resource type="Script" path="res://scripts/topdown/td_player.gd" id="3_player"]
 [ext_resource type="Script" path="res://scripts/topdown/td_hud.gd" id="4_hud"]
 [ext_resource type="Resource" path="res://data/player_tuning.tres" id="5_tuning"]
-[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="6_theme"]
-[ext_resource type="Resource" path="res://data/dreams/chased/theme.tres" id="d_chased"]
-[ext_resource type="Resource" path="res://data/dreams/party/theme.tres" id="d_party"]
-[ext_resource type="Resource" path="res://data/dreams/awake/theme.tres" id="d_awake"]
-[ext_resource type="Resource" path="res://data/dreams/tomorrow/theme.tres" id="d_tomorrow"]
-[ext_resource type="Resource" path="res://data/dreams/falling/theme.tres" id="d_falling"]
 [ext_resource type="Script" path="res://scripts/topdown/td_minimap.gd" id="7_minimap"]
 [ext_resource type="Script" path="res://scripts/dream/dream_lights.gd" id="8_lights"]
 [ext_resource type="Script" path="res://scripts/dream/dream_fog.gd" id="9_fog"]
@@ -21,13 +15,16 @@
 [ext_resource type="Resource" path="res://data/skills/shadow.tres" id="s_shadow"]
 [ext_resource type="Resource" path="res://data/skills/chase.tres" id="s_chase"]
 [ext_resource type="Resource" path="res://data/skills/whisper.tres" id="s_whisper"]
+[ext_resource type="Resource" path="res://data/skills/ticket.tres" id="s_ticket"]
+[ext_resource type="Resource" path="res://data/skills/bell.tres" id="s_bell"]
+[ext_resource type="Resource" path="res://data/skills/stamp.tres" id="s_stamp"]
 
 [sub_resource type="ShaderMaterial" id="post"]
 shader = ExtResource("11_post")
 
 [node name="TopdownTest" type="Node2D"]
 script = ExtResource("1_room")
-themes = Array[ExtResource("6_theme")]([ExtResource("d_chased"), ExtResource("d_party"), ExtResource("d_awake"), ExtResource("d_tomorrow"), ExtResource("d_falling")])
+places = Array[StringName]([&"chased", &"party", &"awake", &"tomorrow", &"falling", &"hospital", &"doors", &"notes", &"office"])
 
 [node name="Map" type="Node2D" parent="."]
 z_index = -3
@@ -39,8 +36,8 @@ y_sort_enabled = true
 [node name="Player" type="Node2D" parent="World"]
 script = ExtResource("3_player")
 tuning = ExtResource("5_tuning")
-loadout = Array[ExtResource("12_skill")]([ExtResource("s_teeth"), ExtResource("s_shadow"), ExtResource("s_chase")])
-bench = Array[ExtResource("12_skill")]([ExtResource("s_whisper")])
+loadout = Array[ExtResource("12_skill")]([ExtResource("s_ticket"), ExtResource("s_bell"), ExtResource("s_stamp")])
+bench = Array[ExtResource("12_skill")]([ExtResource("s_chase"), ExtResource("s_teeth"), ExtResource("s_shadow"), ExtResource("s_whisper")])
 
 [node name="Effects" type="Node2D" parent="."]
 z_index = 2

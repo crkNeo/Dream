@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="JobRules" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/job_affix.gd" id="1_affix"]
+[ext_resource type="Script" path="res://scripts/story/job_rules.gd" id="2_rules"]
+
+[sub_resource type="Resource" id="heavy"]
+script = ExtResource("1_affix")
+id = &"heavy"
+title = "睡得很沉"
+harder = "敵人體力 +30%"
+better = "掉寶 +15%"
+stats = Dictionary[StringName, float]({&"life": 0.3, &"loot": 0.15})
+
+[sub_resource type="Resource" id="crowd"]
+script = ExtResource("1_affix")
+id = &"crowd"
+title = "人很多"
+harder = "每一群敵人多 40%"
+better = "掉寶 +25%"
+stats = Dictionary[StringName, float]({&"crowd": 0.4, &"loot": 0.25})
+
+[sub_resource type="Resource" id="restless"]
+script = ExtResource("1_affix")
+id = &"restless"
+title = "反覆驚醒"
+harder = "撿碎屑不恢復睡意"
+better = "掉寶 +25%"
+stats = Dictionary[StringName, float]({&"restless": 1.0, &"loot": 0.25})
+
+[sub_resource type="Resource" id="foresight"]
+script = ExtResource("1_affix")
+id = &"foresight"
+title = "早就知道"
+harder = "第一次打一定會閃過"
+better = "碎屑 +20%"
+stats = Dictionary[StringName, float]({&"foresight": 1.0, &"shards": 0.2})
+
+[sub_resource type="Resource" id="recall"]
+script = ExtResource("1_affix")
+id = &"recall"
+title = "記得特別清楚"
+harder = "倒下後重播一次攻擊"
+better = "碎屑 +30%"
+stats = Dictionary[StringName, float]({&"recall": 1.0, &"shards": 0.3})
+
+[sub_resource type="Resource" id="limit"]
+script = ExtResource("1_affix")
+id = &"limit"
+title = "門不見了"
+harder = "5 分鐘後敵人傷害 +50%"
+better = "錢 +40%"
+stats = Dictionary[StringName, float]({&"limit": 300.0, &"pay": 0.4})
+
+[resource]
+script = ExtResource("2_rules")
+most_tier = 10
+life_step = 1.35
+harm_step = 1.18
+pay_step = 0.15
+scatter_more = 2.0
+fewest = Array[int]([0, 0, 0, 2, 2, 2, 3, 3, 3, 4])
+most = Array[int]([1, 1, 1, 3, 3, 3, 4, 4, 4, 4])
+affix_limit = 4
+late_harm = 1.5
+affixes = Array[ExtResource("1_affix")]([SubResource("heavy"), SubResource("crowd"), SubResource("restless"), SubResource("foresight"), SubResource("recall"), SubResource("limit")])
+legend_night = 9

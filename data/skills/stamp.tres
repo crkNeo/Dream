@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/skill_stamp.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"stamp"
+title = "蓋章重壓"
+summary = "巨大的印章砸在指定的位置，打斷敵人。"
+style = 1
+element = 4
+behavior = ExtResource("2_behavior")
+icon = 7
+power = 2.0
+cooldown = 6.0
+crit_base = 0.1
+reach = 6.0
+radius = 1.5
+knockback = 120.0
+delay = 0.5
+action = "cast"
+startup = 0.08
+recovery = 0.22

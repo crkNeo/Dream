@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/skill_alarm.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"alarm"
+title = "鬧鐘三連震"
+summary = "把鬧鐘砸在地上，連震三次，一圈比一圈大。"
+style = 0
+element = 2
+behavior = ExtResource("2_behavior")
+icon = 8
+power = 0.7
+cooldown = 5.0
+crit_base = 0.07
+count = 3
+reach = 2.5
+radius = 3.0
+knockback = 50.0
+delay = 0.4
+action = "attack_3"
+startup = 0.1
+recovery = 0.3

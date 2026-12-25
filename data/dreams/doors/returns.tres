@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "退貨倉庫"
+role = "branch"
+layout = "____....______
+__t......t.___
+_...s........_
+..t...c.t.....
+........t...s.
+....e.........
+..t.......e...
+..s..t..c.....
+_......s....__
+___.....s..___"
+surface = "walk"
+marking = "none"
+fenced = false

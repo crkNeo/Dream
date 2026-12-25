@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "爸爸的房間"
+role = "branch"
+layout = "_####_________
+_####....t____
+_####......s__
+...........___
+.s....cc......
+......cc..e...
+..e...........
+.......s......
+_t.........s._
+___.......____"
+surface = "walk"
+marking = "none"
+fenced = false

@@ -2,7 +2,7 @@ extends Node
 ## 故事流程的自動檢查：三種選擇各走一次完整的第一晚，再驗第二晚和驚醒。
 ## 結果寫到 tests/output/result_story.txt，截圖存成 story_*.png。
 
-const EXPECTED_CHECKS := 41
+const EXPECTED_CHECKS := 185
 const OUT := "res://tests/output/"
 
 var _lines: Array[String] = []
@@ -18,23 +18,56 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	var place := "user://save.json"
+	var mine := FileAccess.get_modified_time(place)
+	# 還沒設 is_testing 之前就不能存，臨時的量測腳本常常忘了設。
+	var is_safe := Story.save_path == ""
 	Story.is_testing = true
 	Story.travelled.connect(func(path: String) -> void: _went = path)
-	_test_lines()
-	await _take_pictures()
+	# -- story、-- menus、-- gear、-- shelf、-- nights、-- jobs 只跑一部分，可以同時跑。
+	var parts := OS.get_cmdline_user_args()
+	if parts.is_empty() or "story" in parts:
+		await _test_story()
+	if parts.is_empty() or "menus" in parts:
+		await _test_menus()
 	ShopView.is_instant = true
-	for fate: DreamRecord.Fate in DreamRecord.Fate.values():
-		await _test_night(fate)
-	await _test_walls()
-	await _test_input()
-	if _checked != EXPECTED_CHECKS:
+	if parts.is_empty() or "gear" in parts:
+		await GearCheck.new(self).all()
+	if parts.is_empty() or "shelf" in parts:
+		await ShelfCheck.new(self).all()
+	if parts.is_empty() or "nights" in parts:
+		await NightCheck.new(self).all()
+	if parts.is_empty() or "jobs" in parts:
+		await JobCheck.new(self).all()
+	var is_untouched := is_safe and FileAccess.get_modified_time(place) == mine
+	_check("檢查不會碰到玩家的存檔", is_untouched and Story.save_path == "")
+	if parts.is_empty() and _checked != EXPECTED_CHECKS:
 		_failed += 1
 		_lines.append("[沒過] 應檢查 %d 項，只做了 %d 項" % [EXPECTED_CHECKS, _checked])
 	_lines.append("結果：" + ("全部通過" if _failed == 0 else "有項目沒過（失敗 %d 項）" % _failed))
-	var file := FileAccess.open(OUT + "result_story.txt", FileAccess.WRITE)
+	var title := "result_story%s.txt" % "_".join(PackedStringArray([""]) + parts)
+	var file := FileAccess.open(OUT + title, FileAccess.WRITE)
 	file.store_string("\n".join(_lines) + "\n")
 	file.close()
 	get_tree().quit(0 if _failed == 0 else 1)
+
+
+func _test_story() -> void:
+	_test_lines()
+	await _take_pictures()
+	ShopView.is_instant = true
+	for card: int in 3:
+		await _test_night(card as DreamRecord.Fate)
+	await _test_walls()
+
+
+func _test_menus() -> void:
+	ShopView.is_instant = true
+	await _test_input()
+	await _test_upgrades()
+	await _test_talents()
+	await _test_links()
+	await _test_save()
 
 
 func _check(title: String, passed: bool, detail: String = "") -> void:
@@ -129,8 +162,9 @@ func _test_night(fate: DreamRecord.Fate) -> void:
 	await _until(func() -> bool: return _went == Story.DREAM)
 	await _open_dream()
 	var player := _room.player
-	var has_chase := player.skills[2] is SkillChase
-	_check("%s：進夢時是委託模式，還沒有貼背追擊" % title, _room.story != null and not has_chase)
+	var is_basic := player.skills[0] is SkillTicket and player.skills[2] is SkillStamp
+	is_basic = is_basic and player.skills[1] is SkillBell and player.spare.is_empty()
+	_check("%s：進夢時是委託模式，只有三招基礎技能" % title, _room.story != null and is_basic)
 	if fate == DreamRecord.Fate.CLEARED:
 		await _test_waking()
 		player = _room.player
@@ -155,12 +189,15 @@ func _test_night(fate: DreamRecord.Fate) -> void:
 	_check("%s：記得誰的夢、怎麼處理、哪一晚" % title, is_noted and Story.records.size() == 1)
 	match fate:
 		DreamRecord.Fate.CLEARED:
-			_check("清除：拿到錢和天賦點", Story.money == 120 and Story.talent_points == 1)
+			var is_paid := Story.money == 120 and Story.talent_points == 2
+			# 結算上的「+2」和帳本上的要一樣。
+			is_paid = is_paid and _shop.dawn.points == 2 and _shop.dawn.total == 2
+			_check("清除：拿到錢和天賦點", is_paid)
 		DreamRecord.Fate.KEPT:
 			var held := record.nights_held(Story.night)
 			_check("收押：放上架子，算得出押了幾晚", Story.kept().size() == 1 and held == 1)
 		DreamRecord.Fate.RETURNED:
-			_check("歸還：拿到夜班鞋", Story.has_shoes and Story.kept().is_empty())
+			_check("歸還：拿到夜班鞋", Story.worn[2].base.id == &"night_shoes" and Story.kept().is_empty())
 	var is_shut_again := not _shop.portal.is_open() and _shop.spots().has(&"seat")
 	_check("%s：做完夢，傳送門關上" % title, is_shut_again and _shop.light() == "night")
 	await _test_second(fate)
@@ -170,7 +207,9 @@ func _test_night(fate: DreamRecord.Fate) -> void:
 func _test_second(fate: DreamRecord.Fate) -> void:
 	await _until(func() -> bool: return not _shop.is_busy)
 	await _shop.interact(&"guest")
-	_check("%s：第二晚她又來過，牆上有散客單" % _names(fate), Story.board.size() == 3)
+	_check("%s：第二晚她又來過，牆上有散客單" % _names(fate), plain_count() == 3)
+	if fate == DreamRecord.Fate.KEPT:
+		Links.equip(&"chase", 1)
 	await _shop.interact(&"board")
 	_went = ""
 	_shop.interact(&"dream")
@@ -178,14 +217,16 @@ func _test_second(fate: DreamRecord.Fate) -> void:
 	await _open_dream()
 	var player := _room.player
 	if fate == DreamRecord.Fate.KEPT:
-		_check("收押之後，E 是貼背追擊", player.skills[2] is SkillChase and player.spare.size() == 1)
+		var is_on := player.skills[1] is SkillChase and player.skills.size() == 3
+		_check("收押之後，貼背追擊可以裝到 Q", is_on and player.spare.is_empty())
 	elif fate == DreamRecord.Fate.RETURNED:
 		_test_shoes(player)
 	if fate == DreamRecord.Fate.CLEARED:
 		Story.wake_up()
 		await _open_shop()
 		await _until(func() -> bool: return not _shop.is_busy)
-		var is_back := _shop.portal.is_open() and _shop.guest == null and _shop._chair_ticket.visible
+		var is_back := _shop.portal.is_open() and _shop._chair_ticket.visible
+		is_back = is_back and _shop.guest_id == &"paul"
 		_check("散客單驚醒後，門還開著、票還在椅子上", is_back and Story.is_dreaming())
 	Story.finish_dream(3)
 	await _open_shop()
@@ -194,7 +235,7 @@ func _test_second(fate: DreamRecord.Fate) -> void:
 	await _until(func() -> bool: return Story.phase == Story.Phase.FREE and not _shop.is_busy)
 	await _shop.interact(&"board")
 	var is_same := Story.night == 2 and Story.records.size() == 2
-	is_same = is_same and Story.board.size() == 2 and _shop.portal.is_open()
+	is_same = is_same and plain_count() == 2 and _shop.portal.is_open()
 	_check("%s：散客單做完還在同一晚，可以再接" % _names(fate), is_same)
 
 
@@ -208,7 +249,7 @@ func _test_shoes(player: TdPlayer) -> void:
 	player.tuning.crit_base = 0.0
 	player.stride = 0.5
 	player._start_attack(0)
-	player._strike(player.current_step())
+	player._strike(player.step_index, [])
 	var plain := player.tuning.weapon_damage * player.current_step().power
 	var is_even := is_equal_approx(foe.max_health - foe.health, plain * 1.5)
 	is_even = is_even and player.stride == 0.0
@@ -230,7 +271,7 @@ func _test_input() -> void:
 	Story.night = 2
 	Story.phase = Story.Phase.FREE
 	await _open_shop()
-	await _until(func() -> bool: return not _shop.is_busy and Story.board.size() == 3)
+	await _until(func() -> bool: return not _shop.is_busy and plain_count() == 3)
 	ShopView.is_instant = false
 	_shop.hero.place(Vector2(158, 24))
 	await _physics(3)
@@ -238,12 +279,12 @@ func _test_input() -> void:
 		_press(KEY_F)
 		await _seconds(0.2)
 	await _seconds(0.5)
-	var is_kept := Story.job != null and Story.board.size() == 2
+	var is_kept := Story.job != null and plain_count() == 2
 	_check("連按 F 不會把手上的單子蓋掉", is_kept, "牆上剩 %d 張" % Story.board.size())
 	while _shop.talk.visible:
 		_shop.talk.advance()
 		await _frames(1)
-	var asked := Commission.ines()
+	var asked := Commission.main(&"ines")
 	_shop.choice.ask(asked)
 	await _seconds(1.0)
 	var path: Array[int] = []
@@ -265,6 +306,444 @@ func _test_input() -> void:
 	await _frames(2)
 	_check("三選一要按兩次才算數，按鍵名稱換回 F", is_open and not _shop.choice.visible)
 	ShopView.is_instant = true
+
+
+## 改造台：真的按鍵去買，錢、級數、進夢後的傷害都要對。
+func _test_upgrades() -> void:
+	Story.reset()
+	Story.night = 2
+	Story.phase = Story.Phase.FREE
+	await _open_shop()
+	await _until(func() -> bool: return not _shop.is_busy)
+	var is_locked := true
+	_shop.interact(&"bench")
+	is_locked = not _shop.upgrades.visible
+	var record := DreamRecord.new()
+	record.night = 2
+	Story.records.append(record)
+	Story.money = 120
+	_shop.is_busy = false
+	_shop.interact(&"bench")
+	_check("做完第一個夢，改造台才能用", is_locked and _shop.upgrades.visible)
+	await _seconds(0.5)
+	_press(KEY_D)
+	await _frames(2)
+	for index: int in 3:
+		_press(KEY_F)
+		await _frames(2)
+	# 40 加 60 是 100，剩 20 買不起第三次。
+	var is_paid := Story.level_of(&"ticket") == 3 and Story.money == 20
+	_check("強化要花錢，錢不夠就買不了", is_paid and Story.levels.size() == 1, "剩 %d 元" % Story.money)
+	Story.money = 9999
+	for index: int in 20:
+		Story.upgrade(&"stamp")
+	var spent := 9999 - Story.money
+	_check("最高 10 級，滿了不會再扣錢", Story.level_of(&"stamp") == 10 and spent == 1080, "%d 元" % spent)
+	Story.upgrade(Story.LANTERN)
+	await _seconds(0.3)
+	await _shot("16_upgrades")
+	_press(KEY_ESCAPE)
+	await _frames(3)
+	_check("按 Esc 離開改造台，可以繼續走", not _shop.is_viewing() and not _shop.is_busy)
+	Story.accept(Commission.main(&"ines"))
+	await _open_dream()
+	_check_powers(_room.player)
+
+
+func _check_powers(player: TdPlayer) -> void:
+	player.tuning = player.tuning.duplicate() as PlayerTuning
+	player.tuning.crit_base = 0.0
+	var foe := _room.guard
+	foe.max_health = 9999.0
+	foe.health = foe.max_health
+	foe.place(player.ground + player.look * 30.0)
+	player._start_attack(0)
+	player._strike(player.step_index, [])
+	var swing := foe.max_health - foe.health
+	var found: Array[float] = []
+	for skill: Skill in player.skills:
+		skill.data = skill.data.duplicate() as SkillData
+		skill.data.crit_base = 0.0
+		found.append(skill.make_hit().amount)
+	# 武器 20：揮打 2 級、當票 3 級、鈴沒升、印章 10 級。
+	var is_right := is_equal_approx(swing, 20.8) and is_equal_approx(found[0], 9.6)
+	is_right = is_right and is_equal_approx(found[1], 18.0) and is_equal_approx(found[2], 76.0)
+	_check("強化過的技能，進夢後真的更痛", is_right, "%.1f %s" % [swing, found])
+
+
+## 帳本：真的按鍵去點，順序、點數、洗點都要對。
+func _test_talents() -> void:
+	Story.reset()
+	Story.night = 2
+	Story.phase = Story.Phase.FREE
+	var record := DreamRecord.new()
+	Story.records.append(record)
+	Story.talent_points = 6
+	Story.money = 50
+	await _open_shop()
+	await _until(func() -> bool: return not _shop.is_busy)
+	# 有點數沒用才浮著記號，過場時不出現。
+	_shop.near = &""
+	var is_calm := _shop._overlay.is_marked()
+	_shop.is_busy = true
+	is_calm = is_calm and not _shop._overlay.is_marked()
+	_shop.is_busy = false
+	Story.talent_points = 0
+	is_calm = is_calm and not _shop._overlay.is_marked()
+	Story.talent_points = 6
+	_shop.interact(&"ledger")
+	await _seconds(0.5)
+	for index: int in 3:
+		_press(KEY_F)
+		await _frames(2)
+	is_calm = is_calm and Story.talent_points == 6 and _shop.ledger.index == TalentView.NONE
+	_press(KEY_W)
+	await _frames(2)
+	_press(KEY_F)
+	await _frames(2)
+	is_calm = is_calm and Story.talents.taken == [&"fear_0"] and Story.talent_points == 5
+	_check("帳本有記號，連按 F 不會亂花天賦點，選了才會點", is_calm, str(Story.talents.taken))
+	# 核心要再 4 點：過路、過路、小點、核心。中點在旁邊，路不一樣。
+	var is_ordered := Story.talents.path_to(&"fear_10").size() == 4
+	is_ordered = is_ordered and Story.talents.path_to(&"wake_10").size() == 5
+	is_ordered = is_ordered and Story.talents.path_to(&"desire_1").size() == 2
+	Story.talent_points = 3
+	is_ordered = is_ordered and not Story.talents.take(&"fear_10") and Story.talent_points == 3
+	Story.talent_points = 5
+	is_ordered = is_ordered and Story.talents.take(&"fear_10") and Story.talent_points == 1
+	is_ordered = is_ordered and Story.talents.total(&"vision") == 10.0
+	is_ordered = is_ordered and Story.talents.path_to(&"repeat_1").size() == 2
+	_check("遠的節點會把路上的一起點，相鄰方向走得過去", is_ordered, str(Story.talents.taken))
+	# 最遠的核心和中點都走得到，而且步數固定，斷一條路就會變。
+	var steps := 0
+	for node: TalentData in Talents.TREE.nodes:
+		var alone := Talents.new()
+		var walk := alone.path_to(node.id)
+		steps += walk.size() if walk.size() > 0 else 100
+	Story.talent_points = 0
+	_shop.ledger._select(0)
+	_shop.ledger._select(Talents.TREE.nodes.find(Talents.TREE.find(&"omen_10")))
+	var is_free := Story.talents.gain(false, DreamRecord.Fate.CLEARED) == 1
+	_check("60 個節點都走得到，散客一律 1 點", steps == 210 and is_free, "%d 步" % steps)
+	Story.talent_points = 1
+	# 用鍵盤選好之後，滑鼠抖一下不能搶走。
+	var slide := InputEventMouseMotion.new()
+	slide.position = TalentView.CENTER
+	_press(KEY_W)
+	await _frames(2)
+	var chosen := _shop.ledger.index
+	_shop.ledger.handle(slide)
+	slide.position += Vector2(3, 0)
+	_shop.ledger.handle(slide)
+	# 搖桿放著會飄，不能把滑鼠又鎖起來。
+	var drift := InputEventJoypadMotion.new()
+	drift.axis_value = 0.02
+	_shop.ledger.handle(drift)
+	var is_steady := _shop.ledger.index == chosen
+	slide.position += Vector2(5, 0)
+	_shop.ledger.handle(slide)
+	is_steady = is_steady and _shop.ledger.index == TalentView.WASH
+	# 搖桿推著不放只走一步，斜的就是斜的。
+	InputSetup.using_pad = true
+	ShopView._is_stick_ready = true
+	Input.action_press("move_right", 0.8)
+	Input.action_press("move_down", 0.8)
+	await _seconds(0.3)
+	is_steady = is_steady and Talents.TREE.nodes[_shop.ledger.index].id == &"omen_0"
+	Input.action_release("move_right")
+	Input.action_release("move_down")
+	InputSetup.using_pad = false
+	await _frames(2)
+	_check("滑鼠抖動不搶選擇，搖桿斜推走一步", is_steady, str(_shop.ledger.index))
+	var reached: Dictionary[int, bool] = {}
+	var queue: Array[int] = [TalentView.WASH]
+	while not queue.is_empty():
+		var now: int = queue.pop_back()
+		if reached.has(now):
+			continue
+		reached[now] = true
+		_shop.ledger.index = now
+		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			queue.append(_shop.ledger._next(way))
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_DPAD_UP
+	pad.pressed = true
+	var is_pad := ShopView.way_of(pad) == Vector2.UP
+	pad.button_index = JOY_BUTTON_DPAD_DOWN
+	is_pad = is_pad and ShopView.way_of(pad) == Vector2.DOWN
+	var is_full := is_pad and reached.size() == Talents.TREE.nodes.size() + 1
+	_check("只用方向鍵或十字鍵，每個節點都選得到", is_full, "%d 個" % reached.size())
+	var far := Talents.TREE.find(&"repeat_7")
+	_shop.ledger._select(Talents.TREE.nodes.find(far))
+	await _seconds(0.3)
+	await _shot("18_talents")
+	_shop.ledger._select(TalentView.WASH)
+	_press(KEY_F)
+	await _frames(2)
+	var is_washed := Story.talents.taken.size() == 5
+	_press(KEY_F)
+	await _frames(2)
+	is_washed = is_washed and Story.talents.taken.is_empty() and Story.talent_points == 6
+	_check("洗點要按兩次，花 30 元，點數全退", is_washed and Story.money == 20)
+	_press(KEY_ESCAPE)
+	await _frames(3)
+	Story.talents.take(&"wake_1")
+	Story.accept(Commission.main(&"ines"))
+	await _open_dream()
+	var is_worn := _room.player.max_health == 116.0 and _room.player.health == 116.0
+	is_worn = is_worn and _room.player.talents.taken == Story.talents.taken
+	# 清除主線該給 2 點，只剩 1 格就只給 1 點。點過的也要算進「40／40」。
+	Story.talent_points = Talents.TREE.cap - 1 - Story.talents.taken.size()
+	var dawn := DawnView.new()
+	dawn.show_result(Story.settle(DreamRecord.Fate.CLEARED))
+	is_worn = is_worn and dawn.points == 1 and dawn.total == Talents.TREE.cap
+	Story.accept(Commission.main(&"ines"))
+	dawn.show_result(Story.settle(DreamRecord.Fate.CLEARED))
+	is_worn = is_worn and dawn.points == 0 and dawn.total == Talents.TREE.cap
+	dawn.free()
+	_check("天賦帶得進夢裡，點數有上限", is_worn and not _shop_is_viewing())
+
+
+## 牆上一般的散客單，不算補技能的那幾張。
+func plain_count() -> int:
+	return Story.board.filter(
+		func(job: Commission) -> bool: return Links.skill_of(job.gift) == null
+	).size()
+
+
+func _shop_is_viewing() -> bool:
+	return is_instance_valid(_shop) and _shop.is_viewing()
+
+
+## 架子：收押散客拿到輔助，真的按鍵去接，再帶進夢裡。
+func _test_links() -> void:
+	Story.reset()
+	Story.night = 2
+	Story.phase = Story.Phase.FREE
+	Story.refill_board()
+	var gifts: Dictionary[StringName, bool] = {}
+	for index: int in 4:
+		for ticket: Commission in Story.board:
+			if Links.skill_of(ticket.gift) == null:
+				gifts[ticket.gift] = true
+		Story.accept(Story.board[0])
+		var view := ChoiceView.new()
+		view.job = Story.job
+		var title := Links.find(Story.job.gift).title
+		if title not in view.texts(DreamRecord.Fate.KEPT)[1]:
+			gifts[&"不符"] = true
+		view.free()
+		Story.settle(DreamRecord.Fate.KEPT)
+		Story.refill_board()
+	var kinds: Dictionary[StringName, bool] = {}
+	for gem: DreamRecord in Links.gems():
+		kinds[gem.gift] = true
+	_check("收押 4 張散客，拿到 4 種輔助", kinds.size() == 4 and gifts.size() == 4, str(kinds.keys()))
+	Story.accept(Story.board[0])
+	Story.settle(DreamRecord.Fate.KEPT)
+	await _open_shop()
+	await _until(func() -> bool: return not _shop.is_busy)
+	_shop.interact(&"shelf")
+	await _seconds(0.5)
+	# 第一顆接到當票，再走到第二顆，也接到當票。
+	for key: Key in [KEY_F, KEY_D, KEY_F, KEY_D, KEY_F, KEY_D, KEY_F]:
+		_press(key)
+		await _frames(2)
+	var gems := Links.gems()
+	var is_right := gems[0].linked == &"ticket" and gems[1].linked == &"ticket"
+	_check("在架子上按鍵就能把輔助接到招式", is_right, "%s %s" % [gems[0].linked, gems[1].linked])
+	# 第三顆會滿；第五顆和其中一顆一樣，不能接在同一招。
+	is_right = not Links.toggle(gems[2], &"ticket") and Links.refusal(gems[2], &"chase") != ""
+	var twin := gems.filter(func(gem: DreamRecord) -> bool: return gem.gift == gems[4].gift)
+	is_right = is_right and twin.size() == 2 and Links.toggle(twin[0], &"bell")
+	is_right = is_right and not Links.toggle(twin[1], &"bell") and Links.toggle(twin[1], &"stamp")
+	is_right = is_right and Links.toggle(twin[1], &"stamp") and twin[1].linked == &""
+	_check("一招最多 2 顆，不能重複，拆得下來", is_right)
+	await _check_rack_pointer()
+	for gem: DreamRecord in gems:
+		gem.linked = &""
+	Links.toggle(gems[0], &"lantern")
+	Links.toggle(gems[1], &"bell")
+	Links.toggle(gems[2], &"bell")
+	await _seconds(0.3)
+	await _shot("19_links")
+	_press(KEY_ESCAPE)
+	await _frames(2)
+	_press(KEY_ESCAPE)
+	await _frames(3)
+	is_right = not _shop.rack.visible
+	Story.accept(Story.board[0])
+	await _open_dream()
+	var player := _room.player
+	is_right = is_right and player.links_of(&"bell").all.size() == 2
+	is_right = is_right and player.links_of(&"lantern").all == [Links.find(gems[0].gift)]
+	_check("接好的輔助帶得進夢裡", is_right and player.links_of(&"stamp").all.is_empty())
+
+
+## 架子用滑鼠也接得上；挑招式時取消只退一步；讀檔會拆掉接錯的。
+func _check_rack_pointer() -> void:
+	var rack := _shop.rack
+	var gem := Links.gems()[3]
+	gem.linked = &""
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = rack._cell_box(Story.kept().find(gem)).get_center()
+	rack.handle(click)
+	var is_right := rack.is_placing
+	_press(KEY_ESCAPE)
+	await _frames(2)
+	is_right = is_right and rack.visible and not rack.is_placing
+	rack.handle(click)
+	click.position = rack._skill_box(0).get_center()
+	rack.handle(click)
+	is_right = is_right and gem.linked == Links.skills()[0]
+	gem.linked = &"沒有這招"
+	Links.tidy()
+	_check("架子能用滑鼠接，取消只退一步，接錯的會拆掉", is_right and gem.linked == &"")
+
+
+## 存檔：每個階段都存了再讀。用自己的檔名，不會碰到玩家的存檔。
+func _test_save() -> void:
+	var path := "user://test_save.json"
+	_clear_saves(path)
+	Story.save_path = path
+	Story.reset()
+	_check("沒有存檔就從頭開始", not Story.load_game())
+	Story.offer(Commission.main(&"ines"))
+	Story.reset()
+	var is_kept := Story.load_game() and Story.phase == Story.Phase.OFFERED
+	is_kept = is_kept and Story.offered.client_id == &"ines" and Story.offered.map_seed == 11
+	Story.accept(Story.offered)
+	Story.take_shards(5)
+	Story.wake_up()
+	Story.reset()
+	is_kept = is_kept and Story.load_game() and Story.is_dreaming() and Story.shards == 5
+	is_kept = is_kept and Story.job.taken == 5 and Story.job.is_main and not Story.just_woke
+	Story.finish_dream(5)
+	Story.reset()
+	is_kept = is_kept and Story.load_game() and Story.phase == Story.Phase.CHOOSING
+	_check("每個階段關掉再開，都接得回去", is_kept)
+	Story.settle(DreamRecord.Fate.CLEARED)
+	Story.reset()
+	is_kept = Story.load_game() and Story.night == 2 and Story.phase == Story.Phase.FREE
+	is_kept = is_kept and Story.fate_of(&"ines") == DreamRecord.Fate.CLEARED and Story.money == 120
+	_check("天亮前關掉，錢還在，直接到第二晚", is_kept and Story.talent_points == 2)
+	Story.refill_board()
+	Story.upgrade(&"bell")
+	Story.talents.take(&"fear_0")
+	var before := Story.board.map(func(job: Commission) -> String: return job.note)
+	Story.reset()
+	is_kept = Story.load_game() and Story.level_of(&"bell") == 2 and Story.money == 80
+	is_kept = is_kept and Story.talents.taken == [&"fear_0"] and Story.talent_points == 1
+	var after := Story.board.map(func(job: Commission) -> String: return job.note)
+	_check("技能級數、天賦和牆上的單子都記得", is_kept and before == after and after.size() == 4)
+	_test_bad_saves(path)
+	Story.save()
+	await _check_start(path)
+	_clear_saves(path)
+	Story.save_path = ""
+
+
+## 壞掉、內容不對、寫到一半、太新的存檔。
+func _test_bad_saves(path: String) -> void:
+	var good := FileAccess.get_file_as_string(path)
+	var is_kept := true
+	var wrong_money := good.replace("80", "\"abc\"")
+	var wrong_phase := good.replace("\"phase\": 5", "\"phase\": 99")
+	for bad: String in ["{ 寫到一半", wrong_money, wrong_phase]:
+		is_kept = is_kept and bad != good
+		_put(path, bad)
+		_put(path + ".bak", good)
+		Story.reset()
+		is_kept = is_kept and Story.load_game() and Story.money == 80
+	_check("存檔壞掉或內容不對，改讀上一次的那份", is_kept and _tails(path, ".broken").size() == 3)
+	_put(path + ".tmp", good.replace("80", "81"))
+	_put(path + ".bak", good)
+	Story.reset()
+	is_kept = Story.load_game() and Story.money == 81 and FileAccess.file_exists(path)
+	_check("換名字之前就關掉，也讀得到最新的", is_kept and not FileAccess.file_exists(path + ".tmp"))
+	var newer := good.replace("\"version\": 1", "\"version\": 2")
+	_put(path, newer)
+	Story.reset()
+	is_kept = not Story.load_game() and Story.is_too_new and newer != good
+	is_kept = is_kept and FileAccess.get_file_as_string(path) == newer
+	_check("比較新的存檔不硬讀，也不動它", is_kept)
+	_put(path, good)
+	Story.load_game()
+	Story.accept(Story.board[0])
+	Story.settle(DreamRecord.Fate.KEPT)
+	Links.toggle(Links.gems()[0], &"bell")
+	var held := Links.gems()[0].gift
+	Story.reset()
+	is_kept = Story.load_game() and Links.on(&"bell").size() == 1
+	is_kept = is_kept and Links.gems()[0].gift == held
+	# 這一版之前的存檔：收押的散客沒寫裡面是什麼。
+	var old := FileAccess.get_file_as_string(path).replace("\"gift\"", "\"old\"")
+	_put(path, old.replace("\"linked\"", "\"was\""))
+	Story.reset()
+	is_kept = is_kept and Story.load_game() and Links.gems().size() == 1
+	is_kept = is_kept and Story.board[0].gift != &"" and Links.on(&"bell").is_empty()
+	_check("輔助和接法會存檔，舊存檔會補上", is_kept)
+	_put(path, good.replace("\"fear_0\"", "\"fear_2\""))
+	Story.reset()
+	is_kept = Story.load_game() and Story.talents.taken.is_empty() and Story.talent_points == 2
+	_check("天賦的路斷了或改掉了，點數會退回來", is_kept)
+	_put(path, good)
+	Story.load_game()
+
+
+func _put(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+## 同一個存檔旁邊，名稱含有某段字的檔案。
+func _tails(path: String, part: String) -> Array[String]:
+	var found: Array[String] = []
+	for title: String in DirAccess.get_files_at("user://"):
+		if title.begins_with(path.get_file()) and (part == "" or title.contains(part)):
+			found.append("user://" + title)
+	return found
+
+
+## 開遊戲的畫面：繼續接得上，重來要按兩次，舊的進度會收起來。
+func _check_start(path: String) -> void:
+	Story.reset()
+	Story.is_started = false
+	await _open_shop()
+	await _seconds(0.6)
+	await _shot("17_start")
+	var is_asked := _shop.start.visible and Story.night == 2
+	_press(KEY_F)
+	await _until(func() -> bool: return not _shop.is_busy)
+	is_asked = is_asked and Story.night == 2 and Story.phase == Story.Phase.FREE
+	await _open_shop()
+	await _frames(3)
+	is_asked = is_asked and not _shop.start.visible
+	Story.is_started = false
+	await _open_shop()
+	await _seconds(0.6)
+	_press(KEY_D)
+	await _frames(2)
+	_press(KEY_F)
+	await _frames(2)
+	is_asked = is_asked and _shop.start.visible and FileAccess.file_exists(path)
+	_press(KEY_F)
+	await _until(func() -> bool: return Story.phase == Story.Phase.WAITING)
+	var is_new := Story.night == 1 and Story.records.is_empty() and Story.levels.is_empty()
+	_check("開遊戲先問要不要接著玩，重來要按兩次", is_asked and is_new)
+	# 只剩備份時重來，備份也要收起來，不能刪掉。
+	DirAccess.rename_absolute(path, path + ".bak")
+	SaveFile.shelve(path)
+	is_new = _tails(path, ".old").size() == 2 and _tails(path, ".bak").is_empty()
+	_check("重來兩次，兩份舊進度都留著", is_new)
+
+
+func _clear_saves(path: String) -> void:
+	for found: String in _tails(path, ""):
+		DirAccess.remove_absolute(found)
 
 
 func _press(code: Key) -> void:
@@ -390,6 +869,9 @@ func _take_pictures() -> void:
 	await _shot("8_dream")
 	Story.finish_dream(4)
 	await _open_shop()
+	await _until_seconds(func() -> bool: return _shop.talk.visible, 6.0)
+	await _finish_talk()
+	await _until_seconds(func() -> bool: return _shop.choice.visible, 6.0)
 	await _seconds(1.2)
 	_shop.choice.index = 2
 	await _seconds(0.8)

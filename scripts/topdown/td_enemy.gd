@@ -16,6 +16,8 @@ signal landed(at: Vector2)
 ## 替同伴加上護盾。
 signal shielded(friend: TdEnemy)
 signal shield_broken
+## 委託詞綴「早就知道」：第一下打不中。
+signal evaded
 
 enum Kind { SHADE, BEAST, GUARD, THROWER, KEEPER }
 enum State { SLEEP, APPROACH, WINDUP, STRIKE, RECOVER, STAGGER, DEAD, SWOON }
@@ -57,9 +59,30 @@ var is_guard: bool:
 var shield := 0.0
 var shield_full := 0.0
 
+## 體力和護盾是平常的幾倍，跟著單子的階級走。要在放進場景之前設定。
+var toughness := 1.0:
+	set(value):
+		max_health *= value / toughness
+		toughness = value
+## 下一次受擊一定會閃過。
+var has_foresight := false
+## 恐慌最多疊幾層，傳奇「不太亮的手電筒」會加。
+var panic_most := Damage.PANIC_MAX
+
 var state := State.SLEEP
 var state_time := 0.0
+## 倒下時會炸開的話，是哪一顆輔助。
+var fuse: SupportData
+## 被哪一招的「擊倒施放」盯上，和還剩多久。
+var hunter: Trigger
+var hunter_left := 0.0
+## 傳奇「沒還的黃傘」：倒戈時間多幾倍，同時只能有一個。
+var charm_more := 0.0
+var is_only_love := false
+## 倒戈時替主角擋過一下，馬上會回神。
+var is_spent := false
 
+var _fuse_left := 0.0
 ## 這一下已經打過誰。
 var _struck: Array[TdActor] = []
 var _clock := 0.0
@@ -76,6 +99,10 @@ var _stain_left := 0.0
 var _charm := 0.0
 var _charm_limit := Damage.CHARM_FULL
 var _charm_left := 0.0
+## 守門的恍神完，這段時間不再累積著迷。
+var _calm_left := 0.0
+## 這次倒戈一共多久。
+var _charm_time := Damage.CHARM_TIME
 var _is_waiting := false
 var _bubble: TdBubble
 
@@ -129,8 +156,15 @@ func tick(delta: float) -> void:
 	state_time += delta * _pace()
 	_tick_charm(delta)
 	_steady_left = maxf(_steady_left - delta, 0.0)
+	_calm_left = maxf(_calm_left - delta, 0.0)
 	if is_alive():
 		_tick_panic(delta)
+		_fuse_left -= delta
+		if _fuse_left <= 0.0:
+			fuse = null
+		hunter_left -= delta
+		if hunter_left <= 0.0:
+			hunter = null
 	_tick_body(delta)
 	var player := get_tree().get_first_node_in_group("td_player") as TdPlayer
 	if player != null:
@@ -142,11 +176,22 @@ func tick(delta: float) -> void:
 
 
 func receive(hit: HitInfo, direction: Vector2) -> bool:
+	# 只閃得掉會痛的，裝備的震開不算一次。
+	if has_foresight and is_alive() and hit.amount > 0.0:
+		has_foresight = false
+		if state == State.SLEEP:
+			_enter(State.APPROACH)
+		# 往旁邊滑開一點，看得出是閃掉的。
+		_knockback = direction.orthogonal() * 150.0
+		evaded.emit()
+		return false
 	if is_guard:
 		hit.knockback *= 0.25
 	_soak(hit)
-	if hit.panic > 0 and is_alive():
-		add_panic(hit.panic, hit.amount)
+	if is_alive():
+		_scare(hit, hit.panic, hit.amount)
+	light_fuse(hit.burst)
+	Trigger.mark(self, hit)
 	if not super.receive(hit, direction):
 		return false
 	if not is_alive():
@@ -156,8 +201,21 @@ func receive(hit: HitInfo, direction: Vector2) -> bool:
 		_enter(State.STAGGER)
 	elif state == State.SLEEP:
 		_enter(State.APPROACH)
-	add_charm(hit.charm)
+	add_charm(hit.charm, hit.charm_extra)
 	return true
+
+
+## 疊上這一下的恐慌，還有輔助「恐懼附加」多給的那層。
+func _scare(hit: HitInfo, stacks: int, amount: float) -> void:
+	add_panic(stacks, amount * hit.panic_power, hit.panic_extra)
+	add_panic(int(hit.fear > 0.0), amount * hit.fear * hit.panic_power, hit.panic_extra)
+
+
+## 輔助「倒下爆開」：接下來一段時間內倒下就會炸開。
+func light_fuse(support: SupportData) -> void:
+	if support != null:
+		fuse = support
+		_fuse_left = support.burst_time
 
 
 func give_shield(amount: float) -> void:
@@ -183,6 +241,7 @@ func _soak(hit: HitInfo) -> void:
 	hit.blocked = minf(shield, hit.amount)
 	hit.amount -= hit.blocked
 	hit.panic = 0
+	hit.fear = 0.0
 	hit.charm = 0.0
 	shield -= hit.blocked
 	if shield <= 0.001:
@@ -191,12 +250,12 @@ func _soak(hit: HitInfo) -> void:
 
 
 ## 疊恐慌。amount 是造成這幾層的那次傷害。滿了就換掉最弱的一層。
-func add_panic(stacks: int, amount: float) -> void:
+func add_panic(stacks: int, amount: float, extra: float = 0.0) -> void:
 	if shield > 0.0:
 		return
 	for index: int in stacks:
-		var layer := Vector2(amount * Damage.PANIC_RATE, Damage.PANIC_TIME)
-		if _panic.size() < Damage.PANIC_MAX:
+		var layer := Vector2(amount * Damage.PANIC_RATE, Damage.PANIC_TIME + extra)
+		if _panic.size() < panic_most:
 			_panic.append(layer)
 			continue
 		var weakest := 0
@@ -218,14 +277,14 @@ func panic_layers() -> Array[Vector2]:
 
 ## 接收別人傳來的恐慌，並且也沾上黑影，可以一路傳下去。
 ## 只補到對方的層數、留下強的，不會越傳越多層。
-func catch_panic(layers: Array[Vector2]) -> void:
+func catch_panic(layers: Array[Vector2], extra: float = 0.0) -> void:
 	if state == State.SLEEP:
 		_enter(State.APPROACH)
 	if shield > 0.0:
 		return
 	var most := maxi(_panic.size(), layers.size())
 	for layer: Vector2 in layers:
-		_panic.append(Vector2(layer.x, Damage.PANIC_TIME))
+		_panic.append(Vector2(layer.x, Damage.PANIC_TIME + extra))
 	_panic.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x * a.y > b.x * b.y)
 	_panic.resize(most)
 	stain(Damage.PANIC_TIME)
@@ -284,7 +343,9 @@ func _report_panic() -> void:
 
 
 ## 累積著迷，滿了就倒戈。已經倒戈的時候不再累積。
-func add_charm(amount: float) -> void:
+func add_charm(amount: float, extra: float = 0.0) -> void:
+	if _calm_left > 0.0:
+		return
 	if amount <= 0.0 or not is_alive() or is_charmed() or state == State.SWOON:
 		return
 	_charm += amount
@@ -296,7 +357,12 @@ func add_charm(amount: float) -> void:
 	if is_guard:
 		_enter(State.SWOON)
 	else:
-		_charm_left = Damage.CHARM_TIME
+		if is_only_love:
+			for node: Node in get_tree().get_nodes_in_group(CHARMED):
+				# 上一個下一刻就回過神來。
+				(node as TdEnemy)._charm_left = minf((node as TdEnemy)._charm_left, 0.001)
+		_charm_time = (Damage.CHARM_TIME + extra) * (1.0 + charm_more)
+		_charm_left = _charm_time
 		add_to_group(CHARMED)
 		_enter(State.APPROACH)
 	charm_started.emit()
@@ -316,7 +382,7 @@ func charm_ratio() -> float:
 	if state == State.SWOON:
 		return 1.0 - state_time / Damage.SWOON_TIME
 	if is_charmed():
-		return _charm_left / Damage.CHARM_TIME
+		return _charm_left / _charm_time
 	return _charm / _charm_limit
 
 
@@ -324,9 +390,10 @@ func _tick_charm(delta: float) -> void:
 	if _charm_left <= 0.0:
 		return
 	_charm_left -= delta
-	if _charm_left > 0.0 and is_alive():
+	if _charm_left > 0.0 and is_alive() and not is_spent:
 		return
 	_charm_left = 0.0
+	is_spent = false
 	remove_from_group(CHARMED)
 	charm_ended.emit()
 	if is_alive():
@@ -446,11 +513,12 @@ func _swoon(delta: float, player: TdPlayer) -> void:
 	var middle := Damage.SWOON_TIME * 0.5
 	if state_time >= middle and state_time - delta < middle:
 		var hit := HitInfo.new()
-		hit.amount = Damage.base_amount(player.tuning.weapon_damage, Damage.SWOON_POWER)
+		hit.amount = Damage.base_amount(player.weapon(), Damage.SWOON_POWER)
 		receive(hit, -aim)
 		struck_kin.emit(self, hit, -aim)
 	if state == State.SWOON and state_time >= Damage.SWOON_TIME:
 		charm_ended.emit()
+		_calm_left = Damage.SWOON_REST
 		_enter(State.APPROACH)
 
 
@@ -558,7 +626,7 @@ func _strike(victim: TdActor, player: TdPlayer) -> void:
 	# 叛徒打同伴很痛，還會讓對方愣住；同伴圍毆叛徒只有平常的力道，他才撐得久。
 	hit.amount = damage
 	if is_charmed():
-		hit.amount = Damage.base_amount(player.tuning.weapon_damage, Damage.TRAITOR_POWER)
+		hit.amount = Damage.base_amount(player.weapon(), Damage.TRAITOR_POWER)
 		hit.staggers = true
 	if victim.receive(hit, aim):
 		struck_kin.emit(victim as TdEnemy, hit, aim)

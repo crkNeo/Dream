@@ -21,6 +21,8 @@ var ground_material := ShaderMaterial.new()
 var sprite_material := ShaderMaterial.new()
 var fog_material := ShaderMaterial.new()
 var is_enabled := true
+## 夢的規則「越來越暗」：除了手上和地上要看得到的光，其他乘上這個。
+var dim := 1.0
 ## 最近的幾盞燈才算影子，其餘只算遠近。低階電腦可以調低。
 var shadow_lights := MAX_LIGHTS
 ## 這個畫面放不下而沒算的燈。
@@ -133,7 +135,8 @@ func tick(
 	var chosen: Array[DreamLamp] = []
 	chosen.append_array(carried)
 	chosen.append_array(_flashes)
-	var room_left := MAX_LIGHTS - chosen.size()
+	var bright_count := chosen.size()
+	var room_left := MAX_LIGHTS - bright_count
 	var near := _nearest(view_center)
 	skipped_count = maxi(near.size() - room_left, 0)
 	chosen.append_array(near.slice(0, maxi(room_left, 0)))
@@ -144,15 +147,18 @@ func tick(
 		var tint := Color(
 			lamp.color.r, lamp.color.g, lamp.color.b, lamp.energy * lamp.power_at(_time)
 		)
+		if index >= bright_count:
+			tint.a *= dim
 		_light_image.set_pixel(index, 0, place)
 		_light_image.set_pixel(index, 1, tint)
 		_light_image.set_pixel(index, 2, Color(lamp.kind, lamp.pane.x, lamp.pane.y, 0.0))
 	ground_material.set_shader_parameter("view_center", view_center)
+	sprite_material.set_shader_parameter("dim", dim)
 	var body_count := mini(bodies.size(), MAX_BODIES)
 	var shown := used_count if is_enabled else 0
 	_light_image.set_pixel(COUNT_SLOT, 0, Color(shown, body_count, shadow_lights))
-	_light_image.set_pixel(AMBIENT_SLOT, 0, _ambient)
-	_light_image.set_pixel(AMBIENT_SLOT, 1, _moon)
+	_light_image.set_pixel(AMBIENT_SLOT, 0, _ambient * dim)
+	_light_image.set_pixel(AMBIENT_SLOT, 1, _moon * dim)
 	_light_texture.update(_light_image)
 
 	for index: int in body_count:
@@ -162,7 +168,7 @@ func tick(
 
 	for lamp: DreamLamp in _lamps:
 		if lamp.glow != null:
-			lamp.glow.modulate.a = lamp.power_at(_time) if is_enabled else 0.0
+			lamp.glow.modulate.a = lamp.power_at(_time) * dim if is_enabled else 0.0
 
 
 func set_enabled(value: bool) -> void:

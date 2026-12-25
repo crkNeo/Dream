@@ -11,9 +11,35 @@ extends Resource
 ## 沒有相連的區至少隔幾格。
 @export_range(0, 6) var spacing := 0
 
+@export_group("規則")
+## 畫面左上角寫給玩家看的那一句。
+@export var rule := ""
+## 有人照主角走過的路跟來，慢這麼多秒。0 是沒有這條規則。
+@export var chase_delay := 0.0
+## 被追上扣多少睡意。
+@export var chase_harm := 12.0
+## 手電筒幾秒從最亮到最暗，0 是不會暗。
+@export var dims_in := 0.0
+## 每隔幾秒忘掉一招，0 是沒有這條規則。
+@export var forget_every := 0.0
+## 忘掉多久才想起來。
+@export var forget_time := 5.0
+## 每隔幾秒，主角頭上的燈會亮。站在光裡不能放技能。0 是沒有這條規則。
+@export var light_every := 0.0
+## 先閃這麼久才亮。
+@export var light_warn := 1.0
+## 亮多久。
+@export var light_time := 5.0
+## 光圈半徑，單位是格。
+@export var light_reach := 2.5
+## 離起點越遠的房子用越後面的款式，不隨機挑。
+@export var wears_out := false
+
 @export_group("王")
 @export var arena: DreamChunk
 @export var boss: BossData
+## 王的樣子，空的就是只剩鞋子的大衣。
+@export var boss_sheet: FigureSheet
 
 @export_group("")
 ## 有圖集就用正式場景與光影，沒有就畫成灰模。
@@ -29,6 +55,9 @@ extends Resource
 @export var low := Color(0.36, 0.27, 0.36)
 @export var light := Color(1.0, 0.81, 0.45)
 @export var sky := Color(0.055, 0.05, 0.09)
+## 路燈和窗戶的光。
+@export var street := Color(1.0, 0.56, 0.21)
+@export var window := Color(1.0, 0.52, 0.19)
 ## 地面邊緣往下延伸多深。
 @export var edge_depth := 26.0
 

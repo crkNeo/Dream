@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/support_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"again"
+title = "連發重放"
+brief = "自動再放一次"
+summary = "自動再放一次，每次都是 65% 威力。"
+tint = Color(0.55, 0.78, 1.0, 1)
+power = 0.65
+extra_casts = 1

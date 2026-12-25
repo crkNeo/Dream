@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_data")
+id = &"shadow"
 title = "黑影蔓延"
 summary = "放出一灘黑影 4 秒。沾到的敵人死掉時，把恐慌傳給附近的敵人。"
 style = 1

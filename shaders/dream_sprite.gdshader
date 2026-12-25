@@ -6,6 +6,7 @@ render_mode unshaded;
 
 uniform sampler2D normal_tex : filter_nearest, repeat_disable;
 uniform sampler2D data_tex : filter_nearest, repeat_disable; // 高度、角落暗度、自發光
+uniform float dim = 1.0; // 夢的規則「越來越暗」：窗戶和燈罩自己發的光
 uniform sampler2D extra_tex : filter_nearest, repeat_disable; // 粗糙度、金屬感、搖晃程度
 
 varying flat vec2 origin;
@@ -49,6 +50,6 @@ void fragment() {
 		float streak = smoothstep(0.62, 0.7, fract((at.x + at.y * 0.8 + z * 0.3) / 23.0));
 		result += texelFetch(light_tex, ivec2(LAST - 1, 1), 0).rgb * (0.05 + 0.09 * streak);
 	}
-	result = mix(result, color * 2.3, data.b);
+	result = mix(result, color * 2.3 * dim, data.b);
 	COLOR = vec4(to_screen(result), base.a * painted.a);
 }

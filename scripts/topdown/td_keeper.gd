@@ -87,7 +87,7 @@ func _try_strike(player: TdPlayer) -> void:
 		return
 	_cast_left = CAST_EVERY
 	for friend: TdEnemy in _needy().slice(0, MOST):
-		friend.give_shield(SHIELD)
+		friend.give_shield(SHIELD * toughness)
 		_guarded.append(friend)
 		shielded.emit(friend)
 

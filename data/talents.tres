@@ -1,0 +1,610 @@
+[gd_resource type="Resource" script_class="TalentTree" load_steps=63 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/talent_data.gd" id="1_node"]
+[ext_resource type="Script" path="res://scripts/story/talent_tree.gd" id="2_tree"]
+
+[sub_resource type="Resource" id="fear_0"]
+script = ExtResource("1_node")
+id = &"fear_0"
+title = ""
+element = 0
+kind = 0
+stats = Dictionary[StringName, float]({&"fear": 0.08})
+at = Vector2(0.0, -28.0)
+links = Array[StringName]([&"start"])
+
+[sub_resource type="Resource" id="fear_1"]
+script = ExtResource("1_node")
+id = &"fear_1"
+title = ""
+element = 0
+kind = 0
+stats = Dictionary[StringName, float]({&"vision": 5.0})
+at = Vector2(0.0, -54.0)
+links = Array[StringName]([&"fear_0"])
+
+[sub_resource type="Resource" id="fear_2"]
+script = ExtResource("1_node")
+id = &"fear_2"
+title = ""
+element = 0
+kind = 0
+stats = Dictionary[StringName, float]({&"fear_damage": 0.1})
+at = Vector2(-26.2, -75.3)
+links = Array[StringName]([&"fear_1"])
+
+[sub_resource type="Resource" id="fear_3"]
+script = ExtResource("1_node")
+id = &"fear_3"
+title = ""
+element = 0
+kind = 0
+stats = Dictionary[StringName, float]({&"fear_damage": 0.1})
+at = Vector2(-47.1, -94.3)
+links = Array[StringName]([&"fear_2"])
+
+[sub_resource type="Resource" id="fear_4"]
+script = ExtResource("1_node")
+id = &"fear_4"
+title = "越想越怕"
+element = 0
+kind = 1
+stats = Dictionary[StringName, float]({&"fear_damage": 0.25, &"fear_time": 1.0})
+at = Vector2(-64.5, -116.9)
+links = Array[StringName]([&"fear_3"])
+
+[sub_resource type="Resource" id="fear_5"]
+script = ExtResource("1_node")
+id = &"fear_5"
+title = ""
+element = 0
+kind = 0
+stats = Dictionary[StringName, float]({&"fear": 0.04})
+at = Vector2(26.2, -75.3)
+links = Array[StringName]([&"fear_1"])
+
+[sub_resource type="Resource" id="fear_6"]
+script = ExtResource("1_node")
+id = &"fear_6"
+title = ""
+element = 0
+kind = 0
+stats = Dictionary[StringName, float]({&"fear": 0.04})
+at = Vector2(47.1, -94.3)
+links = Array[StringName]([&"fear_5"])
+
+[sub_resource type="Resource" id="fear_7"]
+script = ExtResource("1_node")
+id = &"fear_7"
+title = "嚇一跳"
+element = 0
+kind = 1
+stats = Dictionary[StringName, float]({&"fear": 0.12, &"damage": 0.1})
+at = Vector2(64.5, -116.9)
+links = Array[StringName]([&"fear_6"])
+
+[sub_resource type="Resource" id="fear_8"]
+script = ExtResource("1_node")
+id = &"fear_8"
+title = ""
+element = 0
+kind = 0
+stats = Dictionary[StringName, float]({&"vision": 5.0})
+at = Vector2(0.0, -86.0)
+links = Array[StringName]([&"fear_1"])
+
+[sub_resource type="Resource" id="fear_9"]
+script = ExtResource("1_node")
+id = &"fear_9"
+title = ""
+element = 0
+kind = 0
+stats = Dictionary[StringName, float]({&"fear_damage": 0.1})
+at = Vector2(0.0, -110.0)
+links = Array[StringName]([&"fear_8"])
+
+[sub_resource type="Resource" id="fear_10"]
+script = ExtResource("1_node")
+id = &"fear_10"
+title = "惡性循環"
+element = 0
+kind = 2
+stats = Dictionary[StringName, float]({&"vicious": 0.6})
+at = Vector2(0.0, -137.0)
+links = Array[StringName]([&"fear_9"])
+
+[sub_resource type="Resource" id="fear_repeat"]
+script = ExtResource("1_node")
+id = &"fear_repeat"
+title = ""
+element = 0
+kind = 0
+stats = Dictionary[StringName, float]({&"melee": 0.1})
+at = Vector2(38.2, -40.5)
+links = Array[StringName]([&"fear_1", &"repeat_1"])
+
+[sub_resource type="Resource" id="repeat_0"]
+script = ExtResource("1_node")
+id = &"repeat_0"
+title = ""
+element = 2
+kind = 0
+stats = Dictionary[StringName, float]({&"speed": 0.03})
+at = Vector2(34.6, -8.7)
+links = Array[StringName]([&"start"])
+
+[sub_resource type="Resource" id="repeat_1"]
+script = ExtResource("1_node")
+id = &"repeat_1"
+title = ""
+element = 2
+kind = 0
+stats = Dictionary[StringName, float]({&"calm": 5.0})
+at = Vector2(66.8, -16.7)
+links = Array[StringName]([&"repeat_0"])
+
+[sub_resource type="Resource" id="repeat_2"]
+script = ExtResource("1_node")
+id = &"repeat_2"
+title = ""
+element = 2
+kind = 0
+stats = Dictionary[StringName, float]({&"cooldown": 0.03})
+at = Vector2(85.0, -42.5)
+links = Array[StringName]([&"repeat_1"])
+
+[sub_resource type="Resource" id="repeat_3"]
+script = ExtResource("1_node")
+id = &"repeat_3"
+title = ""
+element = 2
+kind = 0
+stats = Dictionary[StringName, float]({&"cooldown": 0.03})
+at = Vector2(102.0, -63.6)
+links = Array[StringName]([&"repeat_2"])
+
+[sub_resource type="Resource" id="repeat_4"]
+script = ExtResource("1_node")
+id = &"repeat_4"
+title = "再來一次"
+element = 2
+kind = 1
+stats = Dictionary[StringName, float]({&"cooldown": 0.08, &"speed": 0.04})
+at = Vector2(124.6, -83.3)
+links = Array[StringName]([&"repeat_3"])
+
+[sub_resource type="Resource" id="repeat_5"]
+script = ExtResource("1_node")
+id = &"repeat_5"
+title = ""
+element = 2
+kind = 0
+stats = Dictionary[StringName, float]({&"repeat": 0.04})
+at = Vector2(101.3, -4.1)
+links = Array[StringName]([&"repeat_1"])
+
+[sub_resource type="Resource" id="repeat_6"]
+script = ExtResource("1_node")
+id = &"repeat_6"
+title = ""
+element = 2
+kind = 0
+stats = Dictionary[StringName, float]({&"repeat": 0.04})
+at = Vector2(131.1, 5.3)
+links = Array[StringName]([&"repeat_5"])
+
+[sub_resource type="Resource" id="repeat_7"]
+script = ExtResource("1_node")
+id = &"repeat_7"
+title = "越打越順"
+element = 2
+kind = 1
+stats = Dictionary[StringName, float]({&"repeat": 0.12, &"move": 0.05})
+at = Vector2(164.5, 11.1)
+links = Array[StringName]([&"repeat_6"])
+
+[sub_resource type="Resource" id="repeat_8"]
+script = ExtResource("1_node")
+id = &"repeat_8"
+title = ""
+element = 2
+kind = 0
+stats = Dictionary[StringName, float]({&"calm": 5.0})
+at = Vector2(106.3, -26.6)
+links = Array[StringName]([&"repeat_1"])
+
+[sub_resource type="Resource" id="repeat_9"]
+script = ExtResource("1_node")
+id = &"repeat_9"
+title = ""
+element = 2
+kind = 0
+stats = Dictionary[StringName, float]({&"speed": 0.03})
+at = Vector2(136.0, -34.0)
+links = Array[StringName]([&"repeat_8"])
+
+[sub_resource type="Resource" id="repeat_10"]
+script = ExtResource("1_node")
+id = &"repeat_10"
+title = "沒完沒了"
+element = 2
+kind = 2
+stats = Dictionary[StringName, float]({&"endless": 0.2})
+at = Vector2(169.4, -42.3)
+links = Array[StringName]([&"repeat_9"])
+
+[sub_resource type="Resource" id="repeat_omen"]
+script = ExtResource("1_node")
+id = &"repeat_omen"
+title = ""
+element = 2
+kind = 0
+stats = Dictionary[StringName, float]({&"ranged": 0.1})
+at = Vector2(61.8, 15.5)
+links = Array[StringName]([&"repeat_1", &"omen_1"])
+
+[sub_resource type="Resource" id="omen_0"]
+script = ExtResource("1_node")
+id = &"omen_0"
+title = ""
+element = 3
+kind = 0
+stats = Dictionary[StringName, float]({&"crit_rate": 0.2})
+at = Vector2(21.4, 22.7)
+links = Array[StringName]([&"start"])
+
+[sub_resource type="Resource" id="omen_1"]
+script = ExtResource("1_node")
+id = &"omen_1"
+title = ""
+element = 3
+kind = 0
+stats = Dictionary[StringName, float]({&"calm": 5.0})
+at = Vector2(41.3, 43.7)
+links = Array[StringName]([&"omen_0"])
+
+[sub_resource type="Resource" id="omen_2"]
+script = ExtResource("1_node")
+id = &"omen_2"
+title = ""
+element = 3
+kind = 0
+stats = Dictionary[StringName, float]({&"crit_rate": 0.25})
+at = Vector2(78.8, 49.1)
+links = Array[StringName]([&"omen_1"])
+
+[sub_resource type="Resource" id="omen_3"]
+script = ExtResource("1_node")
+id = &"omen_3"
+title = ""
+element = 3
+kind = 0
+stats = Dictionary[StringName, float]({&"crit_rate": 0.25})
+at = Vector2(110.1, 55.0)
+links = Array[StringName]([&"omen_2"])
+
+[sub_resource type="Resource" id="omen_4"]
+script = ExtResource("1_node")
+id = &"omen_4"
+title = "早一步看到"
+element = 3
+kind = 1
+stats = Dictionary[StringName, float]({&"crit_rate": 0.7, &"ranged": 0.12})
+at = Vector2(141.5, 65.4)
+links = Array[StringName]([&"omen_3"])
+
+[sub_resource type="Resource" id="omen_5"]
+script = ExtResource("1_node")
+id = &"omen_5"
+title = ""
+element = 3
+kind = 0
+stats = Dictionary[StringName, float]({&"crit_damage": 0.15})
+at = Vector2(36.3, 72.8)
+links = Array[StringName]([&"omen_1"])
+
+[sub_resource type="Resource" id="omen_6"]
+script = ExtResource("1_node")
+id = &"omen_6"
+title = ""
+element = 3
+kind = 0
+stats = Dictionary[StringName, float]({&"crit_damage": 0.15})
+at = Vector2(34.0, 97.6)
+links = Array[StringName]([&"omen_5"])
+
+[sub_resource type="Resource" id="omen_7"]
+script = ExtResource("1_node")
+id = &"omen_7"
+title = "正中要害"
+element = 3
+kind = 1
+stats = Dictionary[StringName, float]({&"crit_damage": 0.4, &"crit_rate": 0.2})
+at = Vector2(37.1, 123.7)
+links = Array[StringName]([&"omen_6"])
+
+[sub_resource type="Resource" id="omen_8"]
+script = ExtResource("1_node")
+id = &"omen_8"
+title = ""
+element = 3
+kind = 0
+stats = Dictionary[StringName, float]({&"brave": 5.0})
+at = Vector2(65.7, 69.6)
+links = Array[StringName]([&"omen_1"])
+
+[sub_resource type="Resource" id="omen_9"]
+script = ExtResource("1_node")
+id = &"omen_9"
+title = ""
+element = 3
+kind = 0
+stats = Dictionary[StringName, float]({&"crit_damage": 0.15})
+at = Vector2(84.1, 89.0)
+links = Array[StringName]([&"omen_8"])
+
+[sub_resource type="Resource" id="omen_10"]
+script = ExtResource("1_node")
+id = &"omen_10"
+title = "早知如此"
+element = 3
+kind = 2
+stats = Dictionary[StringName, float]({&"foretold": 1.0})
+at = Vector2(104.7, 110.8)
+links = Array[StringName]([&"omen_9"])
+
+[sub_resource type="Resource" id="omen_wake"]
+script = ExtResource("1_node")
+id = &"omen_wake"
+title = ""
+element = 3
+kind = 0
+stats = Dictionary[StringName, float]({&"melee": 0.1})
+at = Vector2(0.0, 50.0)
+links = Array[StringName]([&"omen_1", &"wake_1"])
+
+[sub_resource type="Resource" id="wake_0"]
+script = ExtResource("1_node")
+id = &"wake_0"
+title = ""
+element = 4
+kind = 0
+stats = Dictionary[StringName, float]({&"sleep": 6.0})
+at = Vector2(-21.4, 22.7)
+links = Array[StringName]([&"start"])
+
+[sub_resource type="Resource" id="wake_1"]
+script = ExtResource("1_node")
+id = &"wake_1"
+title = ""
+element = 4
+kind = 0
+stats = Dictionary[StringName, float]({&"brave": 5.0})
+at = Vector2(-41.3, 43.7)
+links = Array[StringName]([&"wake_0"])
+
+[sub_resource type="Resource" id="wake_2"]
+script = ExtResource("1_node")
+id = &"wake_2"
+title = ""
+element = 4
+kind = 0
+stats = Dictionary[StringName, float]({&"sleep": 8.0})
+at = Vector2(-36.3, 72.8)
+links = Array[StringName]([&"wake_1"])
+
+[sub_resource type="Resource" id="wake_3"]
+script = ExtResource("1_node")
+id = &"wake_3"
+title = ""
+element = 4
+kind = 0
+stats = Dictionary[StringName, float]({&"sleep": 8.0})
+at = Vector2(-34.0, 97.6)
+links = Array[StringName]([&"wake_2"])
+
+[sub_resource type="Resource" id="wake_4"]
+script = ExtResource("1_node")
+id = &"wake_4"
+title = "睡得沉"
+element = 4
+kind = 1
+stats = Dictionary[StringName, float]({&"sleep": 20.0, &"tough": 0.03})
+at = Vector2(-37.1, 123.7)
+links = Array[StringName]([&"wake_3"])
+
+[sub_resource type="Resource" id="wake_5"]
+script = ExtResource("1_node")
+id = &"wake_5"
+title = ""
+element = 4
+kind = 0
+stats = Dictionary[StringName, float]({&"tough": 0.02})
+at = Vector2(-78.8, 49.1)
+links = Array[StringName]([&"wake_1"])
+
+[sub_resource type="Resource" id="wake_6"]
+script = ExtResource("1_node")
+id = &"wake_6"
+title = ""
+element = 4
+kind = 0
+stats = Dictionary[StringName, float]({&"tough": 0.02})
+at = Vector2(-110.1, 55.0)
+links = Array[StringName]([&"wake_5"])
+
+[sub_resource type="Resource" id="wake_7"]
+script = ExtResource("1_node")
+id = &"wake_7"
+title = "翻個身"
+element = 4
+kind = 1
+stats = Dictionary[StringName, float]({&"tough": 0.06, &"dodge": 0.1})
+at = Vector2(-141.5, 65.4)
+links = Array[StringName]([&"wake_6"])
+
+[sub_resource type="Resource" id="wake_8"]
+script = ExtResource("1_node")
+id = &"wake_8"
+title = ""
+element = 4
+kind = 0
+stats = Dictionary[StringName, float]({&"brave": 5.0})
+at = Vector2(-65.7, 69.6)
+links = Array[StringName]([&"wake_1"])
+
+[sub_resource type="Resource" id="wake_9"]
+script = ExtResource("1_node")
+id = &"wake_9"
+title = ""
+element = 4
+kind = 0
+stats = Dictionary[StringName, float]({&"damage": 0.08})
+at = Vector2(-84.1, 89.0)
+links = Array[StringName]([&"wake_8"])
+
+[sub_resource type="Resource" id="wake_10"]
+script = ExtResource("1_node")
+id = &"wake_10"
+title = "清醒夢"
+element = 4
+kind = 2
+stats = Dictionary[StringName, float]({&"lucid": 0.5})
+at = Vector2(-104.7, 110.8)
+links = Array[StringName]([&"wake_9"])
+
+[sub_resource type="Resource" id="wake_desire"]
+script = ExtResource("1_node")
+id = &"wake_desire"
+title = ""
+element = 4
+kind = 0
+stats = Dictionary[StringName, float]({&"move": 0.04})
+at = Vector2(-61.8, 15.5)
+links = Array[StringName]([&"wake_1", &"desire_1"])
+
+[sub_resource type="Resource" id="desire_0"]
+script = ExtResource("1_node")
+id = &"desire_0"
+title = ""
+element = 1
+kind = 0
+stats = Dictionary[StringName, float]({&"desire": 20.0})
+at = Vector2(-34.6, -8.7)
+links = Array[StringName]([&"start"])
+
+[sub_resource type="Resource" id="desire_1"]
+script = ExtResource("1_node")
+id = &"desire_1"
+title = ""
+element = 1
+kind = 0
+stats = Dictionary[StringName, float]({&"vision": 5.0})
+at = Vector2(-66.8, -16.7)
+links = Array[StringName]([&"desire_0"])
+
+[sub_resource type="Resource" id="desire_2"]
+script = ExtResource("1_node")
+id = &"desire_2"
+title = ""
+element = 1
+kind = 0
+stats = Dictionary[StringName, float]({&"desire": 8.0})
+at = Vector2(-101.3, -4.1)
+links = Array[StringName]([&"desire_1"])
+
+[sub_resource type="Resource" id="desire_3"]
+script = ExtResource("1_node")
+id = &"desire_3"
+title = ""
+element = 1
+kind = 0
+stats = Dictionary[StringName, float]({&"desire": 8.0})
+at = Vector2(-131.1, 5.3)
+links = Array[StringName]([&"desire_2"])
+
+[sub_resource type="Resource" id="desire_4"]
+script = ExtResource("1_node")
+id = &"desire_4"
+title = "多看一眼"
+element = 1
+kind = 1
+stats = Dictionary[StringName, float]({&"desire": 24.0, &"spell": 0.12})
+at = Vector2(-164.5, 11.1)
+links = Array[StringName]([&"desire_3"])
+
+[sub_resource type="Resource" id="desire_5"]
+script = ExtResource("1_node")
+id = &"desire_5"
+title = ""
+element = 1
+kind = 0
+stats = Dictionary[StringName, float]({&"desire_time": 0.3})
+at = Vector2(-85.0, -42.5)
+links = Array[StringName]([&"desire_1"])
+
+[sub_resource type="Resource" id="desire_6"]
+script = ExtResource("1_node")
+id = &"desire_6"
+title = ""
+element = 1
+kind = 0
+stats = Dictionary[StringName, float]({&"desire_time": 0.3})
+at = Vector2(-102.0, -63.6)
+links = Array[StringName]([&"desire_5"])
+
+[sub_resource type="Resource" id="desire_7"]
+script = ExtResource("1_node")
+id = &"desire_7"
+title = "捨不得走"
+element = 1
+kind = 1
+stats = Dictionary[StringName, float]({&"desire_time": 1.0, &"tough": 0.04})
+at = Vector2(-124.6, -83.3)
+links = Array[StringName]([&"desire_6"])
+
+[sub_resource type="Resource" id="desire_8"]
+script = ExtResource("1_node")
+id = &"desire_8"
+title = ""
+element = 1
+kind = 0
+stats = Dictionary[StringName, float]({&"vision": 5.0})
+at = Vector2(-106.3, -26.6)
+links = Array[StringName]([&"desire_1"])
+
+[sub_resource type="Resource" id="desire_9"]
+script = ExtResource("1_node")
+id = &"desire_9"
+title = ""
+element = 1
+kind = 0
+stats = Dictionary[StringName, float]({&"spell": 0.08})
+at = Vector2(-136.0, -34.0)
+links = Array[StringName]([&"desire_8"])
+
+[sub_resource type="Resource" id="desire_10"]
+script = ExtResource("1_node")
+id = &"desire_10"
+title = "萬人迷"
+element = 1
+kind = 2
+stats = Dictionary[StringName, float]({&"beloved": 1.0})
+at = Vector2(-169.4, -42.3)
+links = Array[StringName]([&"desire_9"])
+
+[sub_resource type="Resource" id="desire_fear"]
+script = ExtResource("1_node")
+id = &"desire_fear"
+title = ""
+element = 1
+kind = 0
+stats = Dictionary[StringName, float]({&"spell": 0.1})
+at = Vector2(-38.2, -40.5)
+links = Array[StringName]([&"desire_1", &"fear_1"])
+
+[resource]
+script = ExtResource("2_tree")
+cap = 40
+wash_cost = 30
+nodes = Array[ExtResource("1_node")]([SubResource("fear_0"), SubResource("fear_1"), SubResource("fear_2"), SubResource("fear_3"), SubResource("fear_4"), SubResource("fear_5"), SubResource("fear_6"), SubResource("fear_7"), SubResource("fear_8"), SubResource("fear_9"), SubResource("fear_10"), SubResource("fear_repeat"), SubResource("repeat_0"), SubResource("repeat_1"), SubResource("repeat_2"), SubResource("repeat_3"), SubResource("repeat_4"), SubResource("repeat_5"), SubResource("repeat_6"), SubResource("repeat_7"), SubResource("repeat_8"), SubResource("repeat_9"), SubResource("repeat_10"), SubResource("repeat_omen"), SubResource("omen_0"), SubResource("omen_1"), SubResource("omen_2"), SubResource("omen_3"), SubResource("omen_4"), SubResource("omen_5"), SubResource("omen_6"), SubResource("omen_7"), SubResource("omen_8"), SubResource("omen_9"), SubResource("omen_10"), SubResource("omen_wake"), SubResource("wake_0"), SubResource("wake_1"), SubResource("wake_2"), SubResource("wake_3"), SubResource("wake_4"), SubResource("wake_5"), SubResource("wake_6"), SubResource("wake_7"), SubResource("wake_8"), SubResource("wake_9"), SubResource("wake_10"), SubResource("wake_desire"), SubResource("desire_0"), SubResource("desire_1"), SubResource("desire_2"), SubResource("desire_3"), SubResource("desire_4"), SubResource("desire_5"), SubResource("desire_6"), SubResource("desire_7"), SubResource("desire_8"), SubResource("desire_9"), SubResource("desire_10"), SubResource("desire_fear")])

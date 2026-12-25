@@ -6,8 +6,6 @@ const TILE := 32.0
 ## 一格分成 8×8 小格記錄擋光的頂高與底高。
 const PARTS := 8
 const GLOW := preload("res://shaders/dream_glow.gdshader")
-const SODIUM := Color(1.0, 0.56, 0.21)
-const WINDOW := Color(1.0, 0.52, 0.19)
 const SCREEN := Color(0.4, 0.6, 1.0)
 const PORCH := Color(1.0, 0.62, 0.28)
 const ROAD := 1
@@ -16,7 +14,7 @@ const GRASS := 3
 const BRICK := 4
 const SAND := 5
 const WALK := 6
-## 單格的東西依地面材質挑選。
+## 單格的東西依地面材質挑選。名稱是圖集裡的位置，每張地圖長得不一樣：醫院的 bench 是候診椅。
 const SINGLES := {
 	SAND: ["slide", "swing", "horse"],
 	GRASS: ["bench", "bush_1", "bush_0"],
@@ -25,32 +23,43 @@ const SINGLES := {
 }
 const SINGLES_ELSE: Array[String] = ["bins", "mailbox", "hydrant", "bench", "sign"]
 const MAX_HOPSCOTCH := 2
+## 一張地圖裡，地上留下幾樣和那一晚有關的東西。
+const MAX_TRACES := 4
 ## 每種大小的房子有幾款。
 const HOUSE_KINDS := 5
 
 var _atlas: DreamAtlas
+var _street := Color.WHITE
+var _window := Color.WHITE
 var _layout: DreamLayout
 var _lights: DreamLights
 var _world: Node2D
 var _player: TdPlayer
 var _blocks: Image
 var _block_source: Image
-var _glow_material := ShaderMaterial.new()
+var _glow_material := glow_material()
 var _car_cells: Dictionary[Vector2i, bool] = {}
 var _islands: Array[Vector2i] = []
 var _has_booth := false
 var _hopscotch := 0
+## 可以放紙的格子，最後才從起點到出口平均挑。
+var _traces: Array[Vector2i] = []
+var _wears_out := false
+## 沒有的話是 (-1, -1)。
+var _relic := Vector2i(-1, -1)
 
 
 func build(
 	layout: DreamLayout, theme: DreamTheme, lights: DreamLights, world: Node2D, player: TdPlayer
 ) -> void:
 	_atlas = theme.atlas
+	_street = theme.street
+	_window = theme.window
+	_wears_out = theme.wears_out
 	_layout = layout
 	_lights = lights
 	_world = world
 	_player = player
-	_glow_material.shader = GLOW
 	_block_source = _atlas.blocks.get_image()
 	if _block_source.is_compressed():
 		_block_source.decompress()
@@ -62,6 +71,7 @@ func build(
 		for offset: Vector2i in DreamLayout.CAR:
 			_car_cells[Vector2i(car.x, car.y) + offset] = true
 
+	_relic = layout.relic_cell
 	var houses: Array[Rect2i] = layout.houses
 	var lamps: Array[DreamLamp] = []
 	for house: Rect2i in houses:
@@ -80,11 +90,42 @@ func build(
 			var cell := Vector2i(x, y)
 			if not _car_cells.has(cell):
 				lamps.append_array(_place_cell(cell))
+	_place_traces()
 
 	_blocks.convert(Image.FORMAT_RG8)
 	_lights.begin(_atlas, _cell_image(), _blocks)
 	for lamp: DreamLamp in lamps:
 		_lights.add(lamp)
+
+
+func _place_traces() -> void:
+	var start := _layout.start_cell
+	_traces.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.distance_squared_to(start) < b.distance_squared_to(start))
+	var count := mini(MAX_TRACES, _traces.size())
+	for index: int in count:
+		var cell := _traces[int((index + 0.5) * _traces.size() / count)]
+		_put_flat("trace", Vector2(cell) + Vector2(0.5, 0.5))
+
+
+static func glow_material() -> ShaderMaterial:
+	var made := ShaderMaterial.new()
+	made.shader = GLOW
+	return made
+
+
+## 最深處只屬於這位客人的那樣東西，前面有一排濕腳印。
+func _place_relic(center: Vector2) -> DreamLamp:
+	_put("relic", center, false)
+	var prints := DreamPrints.new()
+	prints.from = Vector2(_layout.exit_cell) * TILE + Vector2(TILE, TILE) * 0.5
+	prints.to = center * TILE
+	prints.from = prints.from.move_toward(prints.to, 20.0)
+	prints.to = prints.to.move_toward(prints.from, 16.0)
+	prints.position = Vector2(0, _drop_at(Vector2i(center)))
+	_world.add_child(prints)
+	var at := center * TILE + Vector2(10, 10)
+	return DreamLamp.create(at, 26.0, 105.0, Color(1.0, 0.76, 0.42), 1.5)
 
 
 func _place_house(house: Rect2i) -> Array[DreamLamp]:
@@ -106,11 +147,11 @@ func _place_house(house: Rect2i) -> Array[DreamLamp]:
 		var is_screen := posmod(house.position.x * 3 + index * 5, 7) == 0
 		var half: float = window[4] * 0.5
 		var lift: float = window[2] + half
-		var lamp := DreamLamp.create(at, lift, 150.0, SCREEN if is_screen else WINDOW, 2.3)
+		var lamp := DreamLamp.create(at, lift, 150.0, SCREEN if is_screen else _window, 2.3)
 		lamp.flicker = DreamLamp.Flicker.SCREEN if is_screen else DreamLamp.Flicker.STEADY
 		lamp.kind = DreamLamp.Kind.WINDOW_Y if faces_y else DreamLamp.Kind.WINDOW_X
 		lamp.pane = Vector2(window[3], half)
-		_add_glow(lamp, at, lift, 24.0, Color(1.0, 0.62, 0.28), 0.07)
+		_add_glow(lamp, at, lift, 24.0, _window.lightened(0.15), 0.07)
 		lamps.append(lamp)
 		index += 1
 	for porch: Array in _atlas.porch.get(part, []):
@@ -124,8 +165,12 @@ func _place_house(house: Rect2i) -> Array[DreamLamp]:
 	return lamps
 
 
-static func _house_name(house: Rect2i) -> String:
+func _house_name(house: Rect2i) -> String:
 	var kind := posmod(house.position.x * 7 + house.position.y * 13, HOUSE_KINDS)
+	if _wears_out:
+		var start := Vector2(_layout.start_cell)
+		var far := start.distance_to(house.get_center())
+		kind = clampi(roundi(far / start.distance_to(_layout.exit_cell) * 4.0), 0, HOUSE_KINDS - 1)
 	return "house_%dx%d_%d" % [house.size.x, house.size.y, kind]
 
 
@@ -139,6 +184,9 @@ func _place_cell(cell: Vector2i) -> Array[DreamLamp]:
 		DreamLayout.LAMP:
 			lamps.append(_place_street_lamp(center, posmod(pick, 6) == 1))
 		DreamLayout.LOW:
+			if cell == _relic:
+				lamps.append(_place_relic(center))
+				return lamps
 			var marking: String = _layout.single_places.get(cell, "")
 			if marking == "crosswalk" and not _has_booth:
 				_has_booth = true
@@ -160,13 +208,13 @@ func _place_street_lamp(center: Vector2, is_dying: bool) -> DreamLamp:
 	# 燈泡在燈桿右上方，換算回地面座標。
 	var at := center * TILE + Vector2(12.5, -12.5)
 	var mode := DreamLamp.Flicker.DYING if is_dying else DreamLamp.Flicker.SWAY
-	var lamp := DreamLamp.create(at, 66.0, 250.0, SODIUM, 2.7, mode)
+	var lamp := DreamLamp.create(at, 66.0, 250.0, _street, 2.7, mode)
 	lamp.kind = DreamLamp.Kind.SHADED
-	_add_glow(lamp, at, 67.0, 30.0, Color(1.0, 0.76, 0.44), 0.36)
+	_add_glow(lamp, at, 67.0, 30.0, _street.lightened(0.35), 0.36)
 	return lamp
 
 
-## 路口那座一直響的電話亭。
+## 一直響、沒有人接的東西：電話亭、護理站的呼叫鈴、門鈴。
 func _place_booth(center: Vector2) -> DreamLamp:
 	_put("booth", center, true)
 	var at := center * TILE
@@ -193,7 +241,9 @@ func _place_details(cell: Vector2i, center: Vector2, pick: int) -> void:
 	var first := _chance(cell, 3571, 6131, 17)
 	var second := _chance(cell, 7349, 9151, 31)
 	var marking := _layout.markings[_layout.index_of(cell)]
-	if kind == ROAD and first < 0.03 and marking == 0:
+	if _relic.x >= 0 and second > 0.93 and marking == 0 and _is_open(cell, 1):
+		_traces.append(cell)
+	elif kind == ROAD and first < 0.03 and marking == 0:
 		_put_flat("manhole", center)
 	elif kind == ROAD and first < 0.09 and _is_near(cell, 1, _is_walk):
 		_put_flat("grate", center)

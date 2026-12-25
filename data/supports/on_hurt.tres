@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SupportData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/support_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"on_hurt"
+title = "受傷施放"
+brief = "受傷時放另一招"
+summary = "每失去 15% 睡意，指定的另一招自己放出來。"
+tint = Color(0.95, 0.4, 0.4, 1)
+trigger = &"hurt"

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/notes/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/bosses/stranger.tres" id="4_boss"]
+[ext_resource type="Resource" path="res://art/figures/stranger.tres" id="5_king"]
+[ext_resource type="Resource" path="res://data/dreams/notes/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/notes/living.tres" id="c_living"]
+[ext_resource type="Resource" path="res://data/dreams/notes/kitchen.tres" id="c_kitchen"]
+[ext_resource type="Resource" path="res://data/dreams/notes/passage.tres" id="c_passage"]
+[ext_resource type="Resource" path="res://data/dreams/notes/dining.tres" id="c_dining"]
+[ext_resource type="Resource" path="res://data/dreams/notes/stairs.tres" id="c_stairs"]
+[ext_resource type="Resource" path="res://data/dreams/notes/bath.tres" id="c_bath"]
+[ext_resource type="Resource" path="res://data/dreams/notes/bedroom.tres" id="c_bedroom"]
+[ext_resource type="Resource" path="res://data/dreams/notes/last.tres" id="c_last"]
+[ext_resource type="Resource" path="res://data/dreams/notes/arena.tres" id="c_arena"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "貼滿便條的家"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_living"), ExtResource("c_kitchen"), ExtResource("c_passage"), ExtResource("c_dining"), ExtResource("c_stairs"), ExtResource("c_bath"), ExtResource("c_bedroom"), ExtResource("c_last")])
+areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "e:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-a", "c-e", "e-door", "b-left", "d-right")
+spacing = 0
+rule = "每 15 秒會忘掉一招"
+forget_every = 15.0
+wears_out = true
+arena = ExtResource("c_arena")
+boss = ExtResource("4_boss")
+boss_sheet = ExtResource("5_king")
+atlas = ExtResource("3_atlas")
+street = Color(1.0, 0.84, 0.56, 1)
+window = Color(1.0, 0.74, 0.4, 1)
+sky = Color(0.05, 0.075, 0.12, 1)
+edge_depth = 26.0

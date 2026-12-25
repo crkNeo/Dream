@@ -99,5 +99,5 @@ func _try_strike(player: TdPlayer) -> void:
 	lob.is_friendly = is_charmed()
 	lob.damage = damage
 	if is_charmed():
-		lob.damage = Damage.base_amount(player.tuning.weapon_damage, Damage.TRAITOR_POWER)
+		lob.damage = Damage.base_amount(player.weapon(), Damage.TRAITOR_POWER)
 	get_parent().add_child(lob)

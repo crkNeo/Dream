@@ -55,18 +55,18 @@ func _physics_process(delta: float) -> void:
 			_player.press_dodge()
 
 
-## 黑影先鋪、再貼背、最後撒牙，看三招怎麼接。
+## 遠的先丟票，票黏著就蓋章，被貼近才按鈴。
 func _use_skills(target: TdEnemy, gap: float) -> void:
 	if _player.state != TdPlayer.State.FREE or not _room.map.has_sight(_player.ground, target.ground):
 		return
 	_player.look = (target.ground - _player.ground).normalized()
 	_player.target_point = target.ground
-	if gap < 150.0 and _player.skills[1].cooldown_left <= 0.0:
-		_player.press_skill(1)
-	elif gap < 140.0 and _player.skills[2].cooldown_left <= 0.0:
-		_player.press_skill(2)
-	elif gap < 56.0 and _player.skills[0].cooldown_left <= 0.0:
+	if gap < 180.0 and _player.skills[0].cooldown_left <= 0.0:
 		_player.press_skill(0)
+	elif gap < 150.0 and _player.skills[2].cooldown_left <= 0.0:
+		_player.press_skill(2)
+	elif gap < 56.0 and _player.skills[1].cooldown_left <= 0.0:
+		_player.press_skill(1)
 
 
 func _build_grid() -> void:

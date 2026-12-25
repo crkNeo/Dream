@@ -22,6 +22,10 @@ var _boss_trail := 1.0
 @onready var minimap: TdMinimap = $Minimap
 
 
+func _ready() -> void:
+	add_child(TdPause.new())
+
+
 func _process(delta: float) -> void:
 	minimap.visible = room != null and not room.is_building
 	if room != null:
@@ -46,8 +50,9 @@ func _draw() -> void:
 	draw_rect(Rect2(14, 14, 160.0 * player.health / player.max_health, 8), Color(0.55, 0.6, 0.95))
 	_write(Vector2(182, 23), "睡意 %d" % ceili(player.health), TEXT)
 	var ready_ratio := 1.0
-	if player.tuning.dodge_cooldown > 0.0:
-		ready_ratio = 1.0 - player.dodge_cooldown_left / player.tuning.dodge_cooldown
+	var wait := player.tuning.dodge_cooldown * (1.0 - player.talents.total(&"dodge"))
+	if wait > 0.0:
+		ready_ratio = 1.0 - player.dodge_cooldown_left / wait
 	draw_rect(Rect2(12, 28, 84, 6), Color(0, 0, 0, 0.6))
 	var bar := Color(0.45, 0.85, 0.7) if ready_ratio >= 1.0 else Color(0.4, 0.45, 0.5)
 	draw_rect(Rect2(13, 29, 82.0 * ready_ratio, 4), bar)
@@ -55,17 +60,31 @@ func _draw() -> void:
 	var title := room.theme.title if room.story == null else room.story.title()
 	_write(Vector2(480, 102), title, TEXT)
 	var shards := room.shards + (room.story.found if room.story != null and room.is_arena else 0)
-	_write(Vector2(12, 56), "碎屑 %d　打倒 %d" % [shards, room.kills], TEXT)
+	var gear := "%d" % room.gear_found
+	if room.story != null:
+		# 重打時撿過的不算。
+		shards = maxi(shards - room.job.taken, 0)
+		gear = "%d" % room.story.loot.size()
+		if Story.bag.size() + room.story.loot.size() >= Gear.RULES.bag_size:
+			gear += "（木箱滿了）"
+	_write(Vector2(12, 56), "碎屑 %d　裝備 %s　打倒 %d" % [shards, gear, room.kills], TEXT)
 	_write(Vector2(12, 72), room.goal_text(), Color(1.0, 0.85, 0.5))
+	_write(Vector2(12, 88), room.theme.rule, Color(0.72, 0.86, 1.0))
+	if room.theme.dims_in > 0.0:
+		# 手電筒剩多亮，貼在提燈的圖示上面。
+		var spot := Vector2(_skills_left(player), 308)
+		draw_rect(Rect2(spot, Vector2(ICON, 4)), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(spot, Vector2(ICON * player.glow, 4)), Color(1.0, 0.86, 0.5))
 	_draw_skills(player)
 	_draw_markers()
 	_draw_boss()
 	if room.story != null:
+		_draw_job()
 		_draw_story(player)
 		return
 	_write(Vector2(12, 321), "WASD 移動　空白鍵 閃避", DIM)
 	var boss_hint := "　B 打王" if room.theme.arena != null else ""
-	_write(Vector2(12, 336), "R 換地圖　1～5 換夢" + boss_hint, DIM)
+	_write(Vector2(12, 336), "R 換地圖　1～8 換夢" + boss_hint, DIM)
 	_write(Vector2(12, 351), "F4 光影　F5 減少閃光", DIM)
 	_write(Vector2(480, 118), "FPS %d" % roundi(Engine.get_frames_per_second()), DIM)
 	if room.finished:
@@ -76,11 +95,26 @@ func _draw() -> void:
 		_write(Vector2(190, 196), "打倒 %d　碎屑 %d　按 R 換一張" % [room.kills, room.shards], TEXT)
 
 
+## 小地圖下面：在哪張地圖、第幾階、有哪些詞綴。
+func _draw_job() -> void:
+	var where := Commission.PLACES[room.job.place]
+	_write(Vector2(480, 117), "%s　第 %d 階" % [where, room.job.tier], TEXT)
+	var marks := room.job.marks()
+	for index: int in marks.size():
+		var words := marks[index].title
+		var tint := TEXT
+		if marks[index].id == &"limit":
+			var left := ceili(room.time_left())
+			words += "　超時了" if left <= 0 else "　%d:%02d" % [floori(left / 60.0), left % 60]
+			tint = Color(1.0, 0.6, 0.6) if left <= 0 else Color(1.0, 0.85, 0.5)
+		_write(Vector2(480, 132 + index * 14), words, tint)
+
+
 ## 委託中：客人的聲音、鞋子累積的力道、換場的白光。
 func _draw_story(player: TdPlayer) -> void:
 	var story := room.story
 	if player.has_shoes and player.stride > 0.02:
-		_write(Vector2(12, 88), "夜班鞋　+%d%%" % roundi(player.stride * 100.0), Color(1.0, 0.6, 0.6))
+		_write(Vector2(12, 104), "夜班鞋　+%d%%" % roundi(player.stride * 100.0), Color(1.0, 0.6, 0.6))
 	if story.subtitle_left > 0.0:
 		var fade := minf(story.subtitle_left, 1.0)
 		var shown := floori((TdStory.BARK_TIME - story.subtitle_left) * 14.0)
@@ -110,9 +144,13 @@ func _on_skill_denied(skill: Skill) -> void:
 
 
 ## 畫面下方的技能列。冷卻中會變暗，亮的部分由下往上補滿。
+func _skills_left(player: TdPlayer) -> float:
+	return roundf(320.0 - ((player.skills.size() + 1) * (ICON + 8.0) - 8.0) * 0.5)
+
+
 func _draw_skills(player: TdPlayer) -> void:
 	var total := player.skills.size() + 1
-	var left := roundf(320.0 - (total * (ICON + 8.0) - 8.0) * 0.5)
+	var left := _skills_left(player)
 	for index: int in total:
 		var at := Vector2(left + index * (ICON + 8.0), 314)
 		var skill: Skill = null if index == 0 else player.skills[index - 1]
@@ -124,7 +162,7 @@ func _draw_skills(player: TdPlayer) -> void:
 		draw_rect(Rect2(at - Vector2.ONE, Vector2.ONE * (ICON + 2.0)), Color(0, 0, 0, 0.6))
 		draw_texture_rect_region(ICONS, Rect2(at, Vector2.ONE * ICON), source)
 		if skill != null and skill.cooldown_left > 0.0:
-			var hidden := ceilf(ICON * skill.cooldown_left / skill.data.cooldown)
+			var hidden := ceilf(ICON * skill.cooldown_left / skill.cooldown())
 			draw_rect(Rect2(at, Vector2(ICON, ICON)), Color(0.03, 0.02, 0.06, 0.45))
 			draw_rect(Rect2(at, Vector2(ICON, hidden)), Color(0.03, 0.02, 0.06, 0.5))
 			var left_text := "%d" % ceili(skill.cooldown_left)
@@ -136,6 +174,12 @@ func _draw_skills(player: TdPlayer) -> void:
 			var part := minf(player.skill_wait_left() / maxf(player.tuning.skill_gap, 0.01), 1.0)
 			draw_rect(Rect2(at, Vector2(ICON, ICON)), Color(0.03, 0.02, 0.06, 0.35))
 			draw_rect(Rect2(at + Vector2(0, ICON - 2.0), Vector2(ICON * part, 2)), Color(0.8, 0.6, 1.0))
+		if skill != null and player.is_lit:
+			draw_rect(Rect2(at, Vector2(ICON, ICON)), Color(0.82, 0.95, 1.0, 0.55))
+		if skill != null and skill == player.forgotten:
+			_draw_note(Rect2(at, Vector2.ONE * ICON))
+			_write_middle(at + Vector2(0, 18), "？", 15, TEXT)
+		_draw_links(at, player.links_of(Story.LANTERN if skill == null else skill.data.id))
 		var glow: float = _ready_flash.get(id, 0.0)
 		if glow > 0.0:
 			var grow := roundf((1.0 - glow) * 5.0) + 1.0
@@ -149,6 +193,40 @@ func _draw_skills(player: TdPlayer) -> void:
 		var keys := PAD_KEYS if player.using_pad else KEYS
 		_write_middle(at + Vector2(0, 37), keys[index], 11, DIM)
 
+	var side := Vector2(left + total * (ICON + 8.0) + 4.0, 320)
+	for index: int in player.triggers.size():
+		_draw_trigger(side + Vector2(index * 24.0, 0), player.triggers[index])
+
+
+## 技能列右邊的小圖示：會自己放的招。剛放出來亮一下，冷卻時變暗。
+func _draw_trigger(at: Vector2, trigger: Trigger) -> void:
+	var box := Rect2(at, Vector2.ONE * 18.0)
+	var skill := trigger.skill
+	draw_rect(box.grow(1.0), Color(trigger.support.tint, 0.85))
+	draw_texture_rect_region(ICONS, box, Rect2(skill.data.icon * ICON, 0, ICON, ICON))
+	if skill.cooldown_left <= 0.0:
+		return
+	var rest := trigger.rest()
+	var left := clampf(skill.cooldown_left / rest, 0.0, 1.0)
+	draw_rect(Rect2(at, Vector2(18.0, 18.0 * left)), Color(0.03, 0.02, 0.06, 0.7))
+	var glow := maxf(1.0 - (rest - skill.cooldown_left) * 4.0, 0.0)
+	if glow > 0.0:
+		draw_rect(box.grow(3.0), Color(trigger.support.tint, glow), false, 2.0)
+
+
+## 圖示左下角的小點：接了哪些輔助。
+func _draw_links(at: Vector2, links: SupportSet) -> void:
+	for index: int in links.all.size():
+		var spot := at + Vector2(4.0 + index * 7.0, ICON - 4.0)
+		draw_circle(spot, 3.4, Color(0.03, 0.02, 0.06))
+		draw_circle(spot, 2.4, links.all[index].tint)
+
+
+## 被忘掉的招，圖示蓋成一張空白的便條。
+func _draw_note(box: Rect2) -> void:
+	draw_rect(box, Color(0.95, 0.86, 0.52))
+	draw_rect(Rect2(box.position, Vector2(box.size.x, box.size.y / 6.0)), Color(0.80, 0.68, 0.36))
+
 
 ## Q 上面的小圖示：按 Tab 會換成它。
 func _draw_spare(at: Vector2, player: TdPlayer) -> void:
@@ -159,6 +237,8 @@ func _draw_spare(at: Vector2, player: TdPlayer) -> void:
 	draw_texture_rect_region(ICONS, box, Rect2(next.data.icon * ICON, 0, ICON, ICON))
 	if next.cooldown_left > 0.0:
 		draw_rect(box, Color(0.03, 0.02, 0.06, 0.6))
+	if next == player.forgotten:
+		_draw_note(box)
 	var swap_key := "↑" if player.using_pad else "Tab"
 	_write_middle(corner + Vector2(-6, -3), swap_key, 10, DIM)
 
@@ -193,7 +273,7 @@ func _draw_boss() -> void:
 	for index: int in boss.panic_count():
 		draw_rect(Rect2(left + index * 5.0, 48, 3, 4), Color(0.78, 0.5, 1.0))
 	if boss.is_weak():
-		_write_wide(62.0, "踩到鞋帶了，快打！", 14, Color(1.0, 0.82, 0.4))
+		_write_wide(62.0, (boss as TdBoss).data.weak_line, 14, Color(1.0, 0.82, 0.4))
 
 
 func _write_wide(height: float, text: String, font_size: int, color: Color) -> void:

@@ -1,4 +1,8 @@
-"""王「只聽得到腳步聲的東西」：巨大的紅皮鞋、過長的腿、沒有頭的大衣。執行：python3 boss.py 輸出資料夾"""
+"""王「只聽得到腳步聲的東西」：巨大的紅皮鞋、過長的腿、沒有頭的大衣。
+同一副骨架加上頭，就是 Theo 夢裡「認不得的人」：穿 Theo 的外套，臉上貼一張空白便條。
+再換一套西裝，就是 Grace 夢裡「念名單的人」：手上的名單拖到地上，從哪邊看都是後腦勺。
+換成淋濕的雨衣，就是 Paul 夢裡「來退貨的人」：頭是一個被退回來的紙箱，裡面的燈泡還亮著。
+執行：python3 boss.py 輸出資料夾 [stranger、roster 或 returns]"""
 import math,sys,numpy as np
 from pathlib import Path
 from PIL import Image
@@ -8,6 +12,21 @@ COAT,COAT2,LINING='51447c','443868','8a2f4a'
 SHOE,TOE,SOLE,LACE='9a2a36','a83440','241a26','f2e6c8'
 PANTS,HAND,VOID='38325a','d3c6da','120c1e'
 HIP=60
+FACE=False # 有沒有頭
+LIST=False # 是不是念名單的人
+PARCEL=False # 頭是不是紙箱
+def stranger():
+    """換成 Theo 的外套，身上貼滿空白的便條。"""
+    global COAT,COAT2,LINING,SHOE,TOE,LACE,PANTS,HAND,FACE
+    COAT,COAT2,LINING='a8553a','8a4334','7f8c94';SHOE,TOE,LACE='4a3a44','5a4650','f2d45c';PANTS,HAND,FACE='35415a','d8b49a',True
+def roster():
+    """西裝、白襯衫、名牌。鞋帶換成拖在地上的名單。"""
+    global COAT,COAT2,LINING,SHOE,TOE,LACE,PANTS,HAND,LIST
+    COAT,COAT2,LINING='46557e','384468','e4e8ee';SHOE,TOE,LACE='262a3c','343a52','eef1f4';PANTS,HAND,LIST='2e3550','e0bc9a',True
+def returns():
+    """淋濕的深綠雨衣。鞋帶換成拖在地上的封箱膠帶。"""
+    global COAT,COAT2,LINING,SHOE,TOE,LACE,PANTS,HAND,PARCEL
+    COAT,COAT2,LINING='3f6a5c','31564c','e0b04a';SHOE,TOE,LACE='4a3530','5c443a','e2c98e';PANTS,HAND,PARCEL='3a3446','cfa98c',True
 def build(z=0,lean=.10,tw=0,legs=((6,0,0),(-6,0,0)),RH=(8,-25,52),LH=(6,25,52),flap=0,sway=0,glow=0,lace=0,spread=1,claw=0):
     """面向 +x，左手邊是 +y。legs 是（前後, 高度, 鞋尖上翹）。lean 是上身前傾的弧度。"""
     r=H.Rig();cl,sl=math.cos(lean),math.sin(lean);hz=HIP+z
@@ -59,6 +78,33 @@ def build(z=0,lean=.10,tw=0,legs=((6,0,0),(-6,0,0)),RH=(8,-25,52),LH=(6,25,52),f
     if glow<.3: r.ell(8,chest((-1.6,0,HIP+58)),(9.8,12.0,3.6),VOID);r.ell(8,chest((3.6,0,HIP+53)),(7.0,8.6,5.0),VOID,k=2)
     if glow>0: # 破綻：領口和胸口亮起來
         r.ell(28,chest((0,0,HIP+58.5)),(8.4*glow+.1,10.2*glow+.1,5.4*glow+.1),'ffc868');r.ell(31,chest((14.6,0,HIP+33)),(2.6*glow+.1,4.6*glow+.1,6.4*glow+.1),'ffe7a8')
+    if FACE: # 頭髮和 Theo 一樣亂，臉的地方只有一張便條
+        hd=lambda x,y,h:chest((x+1.5,y,HIP+66+h));r.cone(27,chest((0,0,HIP+48)),hd(0,0,-6),5.2,5.0,HAND,k=1);r.ell(27,hd(0,0,0),(8.6,8.2,10),HAND,k=1);r.ell(32,hd(-1.8,0,2.6),(8.8,9.0,9.0),'2f2836',k=1)
+        for i in range(9):
+            y=-7.6+i*1.9;r.cone(32,hd(-1,y*.8,9.4-abs(y)*.4),hd(6.6-abs(y)*.3,y+(1.6 if i%2 else -.8),6.4-(i%3)*1.3),2.0,.6,'4a3f4e' if i%3==1 else '2f2836',k=.6)
+        r.box(33,hd(9.0,0,-2.4),(.7,5.6,6.2),.3,'f6e49a' if glow<=0 else 'ffe7a8');r.box(33,hd(9.3,0,2.6),(.7,5.6,1.2),.2,'e0c060')
+        for a,b,h in((14.6,7,12),(13.4,-8,24),(12.8,9,30)): r.box(34,chest((a,b,HIP+h)),(.6,3,3),.2,'f2d45c')
+    if LIST: # 梳得很整齊的頭髮包住整顆頭，沒有臉
+        hd=lambda x,y,h:chest((x+1.0,y,HIP+65+h));r.cone(27,chest((0,0,HIP+48)),hd(0,0,-7),4.8,4.6,HAND,k=1);r.ell(32,hd(0,0,0),(9.0,8.6,10.4),'2a2736',k=1);r.ell(32,hd(0,0,-6),(8.6,8.8,6.4),'2a2736',k=2)
+        for i in range(14):
+            a=i*2*math.pi/14;r.cone(32,hd(1.6*math.cos(a),1.6*math.sin(a),10.4),hd(9.1*math.cos(a),8.8*math.sin(a),-7.6),1.5,1.7,'403c54' if i%2 else '2a2736',k=.8)
+        for s in(1,-1): r.cone(33,chest((13.4,s*4.4,HIP+42)),chest((15.6,0,HIP+24)),.9,.9,'4f8fd0')
+        r.box(34,chest((16.2,0,HIP+19)),(.7,3.4,4.6),.2,'eef1f4');r.box(34,chest((16.8,0,HIP+20.4)),(.5,1.8,1.8),.2,'7f9ab0')
+        h=V(*LH);n=9 # 名單從手上一路拖到地上，前面幾行劃掉了
+        for i in range(n):
+            u=i/(n-1);x=h[0]+7+10*u*u;y=h[1]+2+3*math.sin(u*5+sway*.3);zz=max(h[2]-4-(h[2]+6)*u*1.25,1.2+i*.12);r.box(36,V(x,y,zz),(1.1 if zz>3 else 4.4,5.4,4.4 if zz>3 else .8),.3,'f2f5f8',k=.5)
+            if zz>4: r.box(37,V(x+1.4,y,zz),(.5,3.8,.9),.1,'2f6fd0' if i<4 else '4a5270')
+    if PARCEL: # 紙箱：蓋子翻開，正面是藍色的退回箭頭，縫裡有兩顆燈泡在看人
+        # 整個箱子一起轉，不跟著上身斜，邊才不會錯開
+        o=chest((2.0,0,HIP+58))+V(0,0,4);ct,st=math.cos(tw),math.sin(tw);hd=lambda x,y,h:o+V(x*ct-y*st,x*st+y*ct,h);b=lambda x,y,h,q,c,g=33,w=.3: r.box(g,hd(x,y,h),q,w,c,yaw=tw)
+        r.cone(27,chest((0,0,HIP+48)),hd(0,0,-9),5.0,5.0,HAND,k=1);n=5
+        for i in range(n): b(0,0,-8+i*4,(11,12,2.6),'b48a58' if i%2 else 'ae8454',w=.6)
+        for s in(1,-1): r.box(32,hd(0,s*15.6,11.4),(10.4,4.2,.8),.3,'c89c66',yaw=tw)
+        r.box(32,hd(-13.6,0,12.0),(3.6,11.4,.8),.3,'c89c66',yaw=tw);b(0,0,9.8,(9.6,10.6,.6),'2a1c1e',g=36)
+        b(11.4,0,-7,(.5,12.2,1.3),'e2c98e',g=34);b(11.6,-1,-1.6,(.5,6.0,1.3),'3f78c0',g=37)
+        for i in range(4): b(11.6,5.0+i*1.2,-1.6,(.5,.7,4.4-i*1.3),'3f78c0',g=37)
+        for s in(1,-1): r.ell(31 if glow>0 else 28,hd(11.4,s*5.2,5.2),(1.2,2.2,1.7),'ffd070')
+        if glow>0: r.ell(28,hd(0,0,11),(8*glow+.1,9*glow+.1,4*glow+.1),'ffc868')
     # --- 手臂和手
     for s,h in((-1,RH),(1,LH)):
         S=chest((-1,s*17.5,HIP+42));h=V(*h);el,h=H.ik(S,h,30,31,(-.8,s*.35,-.1));g=10 if s<0 else 11
@@ -93,8 +139,10 @@ ACTIONS=[('idle',4,True,()),('walk',8,True,()),('run',6,True,()),('stomp',10,Fal
 if __name__=='__main__':
     import bake_figures as B
     B.OUT=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parent.parent.parent/'art'/'figures'
-    B.sheet('steps',list(CELL),ACTIONS,frame)
-    im=np.asarray(Image.open(B.OUT/'steps.png'))[...,3]>0;C=CELL[0];col=4096//C;bad=set()
+    NAME=sys.argv[2] if len(sys.argv)>2 else 'steps'
+    if NAME!='steps': globals()[NAME]()
+    B.sheet(NAME,list(CELL),ACTIONS,frame)
+    im=np.asarray(Image.open(B.OUT/f'{NAME}.png'))[...,3]>0;C=CELL[0];col=4096//C;bad=set()
     for k in range(sum(a[1] for a in ACTIONS)*8):
         y,x=k//col*C,k%col*C;c=im[y:y+C,x:x+C]
         if c[0].any() or c[-1].any() or c[:,0].any() or c[:,-1].any(): bad.add(k)

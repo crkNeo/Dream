@@ -5,6 +5,8 @@ extends Resource
 enum Style { MELEE, SPELL, RANGED }
 enum Element { FEAR, DESIRE, REPEAT, OMEN, WAKE }
 
+## 存檔用這個記級數和接了哪些輔助，定了就不要改。
+@export var id := &""
 @export var title := ""
 @export_multiline var summary := ""
 @export var style := Style.MELEE
@@ -13,6 +15,13 @@ enum Element { FEAR, DESIRE, REPEAT, OMEN, WAKE }
 @export var behavior: GDScript
 ## 技能列上的圖示，由左到右第幾個。
 @export var icon := 0
+
+## 會帶著主角移動的招不能被觸發，不然玩家會被拉走。
+@export var can_be_triggered := true
+
+## 熟客的夢押滿三晚，這招多出來的規則。沒有就是空的。
+@export var brand_title := ""
+@export var brand_summary := ""
 
 @export_group("數值")
 ## 技能倍率，1.0 就是 100%。持續傷害是每秒。
@@ -33,6 +42,12 @@ enum Element { FEAR, DESIRE, REPEAT, OMEN, WAKE }
 @export var radius := 2.0
 @export var duration := 0.0
 @export var knockback := 0.0
+## 放出來之後多久，才有第二下或落地。
+@export var delay := 0.0
+## 第二下的倍率：當票引爆、鈴的第二響。
+@export var after_power := 0.0
+## 同一個敵人身上每多一張票，引爆再多幾成。
+@export var after_step := 0.0
 
 @export_group("動作")
 ## 主角動作圖的名稱。

@@ -65,6 +65,12 @@ func is_walkable(cell: Vector2i) -> bool:
 	return type_at(cell) == DreamLayout.FLOOR
 
 
+## 場上臨時多出來的東西擋住一格，拿走就恢復。
+func block(cell: Vector2i, is_blocked: bool) -> void:
+	if _inside(cell):
+		_cells[_index(cell)] = DreamLayout.LOW if is_blocked else DreamLayout.FLOOR
+
+
 ## 這裡的路面比人行道低多少。
 func drop_at(at: Vector2) -> float:
 	var cell := cell_of(at)

@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_data")
-title = "只聽得到腳步聲的東西"
+title = "只剩鞋印的東西"
 max_health = 5000.0

@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_data")
+id = &"chase"
 title = "貼背追擊"
 summary = "連續閃到最多 4 個敵人背後。目標恐慌越多，傷害越高。"
 style = 0
@@ -21,3 +22,6 @@ knockback = 40.0
 action = "attack_1"
 startup = 0.0
 recovery = 0.16
+can_be_triggered = false
+brand_title = "不回頭"
+brand_summary = "追擊打倒敵人，冷卻馬上好。"

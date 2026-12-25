@@ -25,6 +25,7 @@ var fear := TdFearEffects.new(self)
 var love := TdLoveEffects.new(self)
 var steps := TdStepEffects.new(self)
 var mobs := TdMobEffects.new(self)
+var pawn := TdPawnEffects.new(self)
 
 var _sparks: Array[Spark] = []
 

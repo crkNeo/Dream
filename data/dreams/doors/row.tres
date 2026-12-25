@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "一整排門"
+role = "path"
+layout = "_####__######______
+_####..######...___
+__................_
+...................
+........e........._
+.,,,,,,,,,,,,,,,,,_
+.................._
+..l............c.._
+_.######..####...._
+__######..####.____
+________...._______"
+surface = "brick"
+marking = "none"
+fenced = false

@@ -1,6 +1,6 @@
 class_name TdBoss
 extends TdEnemy
-## 王「只聽得到腳步聲的東西」。平常只看得到一雙紅皮鞋，出手時身體才現形。
+## 王「只剩鞋印的東西」。平常身體半透明，出手時才整個現形。
 ## 每 12 秒會踩到自己散掉的鞋帶跌倒，那是破綻。
 
 signal move_changed(move: Move)
@@ -9,7 +9,8 @@ signal enraged
 signal hazard_placed(hazard: TdHazard, during: Move)
 signal hazard_burst(hazard: TdHazard, during: Move)
 
-enum Move { STALK, STOMP, SWEEP, CHASE, CROWD, TRIP }
+## 後面四個是「來退貨的人」的，在 td_boss_returns.gd。
+enum Move { STALK, STOMP, SWEEP, CHASE, CROWD, TRIP, VISIT, THROW, DOORS, WALL }
 
 const TRIP_TIME := 0.5
 const RISE_TIME := 0.45
@@ -60,6 +61,26 @@ func make_boss(from_data: BossData) -> void:
 	_rng.randomize()
 
 
+## 放上這隻王自己的東西，例如場上的門。
+func furnish(_host: TdRoom) -> void:
+	pass
+
+
+## 王身上發出來的光。破綻時領口透出光。
+func lamps() -> Array[DreamLamp]:
+	var found: Array[DreamLamp] = []
+	if is_weak():
+		found.append(DreamLamp.create(
+			ground + aim * 40.0, 34.0, 210.0, Color(1.0, 0.7, 0.32), 3.0
+		))
+	return found
+
+
+## 正沿著紅線衝過來。
+func is_rushing() -> bool:
+	return _run_left > 0.0
+
+
 func is_weak() -> bool:
 	if not is_alive() or move != Move.TRIP:
 		return false
@@ -72,27 +93,34 @@ func weak_ratio() -> float:
 
 
 func receive(hit: HitInfo, direction: Vector2) -> bool:
+	if has_foresight and hit.amount > 0.0:
+		return super.receive(hit, Vector2.ZERO)
 	hit.knockback = 0.0
 	# 恐慌照原本的傷害算，破綻的加成在每次扣血時才乘，不會乘兩次。
 	var stacks := hit.panic
 	var plain := hit.amount
 	hit.panic = 0
+	var fear := hit.fear
+	hit.fear = 0.0
 	if is_weak():
 		hit.amount *= data.weak_power
 	var was_alive := is_alive()
 	var landed := super.receive(hit, direction)
-	if stacks > 0 and is_alive():
-		add_panic(stacks, plain)
+	hit.fear = fear
+	if is_alive():
+		_scare(hit, stacks, plain)
 	_after_hurt(was_alive)
 	return landed
 
 
 ## 跌倒時著迷只會累積到差一點，站起來後再觸發，才不會浪費破綻。
-func add_charm(amount: float) -> void:
+func add_charm(amount: float, extra: float = 0.0) -> void:
+	if _calm_left > 0.0:
+		return
 	if move == Move.TRIP and state == State.APPROACH:
 		_charm = minf(_charm + amount, _charm_limit - 1.0)
 		return
-	super.add_charm(amount)
+	super.add_charm(amount, extra)
 
 
 func hurt_quietly(amount: float) -> void:
@@ -141,6 +169,10 @@ func _think(delta: float, player: TdPlayer) -> void:
 		_clear_hazards()
 		_begin(Move.STALK)
 		return
+	_act(delta, player)
+
+
+func _act(delta: float, player: TdPlayer) -> void:
 	match move:
 		Move.STALK:
 			_stalk(delta, player)
@@ -180,15 +212,29 @@ func _stalk(delta: float, player: TdPlayer) -> void:
 	if move_time < _stalk_for:
 		return
 	if _weak_clock >= data.weak_every:
-		_begin(Move.TRIP)
+		_stumble()
 		return
 	var next := _choose(offset.length())
 	_last = next
 	_begin(next)
 
 
-## 依距離挑招，不連續用同一招。
-func _choose(gap: float) -> Move:
+## 該露出破綻了。
+func _stumble() -> void:
+	_begin(Move.TRIP)
+
+
+## 平常會用的招，和半血後才有的那一招。
+func _all_moves() -> Array[Move]:
+	return [Move.STOMP, Move.SWEEP, Move.CHASE]
+
+
+func _rage_move() -> Move:
+	return Move.CROWD
+
+
+## 依距離放進幾張籤，越多張越常用。
+func _options(gap: float) -> Array[Move]:
 	var bag: Array[Move] = [Move.STOMP, Move.STOMP]
 	if gap < data.sweep_reach:
 		bag.append_array([Move.SWEEP, Move.SWEEP, Move.SWEEP])
@@ -197,16 +243,22 @@ func _choose(gap: float) -> Move:
 		bag.append(Move.CHASE)
 	if is_enraged:
 		bag.append_array([Move.CROWD, Move.CROWD])
-	var allowed := bag.filter(func(option: Move) -> bool: return option != _last)
+	return bag
+
+
+## 不連續用同一招。
+func _choose(gap: float) -> Move:
+	var rage := _rage_move()
+	var allowed := _options(gap).filter(func(option: Move) -> bool: return option != _last)
 	var picked: Move = allowed[_rng.randi() % allowed.size()]
 	# 太久沒出的招優先，每一場才看得到全部招式。
 	for option: Move in allowed:
-		if _skipped.get(option, FORGOTTEN if option == Move.CROWD else 0) >= FORGOTTEN:
+		if _skipped.get(option, FORGOTTEN if option == rage else 0) >= FORGOTTEN:
 			picked = option
-	for option: Move in [Move.STOMP, Move.SWEEP, Move.CHASE]:
+	for option: Move in _all_moves():
 		_skipped[option] = _skipped.get(option, 0) + 1
 	if is_enraged:
-		_skipped[Move.CROWD] = _skipped.get(Move.CROWD, 0) + 1
+		_skipped[rage] = _skipped.get(rage, 0) + 1
 	_skipped[picked] = 0
 	return picked
 
@@ -246,13 +298,13 @@ func _sweep() -> void:
 		fan.aim = aim
 		fan.half_angle = deg_to_rad(data.sweep_half_angle)
 		fan.windup = data.sweep_windup / _haste()
-		fan.knockback = 300.0
+		fan.knockback = data.sweep_push
 		move_time = 0.0
 	elif _hazards.is_empty() and move_time >= data.sweep_windup / _haste() + RECOVER_TIME:
 		_begin(Move.STALK)
 
 
-## 只剩腳步聲，沿著一條線衝過主角，再回頭。
+## 身體變淡，沿著一條線衝過主角，再回頭。
 func _chase(delta: float, player: TdPlayer) -> void:
 	if _run_left > 0.0:
 		_run(delta, player)
@@ -270,7 +322,7 @@ func _chase(delta: float, player: TdPlayer) -> void:
 	var offset := player.ground - ground
 	if offset != Vector2.ZERO:
 		aim = offset.normalized()
-	var lane := _hazard(TdHazard.Shape.LANE, ground, _clear_run(), data.chase_damage)
+	var lane := _hazard(TdHazard.Shape.LANE, ground, _clear_run(ground, aim), data.chase_damage)
 	lane.aim = aim
 	lane.half_width = LANE_HALF
 	lane.windup = data.chase_windup * (1.0 if _count == 1 else 0.8) / _haste()
@@ -298,6 +350,11 @@ func _run(delta: float, player: TdPlayer) -> void:
 		_has_hit = false
 		_pause = 0.28
 		move_time = 0.0
+		_on_run_end()
+
+
+func _on_run_end() -> void:
+	pass
 
 
 ## 只有紅線裡、在前面的人會被撞到。
@@ -310,14 +367,14 @@ func _runs_over(player: TdPlayer) -> bool:
 
 
 ## 往前跑到哪裡會撞到東西。至少衝過主角一段。
-func _clear_run() -> float:
+func _clear_run(from: Vector2, way: Vector2) -> float:
 	var length := 40.0
-	while length < CHASE_REACH and map.fits(ground + aim * (length + 10.0), wall_radius()):
+	while length < CHASE_REACH and map.fits(from + way * (length + 10.0), wall_radius()):
 		length += 10.0
 	return length
 
 
-## 半血後：身體完全消失，腳步從四面八方踩下來。
+## 半血後：身體變淡，腳步從四面八方踩下來。
 func _crowd(player: TdPlayer) -> void:
 	var beat := 0.62 / _haste()
 	if _count < data.crowd_waves:
@@ -381,9 +438,9 @@ func _walk(motion: Vector2) -> void:
 	var before := ground
 	shift(motion)
 	var moved := ground.distance_to(before)
-	_walk_phase += moved / (92.0 if move != Move.CHASE else 124.0)
+	_walk_phase += moved / (124.0 if is_rushing() else 92.0)
 	_stride += moved
-	if _stride >= (46.0 if move != Move.CHASE else 62.0):
+	if _stride >= (62.0 if is_rushing() else 46.0):
 		_stride = 0.0
 		_is_left = not _is_left
 		stepped.emit(ground, aim, _is_left)
@@ -414,9 +471,9 @@ func _animate() -> void:
 	set_effect(&"white", 0.55 if _flash_left > 0.0 and is_alive() else 0.0)
 	set_effect(&"dread", clampf(panic_count() / 20.0, 0.0, 0.5))
 	set_effect(&"blush", 1.0 if is_in_love() else charm_ratio() * 0.6)
-	# 藏起來時只剩鞋子看得清楚，身體是淡淡的影子。
-	set_effect(&"vanish", _hidden * 0.88)
-	var edge := HIDDEN_EDGE * _hidden
+	set_effect(&"vanish", _hidden * data.fade)
+	# 不會變淡的王看得清楚，不用再鑲邊。
+	var edge := HIDDEN_EDGE * _hidden * signf(data.fade)
 	if is_in_love():
 		edge = LOVE_EDGE
 	elif is_weak():

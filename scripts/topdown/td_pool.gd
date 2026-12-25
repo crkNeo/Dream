@@ -41,7 +41,7 @@ func place_at(at: Vector2, map: TdMap) -> void:
 
 
 func radius_px() -> float:
-	return skill.data.radius * TdMap.TILE
+	return skill.reach()
 
 
 func _physics_process(delta: float) -> void:
@@ -76,16 +76,39 @@ func advance(delta: float) -> void:
 		# 房子另一邊的敵人碰不到。
 		if _map != null and not _map.has_sight(ground, enemy.ground):
 			continue
-		var weapon := skill.owner.tuning.weapon_damage
-		var second := Damage.base_amount(weapon, skill.data.power, 0.0, [_stride])
-		enemy.stain(STAIN_TIME)
-		var id := enemy.get_instance_id()
-		if age >= _next_panic.get(id, 0.0) - 0.001:
-			_next_panic[id] = age + 1.0
-			enemy.add_panic(skill.data.panic, second)
-			_beat = 1.0
-			skill.owner.shadow_grabbed.emit(enemy)
-		enemy.hurt_quietly(second * PULSE)
+		_pulse_on(enemy)
+
+
+## 每跳都和一般命中吃一樣的天賦和輔助，只是不擊退、不會爆擊。
+func _pulse_on(enemy: TdEnemy) -> void:
+	var talents := skill.owner.talents
+	var hit := HitInfo.new()
+	hit.increased = talents.increase(skill.data.style)
+	var strength := skill.data.power * skill.links().power()
+	hit.amount = PULSE * Damage.base_amount(
+		skill.owner.weapon(), strength, hit.increased, [_stride], skill.cast_power
+	)
+	talents.roll_crit(hit, 0.0, 1.0)
+	Trigger.dress(skill, hit)
+	var before := Trigger.ails_of(enemy)
+	skill.owner.bless(enemy, hit, PULSE)
+	enemy.stain(STAIN_TIME)
+	# 恐慌照一秒的傷害算。自己帶的和輔助給的，每秒各疊一次。
+	var scare := hit.amount / PULSE * hit.panic_power
+	enemy.add_panic(hit.panic, scare, hit.panic_extra)
+	var id := enemy.get_instance_id()
+	if age >= _next_panic.get(id, 0.0) - 0.001:
+		_next_panic[id] = age + 1.0
+		enemy.add_panic(skill.data.panic, scare, hit.panic_extra)
+		enemy.add_panic(int(hit.fear > 0.0), scare * hit.fear, hit.panic_extra)
+		_beat = 1.0
+		skill.owner.shadow_grabbed.emit(enemy)
+	if enemy.shield <= 0.0:
+		enemy.add_charm(hit.charm, hit.charm_extra)
+	enemy.light_fuse(hit.burst)
+	Trigger.mark(enemy, hit)
+	enemy.hurt_quietly(hit.amount)
+	Trigger.notice(enemy, hit, before)
 
 
 func _draw() -> void:

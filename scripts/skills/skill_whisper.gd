@@ -21,7 +21,11 @@ func release() -> void:
 		target = first_target()
 	_target = null
 	if target == null:
-		cooldown_left = minf(cooldown_left, TdPlayer.BROKEN_COOLDOWN)
+		# 自動再放的那次沒找到人，不退冷卻。
+		if not is_echo:
+			cooldown_left = minf(cooldown_left, TdPlayer.BROKEN_COOLDOWN)
+			# 冷卻退了，自動再放的那次也要取消，不然等於白送一次。
+			casts_left = 0
 		return
 	owner.whisper_begun.emit()
 	var rumor := TdWhisper.new()

@@ -39,6 +39,10 @@ func _play() -> void:
 	await _show_dream()
 	Story.finish_dream(6)
 	await _open_shop()
+	# 先說出真相，三選一才會打開。
+	await _until(func() -> bool: return _shop.talk.visible)
+	await _read()
+	await _until(func() -> bool: return _shop.choice.visible)
 	await _wait(2.4)
 	for card: int in [0, 1, 2]:
 		_shop.choice.index = card

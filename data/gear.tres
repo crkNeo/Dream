@@ -1,0 +1,419 @@
+[gd_resource type="Resource" script_class="GearRules" load_steps=47 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/gear_base.gd" id="1_base"]
+[ext_resource type="Script" path="res://scripts/story/affix_data.gd" id="2_affix"]
+[ext_resource type="Script" path="res://scripts/story/gear_rules.gd" id="3_rules"]
+[ext_resource type="Resource" path="res://art/figures/hero_night.tres" id="sheet_1"]
+[ext_resource type="Resource" path="res://art/figures/hero_coat.tres" id="sheet_2"]
+
+[sub_resource type="Resource" id="base_wick"]
+script = ExtResource("1_base")
+id = &"wick"
+title = "燈芯"
+place = &"lantern"
+icon = 0
+stats = Dictionary[StringName, float]({&"weapon": 1.0})
+
+[sub_resource type="Resource" id="base_pin"]
+script = ExtResource("1_base")
+id = &"pin"
+title = "別針"
+place = &"coat"
+icon = 1
+stats = Dictionary[StringName, float]({&"sleep": 5.0})
+
+[sub_resource type="Resource" id="base_lace"]
+script = ExtResource("1_base")
+id = &"lace"
+title = "鞋帶"
+place = &"shoes"
+icon = 2
+stats = Dictionary[StringName, float]({&"move": 0.02})
+
+[sub_resource type="Resource" id="base_ring"]
+script = ExtResource("1_base")
+id = &"ring"
+title = "戒指"
+place = &"pocket"
+icon = 3
+stats = Dictionary[StringName, float]({&"crit_rate": 0.1})
+
+[sub_resource type="Resource" id="base_stub"]
+script = ExtResource("1_base")
+id = &"stub"
+title = "票根"
+place = &"pocket"
+icon = 4
+stats = Dictionary[StringName, float]({&"cooldown": 0.02})
+
+[sub_resource type="Resource" id="base_tooth"]
+script = ExtResource("1_base")
+id = &"tooth"
+title = "燒掉的燈泡"
+place = &"pocket"
+icon = 5
+stats = Dictionary[StringName, float]({&"fear_damage": 0.08})
+
+[sub_resource type="Resource" id="base_night_shoes"]
+script = ExtResource("1_base")
+id = &"night_shoes"
+title = "夜班鞋"
+place = &"shoes"
+icon = 6
+stats = Dictionary[StringName, float]({&"stride": 1.0})
+brief = "每走一格，下一擊多 6%，最多 60%。"
+is_legend = true
+sheet = ExtResource("sheet_1")
+
+[sub_resource type="Resource" id="base_milk_tooth"]
+script = ExtResource("1_base")
+id = &"milk_tooth"
+title = "不太亮的手電筒"
+place = &"pocket"
+icon = 7
+stats = Dictionary[StringName, float]({&"panic_more": 10.0, &"dull": 0.3})
+brief = "恐慌多 10 層，直接傷害少 30%。"
+is_legend = true
+
+[sub_resource type="Resource" id="base_umbrella"]
+script = ExtResource("1_base")
+id = &"umbrella"
+title = "沒還的黃傘"
+place = &"pocket"
+icon = 8
+stats = Dictionary[StringName, float]({&"love_more": 1.0, &"love_one": 1.0})
+brief = "倒戈時間加倍，同時只能有 1 個。"
+is_legend = true
+
+[sub_resource type="Resource" id="base_coat"]
+script = ExtResource("1_base")
+id = &"coat"
+title = "別人的外套"
+place = &"coat"
+icon = 9
+stats = Dictionary[StringName, float]({&"stand_in": 1.0})
+brief = "倒戈的敵人替你擋一次攻擊，擋完就回神。"
+is_legend = true
+sheet = ExtResource("sheet_2")
+
+[sub_resource type="Resource" id="affix_weapon"]
+script = ExtResource("2_affix")
+id = &"weapon"
+text = "武器基礎 +%s"
+places = Array[StringName]([&"lantern"])
+is_prefix = true
+is_special = false
+lows = Array[float]([1.0, 3.0, 5.0, 8.0, 11.0])
+tops = Array[float]([2.0, 4.0, 7.0, 10.0, 14.0])
+
+[sub_resource type="Resource" id="affix_damage"]
+script = ExtResource("2_affix")
+id = &"damage"
+text = "直接傷害 +%s%%"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.04, 0.08, 0.13, 0.19, 0.25])
+tops = Array[float]([0.06, 0.12, 0.18, 0.24, 0.3])
+
+[sub_resource type="Resource" id="affix_melee"]
+script = ExtResource("2_affix")
+id = &"melee"
+text = "近戰傷害 +%s%%"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.06, 0.12, 0.2, 0.28, 0.36])
+tops = Array[float]([0.1, 0.18, 0.26, 0.34, 0.42])
+
+[sub_resource type="Resource" id="affix_spell"]
+script = ExtResource("2_affix")
+id = &"spell"
+text = "法術傷害 +%s%%"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.06, 0.12, 0.2, 0.28, 0.36])
+tops = Array[float]([0.1, 0.18, 0.26, 0.34, 0.42])
+
+[sub_resource type="Resource" id="affix_ranged"]
+script = ExtResource("2_affix")
+id = &"ranged"
+text = "遠攻傷害 +%s%%"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.06, 0.12, 0.2, 0.28, 0.36])
+tops = Array[float]([0.1, 0.18, 0.26, 0.34, 0.42])
+
+[sub_resource type="Resource" id="affix_fear_damage"]
+script = ExtResource("2_affix")
+id = &"fear_damage"
+text = "恐慌傷害 +%s%%"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.06, 0.12, 0.2, 0.28, 0.36])
+tops = Array[float]([0.1, 0.18, 0.26, 0.34, 0.42])
+
+[sub_resource type="Resource" id="affix_brave"]
+script = ExtResource("2_affix")
+id = &"brave"
+text = "膽量 +%s"
+places = Array[StringName]([&"lantern", &"coat", &"shoes", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([2.0, 5.0, 8.0, 12.0, 16.0])
+tops = Array[float]([4.0, 7.0, 11.0, 15.0, 20.0])
+
+[sub_resource type="Resource" id="affix_vision"]
+script = ExtResource("2_affix")
+id = &"vision"
+text = "想像 +%s"
+places = Array[StringName]([&"lantern", &"coat", &"shoes", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([2.0, 5.0, 8.0, 12.0, 16.0])
+tops = Array[float]([4.0, 7.0, 11.0, 15.0, 20.0])
+
+[sub_resource type="Resource" id="affix_tough"]
+script = ExtResource("2_affix")
+id = &"tough"
+text = "受到的傷害 -%s%%"
+places = Array[StringName]([&"coat"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.02, 0.04, 0.06, 0.08, 0.1])
+tops = Array[float]([0.03, 0.05, 0.07, 0.09, 0.12])
+
+[sub_resource type="Resource" id="affix_move"]
+script = ExtResource("2_affix")
+id = &"move"
+text = "移動速度 +%s%%"
+places = Array[StringName]([&"shoes"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.02, 0.04, 0.06, 0.08, 0.11])
+tops = Array[float]([0.03, 0.05, 0.07, 0.1, 0.13])
+
+[sub_resource type="Resource" id="affix_level_all"]
+script = ExtResource("2_affix")
+id = &"level_all"
+text = "所有技能等級 +%s"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.0, 0.0, 0.0, 1.0, 1.0])
+tops = Array[float]([0.0, 0.0, 0.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="affix_level_melee"]
+script = ExtResource("2_affix")
+id = &"level_melee"
+text = "近戰技能等級 +%s"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.0, 0.0, 1.0, 1.0, 1.0])
+tops = Array[float]([0.0, 0.0, 1.0, 1.0, 2.0])
+
+[sub_resource type="Resource" id="affix_level_spell"]
+script = ExtResource("2_affix")
+id = &"level_spell"
+text = "法術技能等級 +%s"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.0, 0.0, 1.0, 1.0, 1.0])
+tops = Array[float]([0.0, 0.0, 1.0, 1.0, 2.0])
+
+[sub_resource type="Resource" id="affix_level_ranged"]
+script = ExtResource("2_affix")
+id = &"level_ranged"
+text = "遠攻技能等級 +%s"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.0, 0.0, 1.0, 1.0, 1.0])
+tops = Array[float]([0.0, 0.0, 1.0, 1.0, 2.0])
+
+[sub_resource type="Resource" id="affix_support"]
+script = ExtResource("2_affix")
+id = &"support"
+text = "輔助等級 +%s（效果多 20%%）"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = false
+lows = Array[float]([0.0, 0.0, 0.0, 1.0, 1.0])
+tops = Array[float]([0.0, 0.0, 0.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="affix_count"]
+script = ExtResource("2_affix")
+id = &"count"
+text = "當票、燈泡多丟 %s 個"
+places = Array[StringName]([&"lantern"])
+is_prefix = true
+is_special = true
+lows = Array[float]([0.0, 0.0, 1.0, 1.0, 1.0])
+tops = Array[float]([0.0, 0.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="affix_blast"]
+script = ExtResource("2_affix")
+id = &"blast"
+text = "打倒的敵人 %s%% 機率爆開"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = true
+lows = Array[float]([0.1, 0.13, 0.16, 0.19, 0.22])
+tops = Array[float]([0.12, 0.15, 0.18, 0.21, 0.25])
+
+[sub_resource type="Resource" id="affix_shock"]
+script = ExtResource("2_affix")
+id = &"shock"
+text = "受傷時 %s%% 機率震開敵人"
+places = Array[StringName]([&"coat"])
+is_prefix = true
+is_special = true
+lows = Array[float]([0.2, 0.25, 0.29, 0.33, 0.37])
+tops = Array[float]([0.24, 0.28, 0.32, 0.36, 0.4])
+
+[sub_resource type="Resource" id="affix_riposte"]
+script = ExtResource("2_affix")
+id = &"riposte"
+text = "閃避後 3 秒，傷害 +%s%%"
+places = Array[StringName]([&"shoes"])
+is_prefix = true
+is_special = true
+lows = Array[float]([0.2, 0.25, 0.29, 0.33, 0.37])
+tops = Array[float]([0.24, 0.28, 0.32, 0.36, 0.4])
+
+[sub_resource type="Resource" id="affix_fear"]
+script = ExtResource("2_affix")
+id = &"fear"
+text = "攻擊 %s%% 機率疊恐慌"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = true
+lows = Array[float]([0.03, 0.05, 0.07, 0.09, 0.11])
+tops = Array[float]([0.04, 0.06, 0.08, 0.1, 0.12])
+
+[sub_resource type="Resource" id="affix_desire"]
+script = ExtResource("2_affix")
+id = &"desire"
+text = "每 100%% 傷害累積 %s 著迷"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = true
+is_special = true
+lows = Array[float]([2.0, 5.0, 8.0, 11.0, 15.0])
+tops = Array[float]([4.0, 7.0, 10.0, 14.0, 18.0])
+
+[sub_resource type="Resource" id="affix_crit_rate"]
+script = ExtResource("2_affix")
+id = &"crit_rate"
+text = "爆擊率增加 %s%%"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = false
+is_special = false
+lows = Array[float]([0.1, 0.18, 0.3, 0.45, 0.6])
+tops = Array[float]([0.15, 0.25, 0.4, 0.55, 0.7])
+
+[sub_resource type="Resource" id="affix_crit_damage"]
+script = ExtResource("2_affix")
+id = &"crit_damage"
+text = "爆擊傷害 +%s%%"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = false
+is_special = false
+lows = Array[float]([0.05, 0.1, 0.15, 0.22, 0.29])
+tops = Array[float]([0.08, 0.14, 0.2, 0.27, 0.35])
+
+[sub_resource type="Resource" id="affix_speed"]
+script = ExtResource("2_affix")
+id = &"speed"
+text = "出手速度 +%s%%"
+places = Array[StringName]([&"lantern", &"coat"])
+is_prefix = false
+is_special = false
+lows = Array[float]([0.02, 0.04, 0.06, 0.08, 0.1])
+tops = Array[float]([0.03, 0.05, 0.07, 0.09, 0.12])
+
+[sub_resource type="Resource" id="affix_cooldown"]
+script = ExtResource("2_affix")
+id = &"cooldown"
+text = "技能冷卻 -%s%%"
+places = Array[StringName]([&"coat", &"pocket"])
+is_prefix = false
+is_special = false
+lows = Array[float]([0.01, 0.03, 0.05, 0.07, 0.09])
+tops = Array[float]([0.02, 0.04, 0.06, 0.08, 0.1])
+
+[sub_resource type="Resource" id="affix_sleep"]
+script = ExtResource("2_affix")
+id = &"sleep"
+text = "睡意上限 +%s"
+places = Array[StringName]([&"coat", &"shoes", &"pocket"])
+is_prefix = false
+is_special = false
+lows = Array[float]([5.0, 11.0, 18.0, 26.0, 35.0])
+tops = Array[float]([10.0, 17.0, 25.0, 34.0, 45.0])
+
+[sub_resource type="Resource" id="affix_dodge"]
+script = ExtResource("2_affix")
+id = &"dodge"
+text = "閃避冷卻 -%s%%"
+places = Array[StringName]([&"shoes"])
+is_prefix = false
+is_special = false
+lows = Array[float]([0.04, 0.07, 0.11, 0.16, 0.21])
+tops = Array[float]([0.06, 0.1, 0.15, 0.2, 0.25])
+
+[sub_resource type="Resource" id="affix_calm"]
+script = ExtResource("2_affix")
+id = &"calm"
+text = "定力 +%s"
+places = Array[StringName]([&"lantern", &"coat", &"shoes", &"pocket"])
+is_prefix = false
+is_special = false
+lows = Array[float]([2.0, 5.0, 8.0, 12.0, 16.0])
+tops = Array[float]([4.0, 7.0, 11.0, 15.0, 20.0])
+
+[sub_resource type="Resource" id="affix_area"]
+script = ExtResource("2_affix")
+id = &"area"
+text = "鈴、印章、黑影大 %s%%"
+places = Array[StringName]([&"lantern", &"pocket"])
+is_prefix = false
+is_special = true
+lows = Array[float]([0.1, 0.12, 0.14, 0.16, 0.18])
+tops = Array[float]([0.11, 0.13, 0.15, 0.17, 0.2])
+
+[sub_resource type="Resource" id="affix_drain"]
+script = ExtResource("2_affix")
+id = &"drain"
+text = "打倒敵人恢復 %s 睡意"
+places = Array[StringName]([&"coat", &"pocket"])
+is_prefix = false
+is_special = true
+lows = Array[float]([2.0, 2.0, 3.0, 4.0, 5.0])
+tops = Array[float]([2.0, 3.0, 4.0, 5.0, 6.0])
+
+[sub_resource type="Resource" id="affix_free"]
+script = ExtResource("2_affix")
+id = &"free"
+text = "放技能 %s%% 機率不進冷卻"
+places = Array[StringName]([&"pocket"])
+is_prefix = false
+is_special = true
+lows = Array[float]([0.05, 0.06, 0.08, 0.1, 0.12])
+tops = Array[float]([0.06, 0.08, 0.1, 0.12, 0.15])
+
+[resource]
+script = ExtResource("3_rules")
+bag_size = 24
+tier_caps = Array[int]([2, 2, 2, 3, 3, 3, 4, 4, 4, 4])
+last_tier = 5
+enemy_chance = 0.12
+plain_share = 0.35
+guard_rare = 0.5
+own_shard = 0.5
+bases = Array[ExtResource("1_base")]([SubResource("base_wick"), SubResource("base_pin"), SubResource("base_lace"), SubResource("base_ring"), SubResource("base_stub"), SubResource("base_tooth"), SubResource("base_night_shoes"), SubResource("base_milk_tooth"), SubResource("base_umbrella"), SubResource("base_coat")])
+affixes = Array[ExtResource("2_affix")]([SubResource("affix_weapon"), SubResource("affix_damage"), SubResource("affix_melee"), SubResource("affix_spell"), SubResource("affix_ranged"), SubResource("affix_fear_damage"), SubResource("affix_brave"), SubResource("affix_vision"), SubResource("affix_tough"), SubResource("affix_move"), SubResource("affix_level_all"), SubResource("affix_level_melee"), SubResource("affix_level_spell"), SubResource("affix_level_ranged"), SubResource("affix_support"), SubResource("affix_count"), SubResource("affix_blast"), SubResource("affix_shock"), SubResource("affix_riposte"), SubResource("affix_fear"), SubResource("affix_desire"), SubResource("affix_crit_rate"), SubResource("affix_crit_damage"), SubResource("affix_speed"), SubResource("affix_cooldown"), SubResource("affix_sleep"), SubResource("affix_dodge"), SubResource("affix_calm"), SubResource("affix_area"), SubResource("affix_drain"), SubResource("affix_free")])

@@ -15,3 +15,19 @@ var panic := 0
 var blocked := 0.0
 ## 累積多少著迷。
 var charm := 0.0
+## 倒戈多久，加在原本的時間上。
+var charm_extra := 0.0
+## 恐慌傷害乘多少。
+var panic_power := 1.0
+## 恐慌多幾秒。
+var panic_extra := 0.0
+## 算傷害時的「增加」總和，之後要再加的才能相加。
+var increased := 0.0
+## 多疊 1 層恐慌，照這一下的幾成傷害算。
+var fear := 0.0
+## 倒下時要炸開的話，是哪一顆輔助。
+var burst: SupportData
+## 這一招接的觸發輔助，沒有就是空的。
+var trigger: Trigger
+## 這一下是被觸發出來的話，是哪一招放的。
+var cast_by: Skill

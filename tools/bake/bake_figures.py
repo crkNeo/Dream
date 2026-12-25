@@ -51,3 +51,9 @@ if __name__=='__main__':
     sheet('keeper',[116,58,96],[('idle',6,True,()),('walk',8,True,()),('windup',6,False,()),('strike',4,False,()),('swing',5,False,(True,)),('stagger',3,False,())],lambda a,*r:F.mob_frame(F.keeper,G.get(a,a),*r))
     import ines as I
     sheet('ines',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('talk',6,True,()),('sleep',6,True,())],I.sprite)
+    import paul as Q
+    sheet('paul',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('talk',6,True,()),('sleep',6,True,())],Q.sprite)
+    import theo as T
+    sheet('theo',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('talk',6,True,()),('sleep',6,True,())],T.sprite)
+    import grace as K
+    sheet('grace',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('talk',6,True,()),('sleep',6,True,())],K.sprite)

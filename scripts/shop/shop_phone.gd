@@ -1,8 +1,6 @@
 class_name ShopPhone
 extends Sprite2D
-## 櫃台上的老電話。每晚都在響，沒有人接。
-
-signal rang
+## 櫃台上的老電話。每晚自己響七聲就停，沒有人接。響過幾聲記在 Story.rings。
 
 const RING := 1.5
 const PAUSE := 3.4
@@ -12,6 +10,7 @@ const CELL := Vector2(48, 40)
 var is_quiet := false
 var _clock := -2.0
 var _is_ringing := false
+var _is_asked := false
 var _bell := AudioStreamPlayer.new()
 
 
@@ -24,26 +23,38 @@ func _ready() -> void:
 	add_child(_bell)
 
 
-## 馬上響一次，對話裡會用到。
+## 馬上響一次，對話裡會用到，也算在那七聲裡。
 func ring_now() -> void:
+	Story.rings += 1
 	_clock = 0.0
+	_is_asked = true
+	# 正好在響的話，也要重新響一次。
+	_is_ringing = false
 
 
 func advance(delta: float) -> void:
 	_clock += delta
-	if _clock >= RING + PAUSE:
+	if _clock >= RING + PAUSE and Story.rings < _limit():
 		_clock = 0.0
 	var is_on := _clock >= 0.0 and _clock < RING
 	if is_on and not _is_ringing:
 		_bell.volume_db = -20.0 if is_quiet else -14.0
 		_bell.play()
-		rang.emit()
+		if not _is_asked:
+			Story.rings += 1
+		_is_asked = false
 	_is_ringing = is_on
 	var frame := 0
 	if is_on:
 		frame = 1 + int(_clock * 22.0) % 2
 	region_rect = Rect2(Vector2(frame * CELL.x, 0), CELL)
 	queue_redraw()
+
+
+## 主線的客人還沒簽票時留兩聲給對話，一整晚才不會超過七聲。
+func _limit() -> int:
+	var is_waiting := Commission.due() != null and (Story.job == null or not Story.job.is_main)
+	return StoryLines.RINGS - (2 if is_waiting else 0)
 
 
 func is_ringing() -> bool:

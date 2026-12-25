@@ -1,5 +1,5 @@
 """地面材質：全部用立體零件算，直接烤成螢幕上的像素，每 512×256 重複。"""
-import time
+import sys,time
 from models import *
 W,H=512,256
 def tile(m,p=256):
@@ -14,7 +14,8 @@ def tile(m,p=256):
     class T: pass
     t=T();A=np.concatenate(out);t.arr=lambda:A;t.n=len(A);return t
 def base(m,mat,col,z=0,rough=.9): m.box(-900,900,-900,900,-20,z,col,mat,rough=rough,grp=1)
-def bake(kind):
+def bake(kind,place=None):
+    if place: return finish(*place.ground(kind,sys.modules[__name__]))
     r=random.Random(hash(kind)%997 if 0 else sum(map(ord,kind)));m=Model(5);L=dict(col2=(1,1,1));ex=Model(6)
     if kind=='road': base(ex,'ASPHALT','4b4c5c',0,.8);weeds(m,r,26,'crack')
     if kind=='lot': base(ex,'CONC','75737f',0,.8);weeds(m,r,40,'joint64')
@@ -57,6 +58,8 @@ def bake(kind):
             x,y=r.random()*256,r.random()*256
             if min((x-a)**2+(y-b)**2 for a,b in pts)>78: blade(m,r,x,y,r.uniform(2,4.5))
     if kind=='dirt': base(ex,'DIRT','6a5a5c',0,.95)
+    return finish(m,ex)
+def finish(m,ex):
     t=tile(m) if m.L else None
     A=ex.arr() if t is None else np.concatenate([ex.arr(),t.arr()])
     class T: pass
@@ -82,15 +85,16 @@ def weeds(m,r,n,where):
         for _ in range(r.randrange(2,6)): blade(m,r,x+r.uniform(-1.6,1.6),y+r.uniform(-1.6,1.6),r.uniform(1.2,3.6))
         if r.random()<.12: m.ball((x,y,3.2),(1.1,1.1,.9),'e8e4f4','LEAF',grp=2100,weight=3,crown=(0,0,1))
 KINDS=['road','lot','grass','brick','sand','walk','flag','dirt']
-def cliff(face):
+STREET=dict(soil='5d4c54',edge='8d8b97',stone=('7d7680','6c6470','8a7f82','5f5a6a'),root='7c5f56',grass=110)
+def cliff(face,look=STREET):
     """斷崖側面。u 沿著邊緣，v 往下，各一像素。"""
     r=random.Random(5+face);m=Model(9+face);D=92
     # 建成 y=0 的牆（朝 +y），沿 x 長 256
-    S=(lambda p:p) if face==0 else (lambda p:(p[1],p[0],p[2]));m.T=S;m.box(-300,600,-60,-2.5,-D,0,'5d4c54','SOIL',rough=.95)
-    for i in range(-20,40): x=i*16;m.box(x+.6,x+15.4,-40,r.uniform(-.8,.8),-5-r.random(),0,dk('8d8b97',r.uniform(.85,1.1)),'STONE',rough=.8)
+    S=(lambda p:p) if face==0 else (lambda p:(p[1],p[0],p[2]));m.T=S;m.box(-300,600,-60,-2.5,-D,0,look['soil'],'SOIL',rough=.95)
+    for i in range(-20,40): x=i*16;m.box(x+.6,x+15.4,-40,r.uniform(-.8,.8),-5-r.random(),0,dk(look['edge'],r.uniform(.85,1.1)),'STONE',rough=.8)
     m.box(-300,600,-60,-1.4,-9,-5,'4b4c5c','STONE');base_=[]
     for k in range(150):
-        x=r.random()*256;z=-9-r.random()**1.3*70;R=r.uniform(1.6,5.2);c=dk(r.choice(['7d7680','6c6470','8a7f82','5f5a6a']),r.uniform(.8,1.1));sd=r.random()*50
+        x=r.random()*256;z=-9-r.random()**1.3*70;R=r.uniform(1.6,5.2);c=dk(r.choice(look['stone']),r.uniform(.8,1.1));sd=r.random()*50
         for i in(-1,0,1): m.ball((x+i*256,-3,z),(R*1.2,R*.9,R),c,'STONE',grp=300+k,rough=.8,seed=sd,**dict(col2=(1,1,1)))
     for k in range(5): # 斷掉的水管
         x=r.random()*256;z=-r.uniform(15,34)
@@ -99,9 +103,9 @@ def cliff(face):
         x=r.random()*256;z=-r.uniform(7,14);p=(x,-1.5,z);w=r.uniform(.8,1.7)
         for s_ in range(r.randrange(3,8)):
             q=(p[0]+r.uniform(-4,4),r.uniform(-1,2.5),p[2]-r.uniform(4,9));
-            for i in(-1,0,1): m.cyl((p[0]+i*256,p[1],p[2]),(q[0]+i*256,q[1],q[2]),w,w*.8,'7c5f56','BARK',rough=.95,grp=600+k)
+            for i in(-1,0,1): m.cyl((p[0]+i*256,p[1],p[2]),(q[0]+i*256,q[1],q[2]),w,w*.8,look['root'],'BARK',rough=.95,grp=600+k)
             p=q;w*=.8
-    for k in range(110): # 垂下的草
+    for k in range(look['grass']): # 垂下的草
         x=r.random()*256;l=r.uniform(2,8)*(1.4 if r.random()<.2 else .7)
         for i in(-1,0,1): m.cyl((x+i*256,0,.5),(x+i*256+r.uniform(-1,1),2.2,-l),.9,.3,r.choice(['35604f','4c8060','6ea070']),'LEAF',rough=.8,grp=1000+k%4,weight=1.5)
     WW=760;HH=560;o,_=render(m,WW,HH,330,150,ss=4,ao=24,aolen=16,bk=.6,ground=0)

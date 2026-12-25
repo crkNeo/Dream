@@ -1,6 +1,6 @@
 class_name TdStepEffects
 extends RefCounted
-## 王「只聽得到腳步聲的東西」的特效：鞋印、聲波、踩裂的地面。
+## 王的特效：鞋印、聲波、踩裂的地面、門裡衝出來的殘影。
 
 const DEEP := Color(0.42, 0.05, 0.12)
 const MID := Color(0.95, 0.34, 0.3)
@@ -30,7 +30,7 @@ func watch(boss: TdBoss, ghost_material: ShaderMaterial) -> void:
 ## 每走一步：一個鞋印，一圈聲波。
 func _on_step(at: Vector2, heading: Vector2, is_left: bool) -> void:
 	_print_shoe(at, heading, is_left)
-	var is_running := _boss.move == TdBoss.Move.CHASE
+	var is_running := _boss.is_rushing()
 	var wave := _wave(at, 62.0 if is_running else 40.0, 0.5)
 	wave.dim(0.5 if is_running else 0.28)
 	if is_running:
@@ -65,10 +65,36 @@ func _on_hazard(hazard: TdHazard, during: TdBoss.Move) -> void:
 			Feel.shake(5.0)
 		_:
 			Feel.shake(3.0)
+			if during == TdBoss.Move.DOORS:
+				_rush_past(hazard)
+
+
+## 所有的門一起衝出人來：沿著紅線留下一排殘影。
+func _rush_past(hazard: TdHazard) -> void:
+	var facing := FigureSheet.direction_of(hazard.aim)
+	for index: int in 4:
+		var at := hazard.ground + hazard.aim * hazard.reach * (index + 0.5) / 4.0
+		var shade := TdGhost.new()
+		shade.tint = Color(0.9, 0.2, 0.24, 1.3)
+		shade.texture = _boss.sheet.color
+		shade.centered = false
+		shade.region_enabled = true
+		shade.region_rect = _boss.sheet.region("run", index, facing)
+		shade.offset = -_boss.sheet.origin
+		shade.position = fx.spot_of(at)
+		shade.material = _ghost_copy()
+		fx.place(shade)
+		fx.dust(at, 6)
 
 
 ## 踩下去：裂痕、衝擊波、碎石。
 func _slam(hazard: TdHazard, during: TdBoss.Move) -> void:
+	if during == TdBoss.Move.THROW:
+		# 箱子落地只有灰塵，不會把地面砸裂。
+		_wave(hazard.ground, hazard.reach * 1.4, 0.35)
+		fx.dust(hazard.ground, 16)
+		Feel.shake(3.0)
+		return
 	var is_heavy := during == TdBoss.Move.STOMP
 	var crack := TdMark.new()
 	crack.is_crack = true

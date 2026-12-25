@@ -1,8 +1,12 @@
-"""技能用的小圖：會翻滾的牙齒（3D 轉像素）和技能列圖示。執行：python3 skills.py"""
+"""技能用的小圖：會翻滾的燈泡（3D 轉像素）和技能列圖示。執行：python3 skills.py"""
 import math, os
 import numpy as np
 from PIL import Image, ImageFilter
-import cairocffi as cairo
+try:
+    import cairocffi as cairo
+except (ImportError, OSError):
+    # Windows 上 pycairo 自帶 cairo，裝起來比較簡單。用到的函式兩邊一樣。
+    import cairo
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art/skills')
 
@@ -19,16 +23,16 @@ def capsule(p, a, b, ra, rb):
     return np.linalg.norm(p - a - h[..., None] * d, axis=-1) - (ra + (rb - ra) * h)
 
 
-def tooth(p):
-    """臼齒：四個牙尖加兩條牙根，z 朝上。單位是像素。"""
-    crown = np.linalg.norm(p / np.array([3.5, 3.1, 2.9]), axis=-1) * 3.0 - 3.0
-    for x in (-1.7, 1.7):
-        for y in (-1.4, 1.4):
-            crown = smin(crown, np.linalg.norm(p - [x, y, 1.9], axis=-1) - 1.45, .7)
-    crown = -smin(-crown, np.linalg.norm(p - [0, 0, 4.4], axis=-1) - 2.0, .6)
-    roots = np.minimum(capsule(p, (-1.6, 0, -1.2), (-2.3, .2, -5.8), 1.7, .55),
-                       capsule(p, (1.6, 0, -1.2), (2.2, -.2, -5.8), 1.7, .55))
-    return smin(crown, roots, .9)
+def glass(p):
+    """燈泡的玻璃：一顆圓，往燈頭慢慢收細。z 朝上，單位是像素。"""
+    return smin(np.linalg.norm(p - [0, 0, 1.6], axis=-1) - 3.7, capsule(p, (0, 0, 0), (0, 0, -2.6), 2.5, 1.9), 1.2)
+
+
+def bulb(p):
+    """手電筒的小燈泡：玻璃加上有螺紋的燈頭。"""
+    ring = 2.1 + .22 * np.cos(p[..., 2] * 4.2)
+    base = np.maximum(np.hypot(p[..., 0], p[..., 1]) - ring, np.abs(p[..., 2] + 4.4) - 1.9) * .7
+    return np.minimum(np.minimum(glass(p), base), np.linalg.norm(p - [0, 0, -6.4], axis=-1) - .9)
 
 
 def spin(a):
@@ -76,50 +80,18 @@ def shrink(col, hit, w, h, ss, outline):
 KEY = np.array([-.5, -.6, .62]) / np.linalg.norm([-.5, -.6, .62])
 
 
-def ivory(q, g, face, high):
-    """牙的顏色：頂端象牙白，往牙根變黃，背光偏紫。"""
-    lam = np.clip(g @ KEY, 0, 1)[..., None]
-    root = np.clip((high - q[..., 2]) / high, 0, 1)[..., None]
-    base = np.array([255, 250, 234]) * (1 - root) + np.array([214, 172, 132]) * root
-    col = base * (np.array([.40, .30, .62]) * (1 - lam) + lam * np.array([1.06, 1.0, .95]))
-    rim = np.clip((.5 - face) / .5, 0, 1)[..., None] ** 2
-    return col + rim * np.array([90, 40, 170])
-
-
-def fang(p):
-    """巨牙：下寬上尖、微微往內彎，尖端朝上。"""
-    z = np.clip(p[..., 2], 0, 34)
-    k = z / 34
-    q = p - np.stack([0 * k, 5.0 * k * k, 0 * k], -1)
-    r = 6.6 * (1 - k ** 1.5) * (1 + .16 * np.exp(-((k - .16) / .12) ** 2)) + .35
-    ang = np.arctan2(q[..., 1], q[..., 0])
-    r = r * (1 - .05 * np.cos(ang * 5))
-    side = np.hypot(q[..., 0], q[..., 1] * 1.12) - r
-    return np.maximum(side * .75, np.abs(p[..., 2] - 17) - 17)
-
-
-def molar(p):
-    """巨大臼齒：四個牙尖。"""
-    d = np.linalg.norm((p - [0, 0, 12]) / np.array([9.4, 7.6, 13.0]), axis=-1) * 9 - 9
-    for x in (-4.6, 4.6):
-        for y in (-3.4, 3.4):
-            d = smin(d, np.linalg.norm((p - [x, y, 21]) / np.array([1, 1, 1.5]), axis=-1) - 3.6, 2.0)
-    d = -smin(-d, np.linalg.norm(p - [0, 0, 29], axis=-1) - 5.4, 1.6)
-    return np.maximum(d * .7, -p[..., 2])
-
-
-def render_big(shape, high, w=28, h=44, ss=4):
-    q, g, hit, face = view(shape, w, h, ss, 4)
-    return shrink(ivory(q, g, face, high), hit, w, h, ss, (58, 26, 92, 255))
-
-
-def render_tooth(turn, cell=24, ss=5):
+def render_bulb(turn, cell=24, ss=5):
     m = spin(turn)
-    q, g, hit, face = view(lambda p: tooth(p @ m) , cell, cell, ss, cell / 2, 1.45, 48, 24)
+    q, g, hit, face = view(lambda p: bulb(p @ m), cell, cell, ss, cell / 2, 1.45, 48, 24)
     local = q @ m
-    col = ivory(np.stack([q[..., 0], q[..., 1], local[..., 2] + 6], -1), g, face, 9.0)
-    decay = np.linalg.norm(local - [1.6, -1.6, 2.6], axis=-1) < 1.2
-    col = np.where(decay[..., None], np.array([110, 72, 92]), col)
+    lam = np.clip(g @ KEY, 0, 1)[..., None]
+    # 玻璃裡有一點暖光，中間最亮；邊緣映著紫色的夜。
+    heart = np.clip(face, 0, 1)[..., None] ** 2
+    lit = np.array([214, 142, 70]) * (1 - heart) + np.array([255, 244, 190]) * heart
+    lit = lit + (1 - heart) ** 3 * np.array([10, 0, 90]) + (lam ** 24) * 90
+    metal = np.array([64, 54, 92]) * (1 - lam) + np.array([206, 200, 214]) * lam
+    metal = metal * np.where(np.cos(local[..., 2] * 4.2) < -.2, .62, 1.0)[..., None]
+    col = np.where((local[..., 2] > -2.5)[..., None], lit, metal)
     return shrink(col, hit, cell, cell, ss, (58, 26, 92, 255))
 
 
@@ -256,6 +228,81 @@ def render_heart(turn, cell=32, ss=5):
     return shrink(gloss(q, g, face, (116, 10, 62), (255, 66, 128), (255, 200, 220), 18, 190), hit, cell, cell, ss, (84, 8, 56, 255))
 
 
+def disc(p, low, high, radius, edge=1.2):
+    """直立的圓柱，邊緣磨圓。"""
+    d = np.stack([np.hypot(p[..., 0], p[..., 1]) - radius + edge, np.abs(p[..., 2] - (low + high) / 2) - (high - low) / 2 + edge], -1)
+    return np.minimum(d.max(-1), 0) + np.linalg.norm(np.maximum(d, 0), axis=-1) - edge
+
+
+def bell_parts(p):
+    base = disc(p, -1.5, 1.6, 12.6)
+    dome = np.maximum(np.linalg.norm((p - [0, 0, 2.2]) / np.array([1, 1, .82]), axis=-1) - 11, 2.2 - p[..., 2]) * .82
+    knob = smin(disc(p, 9, 14, 1.3, .4), np.linalg.norm((p - [0, 0, 14.4]) / np.array([1, 1, .6]), axis=-1) * .7 - 1.9, .5)
+    return base, dome, knob
+
+
+def clock_parts(p):
+    """鬧鐘面朝鏡頭：圓鐘身、鐘面、兩個鈴、兩隻腳。y 往鏡頭是負的。"""
+    q = np.stack([p[..., 0], p[..., 2] - 13, -p[..., 1]], -1)
+    body, dial = disc(q, -4, 4.6, 10.6, 1.4), disc(q, 4, 5.4, 8.6, .3)
+    bells = np.minimum.reduce([np.maximum(np.linalg.norm(p - [x * 6.4, 0, 23.6], axis=-1) - 5, -(p[..., 2] - 23.4 + abs(x) * .0 + (p[..., 0] - x * 6.4) * x * .45)) for x in (-1, 1)])
+    feet = np.minimum(capsule(p, (-5.5, 0, 5), (-8.6, 0, 0), 1.5, 1.3), capsule(p, (5.5, 0, 5), (8.6, 0, 0), 1.5, 1.3))
+    knob = capsule(p, (0, 0, 23), (0, 0, 28), 1.0, 1.7)
+    return body, dial, bells, np.minimum(feet, knob)
+
+
+def render_clock(w=34, h=42, ss=5):
+    """鬧鐘：薄荷綠的鐘身，停在兩點。"""
+    q, g, hit, face = view(lambda p: np.minimum.reduce(clock_parts(p)), w, h, ss, 7, 1.0, 80, 70)
+    body, dial, bells, rest = clock_parts(q)
+    silver = gloss(q, g, face, (74, 88, 112), (190, 208, 224), (255, 255, 255), 24, 150)
+    mint = gloss(q, g, face, (30, 84, 92), (104, 196, 186), (220, 255, 246), 22, 120)
+    col = np.where((body < np.minimum(bells, rest))[..., None], mint, silver)
+    x, z = q[..., 0], q[..., 2] - 13
+    on = dial < np.minimum.reduce([body, bells, rest])
+    ink = (np.abs(x) < .8) & (z > 0) & (z < 6.6)
+    ink |= (np.abs(x * .5 - z * .866) < .8) & (x > 0) & (np.hypot(x, z) < 5)
+    ink |= (np.abs(np.hypot(x, z) - 7.2) < .7) & ((np.arctan2(z, x) * 6 / math.pi + 24.5) % 3 < 1)
+    col = np.where(on[..., None], np.where(ink[..., None], np.array([34, 40, 66]), np.array([250, 250, 236])), col)
+    return shrink(col, hit, w, h, ss, (26, 32, 54, 255))
+
+
+def render_bell(w=36, h=34, ss=5):
+    """櫃台鈴：深木底座、黃銅罩、上面一顆按鈕。"""
+    q, g, hit, face = view(lambda p: np.minimum.reduce(bell_parts(p)), w, h, ss, 9, 1.0, 80, 60)
+    base, dome, knob = bell_parts(q)
+    brass = gloss(q, g, face, (104, 52, 20), (236, 170, 66), (255, 232, 170), 24, 170)
+    wood = gloss(q, g, face, (44, 22, 22), (120, 66, 42), (220, 170, 130), 20, 40)
+    col = np.where((base < np.minimum(dome, knob))[..., None], wood, brass)
+    return shrink(col, hit, w, h, ss, (50, 26, 24, 255))
+
+
+def stamp_parts(p):
+    pad = disc(p, 0, 6, 44, 1.5)
+    # 黃銅盤分三階，再加握把底下的套環。
+    ring = np.minimum.reduce([disc(p, 6, 18, 47, 2.5), disc(p, 16, 24, 38, 2.5), disc(p, 22, 32, 17, 2.5)])
+    r = np.hypot(p[..., 0], p[..., 1])
+    z = np.clip(p[..., 2], 30, 76)
+    waist = 8.0 + 4.5 * np.exp(-((z - 32) / 7) ** 2) + 3.0 * np.exp(-((z - 58) / 4) ** 2)
+    grip = np.maximum((r - waist) * .7, np.abs(p[..., 2] - 53) - 23)
+    knob = np.linalg.norm((p - [0, 0, 79]) / np.array([1, 1, .86]), axis=-1) * .9 - 14.5
+    return pad, ring, smin(grip, knob, 2)
+
+
+def render_stamp(w=112, h=126, ss=4):
+    """蓋章重壓的大印章：墨藍橡皮、黃銅箍、深色木握把。底面圓心離圖底 27 像素。"""
+    q, g, hit, face = view(lambda p: np.minimum.reduce(stamp_parts(p)), w, h, ss, 27, 1.0, 150, 220)
+    pad, ring, grip = stamp_parts(q)
+    ink = gloss(q, g, face, (14, 22, 70), (58, 92, 214), (190, 210, 255), 24, 90)
+    brass = gloss(q, g, face, (96, 48, 22), (226, 158, 62), (255, 230, 170), 26, 170)
+    wood = gloss(q, g, face, (46, 14, 24), (142, 52, 44), (255, 200, 160), 30, 150)
+    first = np.argmin(np.stack([pad, ring, grip]), 0)[..., None]
+    col = np.where(first == 0, ink, np.where(first == 1, brass, wood))
+    groove = (first[..., 0] == 1) & (np.abs(q[..., 2] - 12) < 1.0)
+    col = np.where(groove[..., None], np.array([92, 46, 24]), col)
+    return shrink(col, hit, w, h, ss, (34, 16, 30, 255))
+
+
 S = 24
 K = 16
 
@@ -303,30 +350,26 @@ def icon_lantern():
     return finish(s)
 
 
-def icon_tooth(c, x, y, a, k, dim):
+def icon_bulb(c, x, y, a, k, dim):
     c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k)
-    for grow, col in ((.55, (.10, .04, .18)), (0, (1 * dim, .96 * dim, .86 * dim))):
-        c.set_source_rgb(*col)
-        c.move_to(-2.6, -2.2); c.curve_to(-2.4, -3.6, -.8, -3.3, 0, -2.5); c.curve_to(.8, -3.3, 2.4, -3.6, 2.6, -2.2)
-        c.curve_to(3, .2, 2, 1, 1.9, 4.4); c.curve_to(1.5, 5, .9, 3, .1, 1.2)
-        c.curve_to(-.7, 3, -1.4, 5, -1.9, 4.4); c.curve_to(-2, 1, -3, .2, -2.6, -2.2); c.close_path()
-        if grow:
-            c.set_line_width(grow * 2); c.stroke_preserve()
-        c.fill()
-    c.set_source_rgba(.52, .36, .62, .55); c.move_to(1.1, -2.4); c.curve_to(2.4, -1, 1.6, 1, 1.6, 3.8)
-    c.curve_to(2.6, 1, 3, -.6, 2.3, -2.4); c.fill()
+    for grow, glow, metal in ((.6, (.10, .04, .18), (.10, .04, .18)), (0, (1 * dim, .86 * dim, .46 * dim), (.70, .70, .80))):
+        c.rectangle(-1.5 - grow, 1.6, 3 + grow * 2, 3 + grow); c.set_source_rgb(*metal); c.fill()
+        c.arc(0, -1.2, 3 + grow, 0, 7); c.set_source_rgb(*glow); c.fill()
+        poly(c, [(-2.4 - grow, .4), (2.4 + grow, .4), (1.5 + grow, 2.2), (-1.5 - grow, 2.2)], glow)
+    c.set_source_rgba(.30, .26, .42, .9); c.rectangle(-1.5, 2.7, 3, .5); c.fill(); c.rectangle(-1.5, 3.8, 3, .5); c.fill()
+    c.set_source_rgba(1, 1, .92, dim); c.arc(-.9, -2.1, 1.1, 0, 7); c.fill()
     c.restore()
 
 
-def icon_teeth():
+def icon_bulbs():
     s, c = canvas((.36, .20, .55), (.07, .04, .14))
     for a in (-1.35, -.8, -.25):
         g = cairo.LinearGradient(3, 21, 3 + 17 * math.cos(a), 21 + 17 * math.sin(a))
-        g.add_color_stop_rgba(0, .6, .4, 1, 0); g.add_color_stop_rgba(1, .8, .62, 1, .75)
+        g.add_color_stop_rgba(0, 1, .8, .4, 0); g.add_color_stop_rgba(1, 1, .86, .5, .75)
         c.set_source(g); c.set_line_width(2.2); c.move_to(3, 21); c.line_to(3 + 14 * math.cos(a), 21 + 14 * math.sin(a)); c.stroke()
-    icon_tooth(c, 7, 7, -.5, 1.0, .9)
-    icon_tooth(c, 17.2, 17.4, 1.9, 1.0, .9)
-    icon_tooth(c, 14.8, 9.2, .7, 1.35, 1)
+    icon_bulb(c, 6, 6.4, .1, 1.05, .9)
+    icon_bulb(c, 18.2, 18, 1.5, 1.05, .9)
+    icon_bulb(c, 15.4, 8.8, .8, 1.4, 1)
     return finish(s)
 
 
@@ -384,6 +427,93 @@ def icon_whisper():
     return finish(s)
 
 
+def paper(c, dim=1.0):
+    """一張當票，中心在原點，寬 9 高 13。青綠的圓章是鋪子的記號。"""
+    c.rectangle(-5.4, -7.4, 10.8, 14.8); c.set_source_rgb(.16, .10, .20); c.fill()
+    c.rectangle(-4.5, -6.5, 9, 13); c.set_source_rgb(1 * dim, .94 * dim, .78 * dim); c.fill()
+    c.set_source_rgb(.45, .36, .36)
+    for y, wide in ((-4.6, 6.2), (-2.6, 6.2), (-.6, 3.6)):
+        c.rectangle(-3.1, y, wide, .9); c.fill()
+    c.arc(1.2, 3.2, 2.2, 0, 7); c.set_source_rgb(.10, .55, .52); c.fill()
+
+
+def render_ticket(turn):
+    """飛在空中翻面的當票，不加外框。"""
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, S * K, S * K)
+    c = cairo.Context(surface); c.scale(K, K); c.translate(12, 12)
+    flat = math.cos(turn)
+    c.rotate(.35 + .3 * math.sin(turn)); c.scale(max(abs(flat), .22), 1)
+    paper(c, 1.0 if flat >= 0 else .78)
+    im = Image.frombuffer('RGBA', (S * K, S * K), bytes(surface.get_data()), 'raw', 'BGRA', 0, 1)
+    a = np.array(im.resize((S, S), Image.BOX))
+    solid = a[..., 3] > 110
+    a[solid, :3] = np.clip(a[solid, :3] / (a[solid, 3:] / 255.0), 0, 255)
+    a[..., 3] = np.where(solid, 255, 0)
+    a[~solid] = 0
+    return Image.fromarray(a)
+
+
+def icon_ticket():
+    s, c = canvas((.12, .42, .44), (.03, .08, .14))
+    for x, y, a, k, dim in ((6.6, 9.4, -.5, .92, .72), (17.4, 9.8, .5, .92, .86), (12, 13, 0, 1.12, 1)):
+        c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); paper(c, dim); c.restore()
+    return finish(s)
+
+
+def icon_bell():
+    s, c = canvas((.52, .30, .10), (.12, .05, .10))
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(1.3)
+    for r, a in ((10.4, .85), (13, .45)):
+        c.set_source_rgba(1, .84, .45, a)
+        for mid in (-2.62, -.52):
+            c.arc(12, 14.6, r, mid - .34, mid + .34); c.stroke()
+    c.rectangle(3.6, 17.2, 16.8, 3.6); c.set_source_rgb(.13, .06, .09); c.fill()
+    c.rectangle(4.4, 17.9, 15.2, 2.1); c.set_source_rgb(.55, .30, .18); c.fill()
+    c.arc(12, 16.8, 7.6, math.pi, 0); c.close_path(); c.set_source_rgb(.13, .06, .09); c.fill()
+    g = cairo.RadialGradient(9.4, 11.6, .5, 11, 14, 8)
+    g.add_color_stop_rgb(0, 1, 1, .84); g.add_color_stop_rgb(.4, 1, .78, .34); g.add_color_stop_rgb(1, .62, .32, .12)
+    c.arc(12, 16.4, 6.7, math.pi, 0); c.close_path(); c.set_source(g); c.fill()
+    c.rectangle(11.2, 7.2, 1.6, 2.8); c.set_source_rgb(.62, .32, .12); c.fill()
+    c.arc(12, 6.8, 1.9, 0, 7); c.set_source_rgb(1, .86, .46); c.fill()
+    return finish(s)
+
+
+def icon_stamp():
+    s, c = canvas((.20, .28, .64), (.04, .05, .16))
+    for x, h in ((4.2, 6), (7, 4), (17, 4), (19.8, 6)):
+        c.rectangle(x - .5, 2, 1, h); c.set_source_rgba(.75, .86, 1, .55); c.fill()
+    dark = (.07, .04, .12)
+    c.arc(12, 6, 4.1, 0, 7); c.set_source_rgb(*dark); c.fill()
+    poly(c, [(10, 7), (14, 7), (15, 12), (19.6, 15), (4.4, 15), (9, 12)], dark)
+    c.arc(12, 6, 3.2, 0, 7); c.set_source_rgb(.78, .44, .24); c.fill()
+    poly(c, [(10.9, 8), (13.1, 8), (14, 12.6), (17.4, 14.6), (6.6, 14.6), (10, 12.6)], (.62, .32, .18))
+    c.arc(11, 5, 1.1, 0, 7); c.set_source_rgb(1, .78, .56); c.fill()
+    c.rectangle(3.2, 13.8, 17.6, 5); c.set_source_rgb(*dark); c.fill()
+    c.rectangle(4, 14.5, 16, 2.2); c.set_source_rgb(1, .76, .34); c.fill()
+    c.rectangle(4, 16.7, 16, 1.5); c.set_source_rgb(.36, .55, 1); c.fill()
+    c.save(); c.translate(12, 20.4); c.scale(1, .2); c.arc(0, 0, 10, 0, 7); c.restore()
+    c.set_source_rgba(.45, .64, 1, .8); c.set_line_width(1); c.stroke()
+    return finish(s)
+
+
+def icon_alarm():
+    s, c = canvas((.20, .44, .46), (.04, .07, .14))
+    dark = (.06, .06, .14)
+    for r, a in ((10.6, .75), (13, .4)):
+        c.set_line_width(1.2); c.set_source_rgba(.86, .97, 1, a)
+        for mid in (.32, math.pi - .32):
+            c.arc(12, 13.4, r, mid - .36, mid + .36); c.stroke()
+    for x in (-1, 1):
+        c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(2.6); c.set_source_rgb(*dark); c.move_to(12 + x * 3.6, 18.6); c.line_to(12 + x * 5.8, 21.4); c.stroke()
+        for grow, col in ((1, dark), (0, (.80, .88, .94))):
+            c.save(); c.translate(12 + x * 4.4, 6.2); c.rotate(x * .5); c.arc(0, 0, 3.2 + grow, math.pi, 0); c.close_path(); c.set_source_rgb(*col); c.fill(); c.restore()
+    c.arc(12, 13.4, 7.6, 0, 7); c.set_source_rgb(*dark); c.fill()
+    c.arc(12, 13.4, 6.7, 0, 7); c.set_source_rgb(.40, .78, .74); c.fill()
+    c.arc(12, 13.4, 5.1, 0, 7); c.set_source_rgb(.98, .98, .92); c.fill()
+    c.set_source_rgb(*dark); c.set_line_width(1.3); c.move_to(12, 9.6); c.line_to(12, 13.4); c.line_to(14.6, 11.9); c.stroke()
+    return finish(s)
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     def strip(name, frames):
@@ -392,14 +522,19 @@ if __name__ == '__main__':
         for i, f in enumerate(frames):
             im.paste(f, (i * w, 0))
         im.save(f'{OUT}/{name}.png')
-    strip('tooth', [render_tooth(i * math.tau / 8) for i in range(8)])
-    strip('jaw', [render_big(fang, 34), render_big(molar, 24)])
+    strip('bulb', [render_bulb(i * math.tau / 8) for i in range(8)])
     strip('hand', [render_hand(i / 10) for i in range(10)])
     strip('shoe', [render_shoe(i * math.tau / 8) for i in range(8)])
     strip('lips', [render_lips(i / 8) for i in range(8)])
     strip('lips_big', [render_lips(i / 8, 84, 62, 4, 2.1) for i in range(8)])
     strip('heart', [render_heart(.62 * math.sin(i * math.tau / 8)) for i in range(8)])
-    icons = Image.new('RGB', (S * 5, S))
-    for i, f in enumerate((icon_lantern, icon_teeth, icon_shadow, icon_chase, icon_whisper)):
+    strip('ticket', [render_ticket(i * math.tau / 8) for i in range(8)])
+    strip('bell', [render_bell()])
+    strip('stamp', [render_stamp()])
+    strip('alarm', [render_clock()])
+    # 順序就是 SkillData 的 icon，新的加在最後面。
+    makers = (icon_lantern, icon_bulbs, icon_shadow, icon_chase, icon_whisper, icon_ticket, icon_bell, icon_stamp, icon_alarm)
+    icons = Image.new('RGB', (S * len(makers), S))
+    for i, f in enumerate(makers):
         icons.paste(f(), (i * S, 0))
     icons.save(OUT + '/icons.png')

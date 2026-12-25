@@ -45,7 +45,7 @@ func _tell(target: TdEnemy) -> void:
 	_told[target.get_instance_id()] = true
 	var push := (target.ground - _from).normalized()
 	var hit := skill.make_hit()
-	hit.charm = skill.data.charm + skill.data.charm_step * order
+	hit.charm += skill.data.charm_step * order * skill.links().power() * skill.cast_power
 	skill.owner.whispered.emit(_from, target.ground, order)
 	_from = target.ground
 	skill.owner.deal(target, hit, push, skill.hitstop(0.04), 1.5)

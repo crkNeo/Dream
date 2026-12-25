@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/doors/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/bosses/returns.tres" id="4_boss"]
+[ext_resource type="Resource" path="res://art/figures/returns.tres" id="5_king"]
+[ext_resource type="Resource" path="res://data/dreams/doors/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/doors/row.tres" id="c_row"]
+[ext_resource type="Resource" path="res://data/dreams/doors/cross.tres" id="c_cross"]
+[ext_resource type="Resource" path="res://data/dreams/doors/pillar.tres" id="c_pillar"]
+[ext_resource type="Resource" path="res://data/dreams/doors/stairs.tres" id="c_stairs"]
+[ext_resource type="Resource" path="res://data/dreams/doors/hall.tres" id="c_hall"]
+[ext_resource type="Resource" path="res://data/dreams/doors/samples.tres" id="c_samples"]
+[ext_resource type="Resource" path="res://data/dreams/doors/returns.tres" id="c_returns"]
+[ext_resource type="Resource" path="res://data/dreams/doors/nobody.tres" id="c_nobody"]
+[ext_resource type="Resource" path="res://data/dreams/doors/last.tres" id="c_last"]
+[ext_resource type="Resource" path="res://data/dreams/doors/arena.tres" id="c_arena"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "敲不完的門"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_row"), ExtResource("c_cross"), ExtResource("c_pillar"), ExtResource("c_stairs"), ExtResource("c_hall"), ExtResource("c_samples"), ExtResource("c_returns"), ExtResource("c_nobody"), ExtResource("c_last")])
+areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "e:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "a-d", "d-c", "c-e", "e-door", "a-left", "d-right")
+spacing = 0
+rule = "燈越來越暗，揮打打中才會亮"
+dims_in = 20.0
+arena = ExtResource("c_arena")
+boss = ExtResource("4_boss")
+boss_sheet = ExtResource("5_king")
+atlas = ExtResource("3_atlas")
+street = Color(1.0, 0.68, 0.34, 1)
+window = Color(1.0, 0.6, 0.26, 1)
+sky = Color(0.065, 0.05, 0.085, 1)
+edge_depth = 26.0

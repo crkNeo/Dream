@@ -2,8 +2,8 @@ class_name ChoiceView
 extends ShopView
 ## 打倒王之後，決定這個夢的去留。按兩次才算數，不會手滑。
 
-const CARD := Vector2(184, 214)
-const TOP := 92.0
+const CARD := Vector2(184, 236)
+const TOP := 84.0
 const TITLES: Array[String] = ["清除", "收押", "歸還"]
 const TINTS: Array[Color] = [
 	Color(0.72, 0.80, 0.92), Color(0.93, 0.36, 0.42), Color(1.0, 0.78, 0.42)
@@ -29,7 +29,7 @@ func ask(new_job: Commission) -> DreamRecord.Fate:
 func handle(event: InputEvent) -> bool:
 	if clock < 0.8:
 		return true
-	var motion := event as InputEventMouseMotion
+	var motion := ShopView.hover_of(event)
 	if motion != null:
 		var under := _card_at(motion.position)
 		if under >= 0 and under != index:
@@ -42,7 +42,8 @@ func handle(event: InputEvent) -> bool:
 		is_sure = false
 	elif ShopView.is_confirm(event) and index >= 0:
 		var mouse := event as InputEventMouseButton
-		if mouse != null and _card_at(mouse.position) != index:
+		# 滑鼠連點兩下不算按兩次。
+		if mouse != null and (mouse.double_click or _card_at(mouse.position) != index):
 			return true
 		if is_full(index):
 			return true
@@ -53,9 +54,9 @@ func handle(event: InputEvent) -> bool:
 	return true
 
 
-## 架子十二格都滿了，就不能再收押。
+## 架子和庫房都滿了，就不能再收押。
 func is_full(card: int) -> bool:
-	return card == DreamRecord.Fate.KEPT and Story.kept().size() >= Story.SHELF_SIZE
+	return card == DreamRecord.Fate.KEPT and Shelf.is_full()
 
 
 func _select(next: int) -> void:
@@ -83,18 +84,36 @@ func _process(delta: float) -> void:
 
 ## 每張卡：這個夢會怎樣、我得到什麼、她會怎樣。只說發生什麼，不說好不好。
 func texts(card: int) -> Array[String]:
-	var pay := Story.MAIN_PAY if job.is_main else Story.RANDOM_PAY
 	match card:
 		0:
-			var extra := "、1 點天賦" if job.is_main else ""
-			return ["夢不見了，連同它的來由。", "%d 元%s" % [pay, extra], "不會再怕。也想不起在怕什麼。"]
+			var most := Story.talents.gain(job.is_main, DreamRecord.Fate.CLEARED)
+			var usual := Story.talents.gain(job.is_main, DreamRecord.Fate.KEPT)
+			var extra := "、多 1 點天賦" if most > usual else ""
+			var gain := "%d 元%s" % [job.pay(), extra]
+			if job.is_main:
+				gain += "\n%s留在鋪子，以後能拿" % Commission.thing_of(job.client_id)
+			return ["夢不見了，連同它的來由。", gain, StoryLines.after(job.client_id, DreamRecord.Fate.CLEARED)]
 		1:
-			if not job.is_main:
-				return ["放上架子，先替他保管。", "還抽不出技能", "不會再夢到。"]
-			var gain := "技能「貼背追擊」"
-			return ["放上架子，每過一晚變強。", gain, "不會再夢到。滿三晚，就變不回來了。"]
-	var gift := "夜班鞋：走越遠，下一擊越痛" if job.is_main else "%d 個碎屑" % Story.RETURN_SHARDS
-	return ["把夢交回本人手上。", gift, "還會再夢到。但走得到底了。"]
+			var is_regular := job.client_id in Commission.REGULARS
+			var place := "放上架子，先保管著。"
+			if Story.kept().size() >= Story.SHELF_SIZE:
+				place = "架子滿了，先收進庫房。"
+			var after := "不會再夢到。滿三晚，就變不回來了。" if is_regular else "不會再夢到。"
+			var skill := Links.taught(job.client_id, job.gift)
+			if skill != &"":
+				var note := "放在架上才會用"
+				if is_regular:
+					note = "滿三晚變成「%s」" % Links.skill_of(skill).brand_title
+				if job.is_main:
+					note += "\n%s留在鋪子，以後能拿" % Commission.thing_of(job.client_id)
+				return [place, "技能「%s」\n%s" % [Links.title_of(skill), note], after]
+			var gem := Links.find(job.gift)
+			return [place, "輔助「%s」\n%s" % [gem.title, gem.brief], after]
+	var gift := "%d 個碎屑，種類自己選" % job.returned()
+	if job.is_main:
+		var legend := Gear.find_base(Commission.legend_of(job.client_id))
+		gift = "%s：%s" % [legend.title, legend.brief]
+	return ["把夢交回本人手上。", gift, StoryLines.after(job.client_id, DreamRecord.Fate.RETURNED)]
 
 
 func _draw() -> void:
@@ -109,7 +128,7 @@ func _draw() -> void:
 		_draw_card(card, clampf(clock * 2.0 - 0.4 - card * 0.18, 0.0, 1.0))
 	var hint := "%s　選擇　　%s　決定" % [sides_name(), confirm_name()]
 	if is_full(index):
-		hint = "架子滿了，這個夢放不下"
+		hint = "架子和庫房都滿了，這個夢放不下"
 	elif is_sure:
 		hint = "真的要「%s」嗎？　再按一次 %s" % [TITLES[index], confirm_name()]
 	write_center(Rect2(0, 340, 640, 20), hint, 12, GOLD if is_sure else Color(DIM, 0.7 * fade))
@@ -141,8 +160,8 @@ func _draw_card(card: int, fade: float) -> void:
 	write_wrapped(Rect2(left + Vector2(0, 114), line_box), said[0], 11, words)
 	write(left + Vector2(0, 136), "你得到", 9, Color(tint, light * fade))
 	write_wrapped(Rect2(left + Vector2(0, 150), line_box), said[1], 11, words)
-	write(left + Vector2(0, 174), "%s　" % job.client, 9, Color(tint, light * fade))
-	write_wrapped(Rect2(left + Vector2(0, 188), line_box), said[2], 11, words)
+	write(left + Vector2(0, 198), "%s　" % job.client, 9, Color(tint, light * fade))
+	write_wrapped(Rect2(left + Vector2(0, 212), line_box), said[2], 11, words)
 
 
 func _draw_clear(at: Vector2, color: Color) -> void:

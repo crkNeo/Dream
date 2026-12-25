@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/skill_ticket.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"ticket"
+title = "當票飛擲"
+summary = "丟出 3 張當票黏在敵人身上，2 秒後引爆。同一隻身上黏越多越痛。"
+style = 2
+element = 3
+behavior = ExtResource("2_behavior")
+icon = 5
+power = 0.4
+cooldown = 5.0
+crit_base = 0.07
+count = 3
+reach = 7.0
+knockback = 10.0
+delay = 2.0
+after_power = 0.6
+after_step = 0.1
+action = "throw"
+startup = 0.08
+recovery = 0.18

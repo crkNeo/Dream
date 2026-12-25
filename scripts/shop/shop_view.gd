@@ -13,10 +13,15 @@ const DIM := Color(0.95, 0.90, 0.80, 0.55)
 ## 檢查和錄影用：不等玩家，字直接出完。
 static var is_instant := false
 static var _is_stick_ready := true
+## 用按鍵選過之後，滑鼠要真的移開才算，不然碰一下桌子就搶走選擇。
+static var _is_mouse_still := false
+static var _mouse_at := Vector2.INF
 static var _serif: SystemFont
 static var _smooth: Dictionary[String, Texture2D] = {}
 
 var clock := 0.0
+## 上下左右都能選。搖桿改成每格讀一次，斜推才不會先算成橫推。
+var is_grid := false
 
 
 func _init() -> void:
@@ -29,13 +34,34 @@ func _init() -> void:
 func _process(delta: float) -> void:
 	if visible:
 		clock += delta
+		if is_grid:
+			_read_stick()
 		queue_redraw()
 
 
 func open() -> void:
 	clock = 0.0
+	# 搖桿可能在上一個介面關掉之後才放開。
+	var pushed := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	_is_stick_ready = pushed.length() < 0.3
 	visible = true
 	queue_redraw()
+
+
+func _read_stick() -> void:
+	var pushed := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if not InputSetup.using_pad:
+		return
+	if pushed.length() < 0.3:
+		_is_stick_ready = true
+	elif pushed.length() > 0.8 and _is_stick_ready and clock >= 0.35:
+		_is_stick_ready = false
+		steer(pushed.normalized())
+
+
+## 往哪個方向選，is_grid 的介面才會用到。
+func steer(_way: Vector2) -> void:
+	pass
 
 
 func close(value: int) -> void:
@@ -133,6 +159,41 @@ static func step_of(event: InputEvent) -> int:
 	if event.is_echo():
 		return 0
 	return int(event.is_action_pressed("move_right")) - int(event.is_action_pressed("move_left"))
+
+
+## 上下左右都能選的介面用。沒動是零。左搖桿由 _read_stick 處理。
+static func way_of(event: InputEvent) -> Vector2:
+	if event is InputEventJoypadMotion:
+		return Vector2.ZERO
+	if event.is_echo():
+		return Vector2.ZERO
+	var across := ShopView.step_of(event)
+	var button := event as InputEventJoypadButton
+	if button != null and button.pressed and button.button_index == JOY_BUTTON_DPAD_UP:
+		return Vector2.UP
+	if button != null and button.pressed and button.button_index == JOY_BUTTON_DPAD_DOWN:
+		return Vector2.DOWN
+	var down := int(event.is_action_pressed("move_down")) - int(event.is_action_pressed("move_up"))
+	return Vector2(across, down)
+
+
+## 滑鼠真的移動了才回傳。
+static func hover_of(event: InputEvent) -> InputEventMouseMotion:
+	var stick := event as InputEventJoypadMotion
+	# 搖桿放著也會飄一點點，和 InputSetup 一樣超過 0.3 才算。
+	var is_pushed := stick != null and absf(stick.axis_value) > 0.3
+	if event is InputEventKey or event is InputEventJoypadButton or is_pushed:
+		_is_mouse_still = true
+		_mouse_at = Vector2.INF
+	var motion := event as InputEventMouseMotion
+	if motion == null or not _is_mouse_still:
+		return motion
+	if _mouse_at == Vector2.INF:
+		_mouse_at = motion.position
+	if motion.position.distance_to(_mouse_at) < 6.0:
+		return null
+	_is_mouse_still = false
+	return motion
 
 
 static func confirm_name() -> String:

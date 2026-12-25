@@ -1,8 +1,9 @@
 class_name TdFearEffects
 extends RefCounted
-## 恐懼的特效：巨嘴、黑影、手、刀痕。
+## 恐懼的特效：手電筒的光、黑影、手、刀痕。
 
-const BONE: Array[Color] = [Color(1.0, 0.96, 0.84), Color(0.86, 0.78, 0.66)]
+## 碎玻璃：暖的是燈光，冷的是反光。
+const GLASS: Array[Color] = [Color(1.0, 0.92, 0.62), Color(0.78, 0.88, 1.0)]
 
 var fx: TdEffects
 
@@ -11,27 +12,21 @@ func _init(effects: TdEffects) -> void:
 	fx = effects
 
 
-## 碎牙散射：主角面前張開一張大嘴，用力咬合，牙齒從裡面噴出來。
-func jaws(at: Vector2, aim: Vector2) -> void:
-	for index: int in 7:
-		var part := index / 3.0 - 1.0
-		var way := aim.rotated(part * 0.95)
-		for is_upper: bool in [false, true]:
-			var tooth := TdJaw.new()
-			tooth.is_upper = is_upper
-			tooth.column = 1 if absf(part) < 0.2 or absf(part) > 0.9 else 0
-			tooth.size = 1.15 - absf(part) * 0.35
-			tooth.position = fx.spot_of(at + way * (40.0 - absf(part) * 6.0))
-			fx.place(tooth)
+## 燈泡散射：手電筒在面前閃了兩下，燈泡從光裡飛出去。
+func beam(at: Vector2, aim: Vector2) -> void:
+	var light := TdBeam.new()
+	light.aim = aim
+	light.position = fx.spot_of(at)
+	fx.place(light)
 
 
-## 牙齒噴出去的那一刻。
+## 燈泡飛出去的那一刻。
 func spit(at: Vector2, aim: Vector2) -> void:
 	var wave := fx.burst(at, 150.0, 0.42, aim.angle(), 0.62)
-	wave.paint(Color(0.45, 0.16, 0.8), Color(0.95, 0.55, 0.5), Color(1.0, 0.9, 0.74))
+	wave.paint(Color(0.45, 0.16, 0.8), Color(0.98, 0.66, 0.34), Color(1.0, 0.94, 0.72))
 	for index: int in 46:
 		var way := aim.rotated(randfn(0.0, 0.42))
-		var color: Color = BONE.pick_random() if index % 3 != 0 else TdEffects.INK.pick_random()
+		var color: Color = GLASS.pick_random() if index % 3 != 0 else TdEffects.INK.pick_random()
 		var spark := fx.add_spark(at + aim * 30.0, color, randf_range(0.25, 0.75))
 		spark.speed = way * randf_range(80.0, 520.0)
 		spark.lift = randf_range(8.0, 30.0)
@@ -88,12 +83,12 @@ func finish_chase(spots: Array[Vector2]) -> void:
 		fx.lights.flash(spot, Color(0.7, 0.42, 1.0), 150.0, 2.4, 0.22)
 
 
-## 牙齒碎在敵人或牆上。
+## 燈泡破在敵人或牆上。
 func chip(at: Vector2, heading: Vector2) -> void:
 	var wave := fx.burst(at, 30.0, 0.22)
 	wave.paint(Color(0.5, 0.2, 0.85), Color(1.0, 0.72, 0.5), Color(1.0, 0.98, 0.9))
 	for index: int in 11:
-		var spark := fx.add_spark(at, BONE.pick_random(), randf_range(0.2, 0.45))
+		var spark := fx.add_spark(at, GLASS.pick_random(), randf_range(0.2, 0.45))
 		spark.speed = -heading.rotated(randfn(0.0, 0.9)) * randf_range(20.0, 190.0)
 		spark.lift = randf_range(12.0, 20.0)
 		spark.size = randf_range(1.0, 3.0)

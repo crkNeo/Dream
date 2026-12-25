@@ -12,6 +12,8 @@ var _done := 0
 ## 砍過的位置，最後一起炸開。
 var _marks: Array[Vector2] = []
 var _struck: Dictionary[int, int] = {}
+## 這一輪有沒有砍倒人，烙印後用。
+var _has_felled := false
 
 
 func refusal() -> String:
@@ -23,6 +25,7 @@ func begin() -> void:
 	_done = 0
 	_marks.clear()
 	_struck.clear()
+	_has_felled = false
 	released = true
 	owner.protect(0.12)
 
@@ -36,7 +39,7 @@ func tick(_delta: float) -> bool:
 			break
 	if _done >= _targets.size() and owner.state_time >= _targets.size() * HOP_TIME + 0.04:
 		_finish()
-	return owner.state_time >= _targets.size() * HOP_TIME + data.recovery
+	return owner.state_time >= length()
 
 
 func can_cancel() -> bool:
@@ -53,10 +56,12 @@ func _finish() -> void:
 	if not _marks.is_empty():
 		owner.chase_finished.emit(_marks.duplicate())
 		_marks.clear()
+	if _has_felled and data.id in owner.branded:
+		cooldown_left = 0.0
 
 
-func time_left() -> float:
-	return maxf(_targets.size() * HOP_TIME + data.recovery - owner.state_time, 0.0)
+func length() -> float:
+	return _targets.size() * HOP_TIME + data.recovery
 
 
 func pose() -> String:
@@ -95,6 +100,7 @@ func _hop(target: TdEnemy) -> void:
 	if repeats > 0:
 		hit.panic = 1
 	owner.deal(target, hit, owner.aim, 0.08 if is_last else 0.045, 5.0 if is_last else 3.0)
+	_has_felled = _has_felled or not target.is_alive()
 
 
 ## 敵人背後站不下時，改找旁邊。
@@ -104,7 +110,13 @@ func _behind(target: TdEnemy, start: float) -> Vector2:
 		var spot := target.ground - target.aim.rotated(start + turn) * gap
 		if owner.map == null:
 			return spot
-		if owner.map.fits(spot, owner.wall_radius()) and owner.map.has_line(target.ground, spot):
+		if not owner.map.fits(spot, owner.wall_radius()):
+			continue
+		# 躲在門裡的王，腳下那格走不進去，只看中間有沒有隔著房子。
+		var is_shut_in := not owner.map.is_walkable(TdMap.cell_of(target.ground))
+		if owner.map.has_line(target.ground, spot):
+			return spot
+		if is_shut_in and owner.map.has_sight(target.ground, spot):
 			return spot
 	return owner.ground
 

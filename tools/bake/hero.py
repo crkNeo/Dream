@@ -152,9 +152,16 @@ def paint(o,m):
 def picture(H,W,yaw,el,S,ss=3,look='camel',cx=.5,**pose):
     r,m,_=build(look,**pose);RT=turn(yaw);o=shoot(r,S*ss,W*ss,H*ss,W*ss*cx,H*ss*.955,RT,el);R=RT[:9].reshape(3,3);q=paint(o,R@m+RT[9:]);a=q[...,3].astype('uint8');e=cv2.dilate(a,np.ones((3,3),'uint8'),iterations=ss)-a;q[e>0]=(.11,.07,.12,1);q[...,:3]*=q[...,3:];return cv2.resize(q,(W,H),interpolation=cv2.INTER_AREA)
 # ------------------------------------------------------------------ 動作
+def ease(k,xs,ys):
+    """平滑的 np.interp：經過每一個點，不會衝過頭。動作才不會一節一節的。"""
+    xs,ys=np.array(xs,float),np.array(ys,float);d=np.diff(ys)/np.diff(xs);m=np.zeros(len(xs));k=min(max(k,xs[0]),xs[-1])
+    for i in range(1,len(d)):
+        if d[i-1]*d[i]>0: m[i]=2*d[i-1]*d[i]/(d[i-1]+d[i])
+    i=min(np.searchsorted(xs,k,'right')-1,len(d)-1);h=xs[i+1]-xs[i];t=(k-xs[i])/h
+    return float(ys[i]*(1+2*t)*(1-t)**2+m[i]*h*t*(1-t)**2+ys[i+1]*t*t*(3-2*t)+m[i+1]*h*t*t*(t-1))
 def pose(act,k):
     """回傳 (姿勢, 整個人的翻滾 dict)。k 是 0~1。"""
-    I=lambda xs,ys:float(np.interp(k,xs,ys));a=k*2*math.pi;s=math.sin
+    I=lambda xs,ys:ease(k,xs,ys);a=k*2*math.pi;s=math.sin
     if act=='idle': b=.45*s(a);return dict(z=b,RH=(3.4,-10,24+b),LH=(1.6,9.8,22.8+b),flap=.5*s(a+1),swing=(.05*s(a),.06*math.cos(a),-1),hp=.12+.03*s(a)),{}
     if act=='walk':
         st=9.0*s(a);up=max(0,math.cos(a))*3.6;up2=max(0,-math.cos(a))*3.6;b=1.1*abs(math.cos(a))-.9;return dict(z=b,lean=.13,tw=.16*s(a),legs=((st,up),(-st,up2)),RH=(3.5+3.0*s(a),-10,24.3+b),LH=(1.5-6.5*s(a),9.6,24+abs(s(a))*1.6+b),flap=2.2+1.0*s(2*a),sway=.7*s(a),swing=(-.22*math.cos(a),.05,-1),hp=.06),{}
@@ -175,6 +182,12 @@ def pose(act,k):
     if act=='cast': # 舉高提燈再往下一壓，影子從光底下流出去
         u=I([0,.3,.42,.7,1],[.2,1,.35,.1,.0]);z=I([0,.3,.42,1],[0,1.2,-3.2,-1.5])
         return dict(z=z,lean=I([0,.3,.42,1],[.0,-.16,.26,.16]),tw=I([0,.3,.42,1],[0,-.2,.18,.08]),legs=((5,0),(-5,0)),RH=(I([0,.3,.42,1],[6,7,16,12]),-7,30+z+u*24),LH=(I([0,.3,.42,1],[2,4,-3,0]),I([0,.3,.42,1],[11,14,16,12]),28+z+u*9),flap=I([0,.3,.42,.7,1],[0,-1.5,4.2,3.4,1]),swing=(.15,0,-1),hp=I([0,.3,.42,1],[0,-.25,.25,.2])),{}
+    if act=='kneel': # 蹲下來，把燈輕輕放在地上
+        z=I([0,.6,1],[0,-8.5,-10]);return dict(z=z,lean=I([0,.55,1],[0,.30,.46]),tw=I([0,1],[0,-.14]),legs=((I([0,.6,1],[1,5,5.5]),0),(I([0,.6,1],[-1,-6,-7]),I([0,.6,1],[0,1.5,1]))),RH=(I([0,.55,1],[4,9,12.5]),I([0,1],[-10,-6.5]),I([0,.55,1],[24,19,13])),LH=(I([0,1],[1.6,6.5]),I([0,1],[9.8,5.5]),I([0,1],[22.8,17.5])),flap=I([0,.5,1],[0,1.8,1]),swing=(.05,0,-1),hp=I([0,1],[.1,.42])),{}
+    if act=='call': # 手機貼在耳邊，等對方接
+        b=.35*s(a);return dict(z=b,lean=.03,LH=(5.6,5.6,45.5+b),RH=(2.5,-10,23.5+b),tw=.04*s(a),flap=.3*s(a+1),swing=(.04*s(a),.05*math.cos(a),-1),hp=.17+.02*s(a),hy=.05*s(a)),{}
+    if act=='give': # 把東西遞出去
+        u=I([0,.5,1],[0,.8,1]);return dict(z=-.8*u,lean=.03+.13*u,tw=-.16*u,legs=((3.5*u,0),(-3*u,0)),LH=(2+13*u,9.5-5.5*u,23+9*u),RH=(3,-10.5,24-u),flap=I([0,.5,1],[0,1.2,.4]),swing=(-.12*u,.05,-1),hp=.08+.12*u),{}
     if act=='down':
         z=-9*min(k/.45,1);f=max(0,(k-.4)/.6)**1.5;return dict(z=z,lean=.25+.15*min(k/.45,1),legs=((3.5,0),(-3,0)),RH=(8-2*f,-9,14-5*min(k/.45,1)),LH=(7,8,16-5*min(k/.45,1)),flap=1.5,swing=(.1,-.1,-1),hp=.25+.35*k),dict(roll=1.38*f,pivot=(0,0,3),shift=(0,3*f,1.2*f))
 def sprite(act,k,yaw,cell=(96,48,76),look='camel',ss=5):

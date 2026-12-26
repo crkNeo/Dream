@@ -17,16 +17,23 @@ func _ready() -> void:
 func _play() -> void:
 	Story.reset()
 	await _open_shop()
-	await _wait(3.2)
-	_shop.ticket.close(0)
-	await _wait(0.4)
+	await _until(func() -> bool: return _shop.talk.visible)
 	await _read()
+	await _until(func() -> bool: return _shop.ticket.visible)
+	await _wait(2.4)
+	_shop.ticket.close(0)
+	await _until(func() -> bool: return _shop.talk.visible)
+	await _read()
+	await _wait(1.6)
+	_shop.interact(&"lamp")
 	await _until(func() -> bool: return _shop.guest != null)
 	await _until(func() -> bool: return not _shop.is_busy)
 	await _wait(1.2)
 	_shop.interact(&"guest")
 	await _wait(0.3)
-	await _read()
+	while not _shop.ticket.visible:
+		await _read()
+		await get_tree().process_frame
 	await _wait(3.4)
 	_shop.ticket.close(0)
 	await _until(func() -> bool: return _shop.light() == "open")
@@ -37,19 +44,8 @@ func _play() -> void:
 	_shop.interact(&"dream")
 	await _wait(2.2)
 	await _show_dream()
-	Story.finish_dream(6)
+	await _show_king()
 	await _open_shop()
-	# 先說出真相，三選一才會打開。
-	await _until(func() -> bool: return _shop.talk.visible)
-	await _read()
-	await _until(func() -> bool: return _shop.choice.visible)
-	await _wait(2.4)
-	for card: int in [0, 1, 2]:
-		_shop.choice.index = card
-		await _wait(1.6)
-	_shop.choice.is_sure = true
-	await _wait(1.4)
-	_shop.choice.close(DreamRecord.Fate.RETURNED)
 	await _until(func() -> bool: return _shop.talk.visible)
 	await _wait(0.2)
 	await _read()
@@ -82,13 +78,37 @@ func _show_dream() -> void:
 		if _room.map.fits(at, 14.0) and _room.map.has_sight(player.ground, at):
 			spots.append(at)
 	for index: int in mini(kinds.size(), spots.size()):
-		_room._spawn_enemy(spots[index * (spots.size() / kinds.size())], kinds[index])
+		_room.spawn_enemy(spots[index * (spots.size() / kinds.size())], kinds[index])
 	_is_fighting = true
 	await _wait(14.0)
 	_is_fighting = false
 	player.move_direction = Vector2.ZERO
-	_room.story.bark(&"boss_down")
-	await _wait(3.6)
+
+
+## 打王，王停下來，先按左鍵按到一半反悔，再放下燈。
+func _show_king() -> void:
+	await _room.story.pass_door()
+	_room.camera.zoom = Vector2.ONE
+	await _wait(2.0)
+	_is_fighting = true
+	await _wait(12.0)
+	_room.boss.health = 2.0
+	await _until(func() -> bool: return _room.boss.has_stopped)
+	_is_fighting = false
+	_room.player.move_direction = Vector2.ZERO
+	var verdict := _room.story.verdict
+	await _until(func() -> bool: return verdict.stage == TdVerdict.Stage.CHOICE)
+	await _wait(2.4)
+	verdict.held[TdVerdict.Side.STRIKE] = true
+	await _wait(0.7)
+	verdict.held[TdVerdict.Side.STRIKE] = false
+	await _wait(1.6)
+	verdict.held[TdVerdict.Side.SPARE] = true
+	await _until(func() -> bool: return verdict.picked >= 0)
+	verdict.held[TdVerdict.Side.SPARE] = false
+	await _until(func() -> bool: return not verdict.is_busy())
+	await _wait(1.6)
+	Story.finish_dream(6)
 
 
 ## 簡單的打法：對準最近的，靠近就揮打，技能輪流放。
@@ -100,7 +120,7 @@ func _physics_process(_delta: float) -> void:
 	player.aim_with_pad(Vector2.ZERO)
 	var best: TdActor = null
 	for enemy: TdActor in player.living_enemies():
-		if (enemy as TdEnemy).is_guard:
+		if (enemy as TdEnemy).is_guard and enemy != _room.boss:
 			continue
 		if best == null or _gap(enemy) < _gap(best):
 			best = enemy

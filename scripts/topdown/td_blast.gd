@@ -50,6 +50,7 @@ func advance(delta: float) -> void:
 			continue
 		var hit := HitInfo.new()
 		hit.amount = amount
+		hit.look = &"blast"
 		hit.knockback = 60.0
 		# 被炸到的倒下也會炸，一路傳下去。
 		hit.burst = fuse if is_chain else null

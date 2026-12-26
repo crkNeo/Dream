@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="FindRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/topdown/run_boon.gd" id="1_boon"]
+[ext_resource type="Script" path="res://scripts/topdown/find_rules.gd" id="2_rules"]
+[ext_resource type="Script" path="res://scripts/skills/support_data.gd" id="3_gem"]
+[ext_resource type="Resource" path="res://data/supports/again.tres" id="s_again"]
+[ext_resource type="Resource" path="res://data/supports/fear.tres" id="s_fear"]
+[ext_resource type="Resource" path="res://data/supports/love.tres" id="s_love"]
+[ext_resource type="Resource" path="res://data/supports/burst.tres" id="s_burst"]
+
+[sub_resource type="Resource" id="fear"]
+script = ExtResource("1_boon")
+id = &"fear"
+title = "還在怕"
+tint = Color(0.68, 0.52, 1.0, 1)
+stats = Dictionary[StringName, float]({&"fear": 0.2, &"fear_damage": 0.3})
+
+[sub_resource type="Resource" id="desire"]
+script = ExtResource("1_boon")
+id = &"desire"
+title = "還捨不得"
+tint = Color(1.0, 0.58, 0.72, 1)
+stats = Dictionary[StringName, float]({&"desire": 35.0, &"spell": 0.15})
+
+[sub_resource type="Resource" id="repeat"]
+script = ExtResource("1_boon")
+id = &"repeat"
+title = "停不下來"
+tint = Color(1.0, 0.8, 0.42, 1)
+stats = Dictionary[StringName, float]({&"speed": 0.1, &"cooldown": 0.12})
+
+[sub_resource type="Resource" id="omen"]
+script = ExtResource("1_boon")
+id = &"omen"
+title = "先看到了"
+tint = Color(0.42, 0.9, 0.8, 1)
+stats = Dictionary[StringName, float]({&"crit_rate": 1.0, &"crit_damage": 0.3})
+
+[sub_resource type="Resource" id="wake"]
+script = ExtResource("1_boon")
+id = &"wake"
+title = "還不想醒"
+tint = Color(0.55, 0.74, 1.0, 1)
+stats = Dictionary[StringName, float]({&"sleep": 30.0, &"tough": 0.08})
+
+[sub_resource type="Resource" id="nerve"]
+script = ExtResource("1_boon")
+id = &"nerve"
+title = "多一點膽子"
+tint = Color(0.55, 0.74, 1.0, 1)
+stats = Dictionary[StringName, float]({&"damage": 0.4, &"sleep": -20.0})
+
+[sub_resource type="Resource" id="still"]
+script = ExtResource("1_boon")
+id = &"still"
+title = "少走一點路"
+tint = Color(1.0, 0.8, 0.42, 1)
+stats = Dictionary[StringName, float]({&"cooldown": 0.2, &"move": -0.1})
+
+[sub_resource type="Resource" id="ending"]
+script = ExtResource("1_boon")
+id = &"ending"
+title = "先看到結局"
+tint = Color(0.42, 0.9, 0.8, 1)
+stats = Dictionary[StringName, float]({&"crit_rate": 1.4, &"crit_damage": 0.4, &"tough": -0.15})
+
+[sub_resource type="Resource" id="kindness"]
+script = ExtResource("1_boon")
+id = &"kindness"
+title = "別人的好意"
+tint = Color(1.0, 0.58, 0.72, 1)
+stats = Dictionary[StringName, float]({&"desire": 55.0, &"desire_time": 1.0, &"speed": -0.08})
+
+[sub_resource type="Resource" id="nightmare"]
+script = ExtResource("1_boon")
+id = &"nightmare"
+title = "別人的噩夢"
+tint = Color(0.68, 0.52, 1.0, 1)
+stats = Dictionary[StringName, float]({&"fear": 0.3, &"fear_damage": 0.4, &"sleep": -20.0})
+
+[sub_resource type="Resource" id="heavy"]
+script = ExtResource("1_boon")
+id = &"heavy"
+title = "重一點的燈"
+tint = Color(0.55, 0.74, 1.0, 1)
+stats = Dictionary[StringName, float]({&"melee": 0.6, &"cooldown": -0.2})
+
+[sub_resource type="Resource" id="hurry"]
+script = ExtResource("1_boon")
+id = &"hurry"
+title = "趕時間"
+tint = Color(1.0, 0.8, 0.42, 1)
+stats = Dictionary[StringName, float]({&"speed": 0.15, &"move": 0.08, &"tough": -0.15})
+
+[resource]
+script = ExtResource("2_rules")
+frozen = Array[ExtResource("1_boon")]([SubResource("fear"), SubResource("desire"), SubResource("repeat"), SubResource("omen"), SubResource("wake")])
+deals = Array[ExtResource("1_boon")]([SubResource("nerve"), SubResource("still"), SubResource("ending"), SubResource("kindness"), SubResource("nightmare"), SubResource("heavy"), SubResource("hurry")])
+lent = Array[ExtResource("3_gem")]([ExtResource("s_again"), ExtResource("s_fear"), ExtResource("s_love"), ExtResource("s_burst")])

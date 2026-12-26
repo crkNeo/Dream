@@ -21,17 +21,7 @@ const DARK_EDGE := 3.0
 const CHASE_EDGE := Vector3(0.75, 0.22, 1.0)
 const HERO := preload("res://art/figures/hero.tres")
 const BURST := preload("res://data/supports/burst.tres")
-const SHADE := preload("res://art/figures/shade.tres")
-const BEAST := preload("res://art/figures/beast.tres")
-const GUARD := preload("res://art/figures/guard.tres")
 const STEPS := preload("res://art/figures/steps.tres")
-const SHEETS := {
-	TdEnemy.Kind.SHADE: SHADE,
-	TdEnemy.Kind.BEAST: BEAST,
-	TdEnemy.Kind.GUARD: GUARD,
-	TdEnemy.Kind.THROWER: preload("res://art/figures/thrower.tres"),
-	TdEnemy.Kind.KEEPER: preload("res://art/figures/keeper.tres"),
-}
 
 @export var first_seed := 0
 ## data/dreams/ 裡的資料夾名稱。用到才載入，不會把每張地圖的圖都放進記憶體。
@@ -53,17 +43,30 @@ var theme: DreamTheme
 var guard: TdEnemy
 ## 接了委託才有。直接開這個場景就是測試用的跑圖。
 var story: TdStory
+## 開場才有：由它決定鏡頭、王和什麼時候結束。
+var director: TdDirector
 ## 這張單子的階級和詞綴。沒接委託就是最普通的一張。
 var job := Commission.new()
 var markers: Array[TdMarker] = []
+## 主角放出去、會留在場上一陣子的東西。
+var casts: Array[GDScript] = [
+	TdPool, TdBulb, TdWhisper, TdTicket, TdBell, TdStamp, TdBlast, TdAlarm, TdRideBus, TdDraw,
+]
 var exit_marker: TdMarker
+## 夢的規則「終點就是起點」，沒有這條就是空的。
+var loop: TdLoop
+## 隨機事件，和這一場的強化。
+var finds := TdFinds.create(self)
 
 var _map_seed := 0
+## 現在有多黑，只有沒有燈的路用得到。
+var _gloom := 0.0
 ## 這張地圖撿過幾次碎屑。
 var _picked := 0
 ## 穿著傳奇會換樣子。
 var _look: FigureSheet = HERO
 var _loot: Array[TdLoot] = []
+var _packs: TdPacks
 var _build_token := 0
 var _failures := 0
 var _camera_at := Vector2.ZERO
@@ -114,6 +117,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	hud.room = self
+	add_child(finds)
 	fog.material = lights.fog_material
 	lights.set_enabled(true)
 	effects.world = world
@@ -141,13 +145,14 @@ func _ready() -> void:
 	player.stamp_landed.connect(_on_stamp_landed)
 	player.alarm_shook.connect(_on_alarm_shook)
 	player.covered.connect(func(by: TdEnemy) -> void: _say(by, "替你擋下", Color(0.72, 1.0, 0.8)))
+	player.guarded.connect(func(to: String) -> void: _pop(player, to, Color(0.72, 1.0, 0.8), 13))
 	player.blasted.connect(effects.pawn.blast)
 	player.shocked.connect(effects.pawn.ring.bind(true))
 	if Story.is_dreaming():
 		story = TdStory.new(self)
 		add_child(story)
 		story.begin()
-	else:
+	elif director == null:
 		build(first_seed if first_seed != 0 else randi())
 
 
@@ -217,6 +222,7 @@ func _apply(layout: DreamLayout, map_seed: int) -> void:
 	is_building = false
 	is_arena = false
 	boss = null
+	loop = null
 	_map_seed = map_seed
 	Feel.reset()
 	for child: Node in world.get_children():
@@ -239,10 +245,8 @@ func _apply(layout: DreamLayout, map_seed: int) -> void:
 	player.is_lit = false
 	_forget_left = theme.forget_every
 	player.glow = 1.0
-	if theme.chase_delay > 0.0:
-		world.add_child(TdChaser.create(player, theme, lights.figure_material(_look, false)))
-	if theme.light_every > 0.0:
-		world.add_child(TdSensor.create(player, theme, lights))
+	_gloom = theme.gloom
+	TdRule.begin(self, lights.figure_material(_look, false))
 	if story != null and job.is_main:
 		world.add_child(TdFarLight.create(self, DreamScenery.glow_material()))
 	RenderingServer.set_default_clear_color(theme.sky)
@@ -256,8 +260,6 @@ func _apply(layout: DreamLayout, map_seed: int) -> void:
 	player.revive_at(TdMap.cell_center(map.start_cell))
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 
-	var rng := RandomNumberGenerator.new()
-	rng.seed = map_seed + 1
 	if has_art:
 		DreamScenery.new().build(layout, theme, lights, world, player)
 	else:
@@ -265,28 +267,61 @@ func _apply(layout: DreamLayout, map_seed: int) -> void:
 			for x: int in map.size.x:
 				_add_prop(Vector2i(x, y))
 	player.dress(_look, lights.figure_material(_look, has_art))
-	var nearest := _nearest_pack(layout)
-	for cell: Vector2i in layout.pack_cells:
-		var pack := _pick_pack(rng, cell == nearest)
-		var crowd := job.total(&"crowd")
-		if crowd > 0.0:
-			for index: int in floori(pack.size() * crowd + rng.randf()):
-				pack.append(TdEnemy.Kind.SHADE)
-		for kind: TdEnemy.Kind in pack:
-			_spawn_enemy(_spot_near(rng, cell), kind)
+	_packs = TdPacks.new(self, layout.pack_cells, map_seed)
+	_packs.spawn()
+	# 王的場地沒有這條規則。
+	if theme.loops and not layout.benches.is_empty():
+		loop = TdLoop.create(self, layout.benches)
+		world.add_child(loop)
 	for cell: Vector2i in layout.shard_cells:
-		_add_marker(TdMap.cell_center(cell), false)
-	guard = _spawn_enemy(TdMap.cell_center(layout.guard_cell), TdEnemy.Kind.GUARD)
+		add_shard(TdMap.cell_center(cell))
+	guard = spawn_enemy(TdMap.cell_center(layout.guard_cell), TdEnemy.Kind.GUARD)
 	# 同一張地圖每次都一樣，用順序就認得是哪一隻。
 	for index: int in enemies().size():
 		enemies()[index].set_meta(&"drop", "m%d" % index)
 	guard.set_meta(&"drop", "guard")
 	exit_marker = _add_marker(TdMap.cell_center(map.exit_cell), true)
+	finds.scatter(layout, map_seed)
 	_camera_at = player.position
 	camera.position = player.position
 	_update_lights(0.0)
 	hud.minimap.map = map
 	hud.minimap.queue_redraw()
+
+
+## 「終點就是起點」：人回到起點，同一群又站在原地，守門的不再來。
+## 上一圈打倒過的不會再掉東西，還沒打倒的照樣會掉。
+func _go_round() -> void:
+	var left: Array[String] = []
+	for enemy: TdEnemy in enemies():
+		if enemy.is_alive():
+			left.append(enemy.get_meta(&"drop", ""))
+		world.remove_child(enemy)
+		enemy.queue_free()
+	_hit_labels.clear()
+	guard = null
+	exit_marker.is_open = false
+	player.place(TdMap.cell_center(map.start_cell))
+	player.tape.clear()
+	finds.go_round()
+	_packs.spawn()
+	for index: int in enemies().size():
+		if "m%d" % index in left:
+			enemies()[index].set_meta(&"drop", "m%d" % index)
+	map.update_distance(player.ground)
+	_camera_at = player.position
+	camera.position = player.position
+	finished = false
+	world.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## 找到沒剪過的那張票，門才真的開。
+func found_ticket() -> void:
+	exit_marker.is_open = true
+	lights.flash(loop.bench, TdLoop.SHINE, 260.0, 3.0, 0.5)
+	_pop(player, "這張票沒有剪過", TdLoop.PAPER, 14)
+	if story != null:
+		story.bark(&"ticket")
 
 
 ## 霧和最後的光暈。灰模用不到。
@@ -296,8 +331,10 @@ func show_air(value: bool) -> void:
 
 
 func goal_text() -> String:
-	if finished:
+	if finished or _is_deciding():
 		return ""
+	if loop != null and loop.goal() != "":
+		return loop.goal()
 	if exit_marker != null and exit_marker.is_open:
 		return "門開了，走進去離開" if story == null or is_arena else "門開了，裡面有東西在等"
 	if boss != null:
@@ -325,7 +362,7 @@ func enemies() -> Array[TdEnemy]:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if story != null and _is_test_key(event):
+	if (story != null or director != null) and _is_test_key(event):
 		return
 	if event.is_action_pressed("reset_room") and not event.is_echo():
 		if is_arena:
@@ -381,12 +418,14 @@ func advance(delta: float) -> void:
 	elapsed += delta
 	player.harm = job.harm() * (Commission.RULES.late_harm if time_left() <= 0.0 else 1.0)
 	_repath_left -= delta
-	if _repath_left <= 0.0:
+	if _repath_left <= 0.0 and not _is_deciding():
 		_repath_left = REPATH_TIME
 		map.update_distance(player.ground)
 		map.reveal(player.ground)
 		hud.minimap.queue_redraw()
 	if not player.is_alive():
+		if director != null or _use_ticket():
+			return
 		_down_time += delta
 		if _down_time >= 1.5 and story != null:
 			story.wake()
@@ -396,9 +435,15 @@ func advance(delta: float) -> void:
 			else:
 				build(_map_seed)
 		return
-	_tick_forget(delta)
-	if theme.dims_in > 0.0:
-		_tick_dim(delta)
+	if _is_deciding():
+		return
+	if is_arena and exit_marker.is_open:
+		# 王的事結束了，夢的規則也停。
+		player.forgotten = null
+	else:
+		_tick_forget(delta)
+		if theme.dims_in > 0.0:
+			_tick_dim(delta)
 	for marker: TdMarker in markers.duplicate():
 		if marker.ground.distance_to(player.ground) > 22.0:
 			continue
@@ -414,6 +459,22 @@ func advance(delta: float) -> void:
 	for loot: TdLoot in _loot.duplicate():
 		if loot.ground.distance_to(player.ground) <= 24.0:
 			_take_loot(loot)
+
+
+## 傳奇「沒剪過的車票」：每張委託第一次驚醒時，回到幾秒前站的地方。
+func _use_ticket() -> bool:
+	var back := player.talents.total(&"turn_back")
+	var then := player.tape.ago(back)
+	if back <= 0.0 or job.is_punched or then == null:
+		return false
+	job.is_punched = true
+	player.revive_at(player.tape.free_spot(back, map, player.ground))
+	# 至少留四成體力，才不會一醒來又倒。
+	player.health = maxf(then.health, player.max_health * Damage.COME_BACK)
+	player.protect(Damage.COME_BACK_TIME)
+	effects.pawn.tear(player.ground, 3)
+	_pop(player, "車票剪掉了", TdLoop.PAPER, 15)
+	return true
 
 
 ## 夢的規則「忘掉一招」。正在放的那招放得完，輪流忘，不會一直是同一招。
@@ -478,26 +539,56 @@ func _take_loot(loot: TdLoot) -> void:
 
 
 ## 打倒時掉裝備。照地圖和順序決定，重打同一張單不會再洗一次。
-func _drop_loot(enemy: TdEnemy) -> void:
+func _drop_loot(enemy: TdEnemy, spot := enemy.ground) -> void:
 	if not enemy.has_meta(&"drop"):
 		return
 	var from: String = enemy.get_meta(&"drop")
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([_map_seed, from])
+	rng.seed = hash([job.map_seed, from])
 	var found := Gear.drops(
 		rng, job.tier, enemy == guard and boss == null, enemy == boss, job.total(&"loot")
 	)
+	var is_struck := enemy == boss and job.verdict == Commission.Verdict.STRUCK
+	if is_struck and Commission.legend_of(job.client_id) != &"":
+		# 打倒的，他忘了那是誰的，就掉在這裡。
+		found.append(GearItem.create(Gear.find_legend(Commission.legend_of(job.client_id), false)))
+	lay_loot(found, from, spot)
+
+
+## 把裝備攤在地上。from 是從哪裡掉的，同一張單撿過就不再給。
+func lay_loot(found: Array[GearItem], from: String, spot: Vector2) -> void:
 	for index: int in found.size():
 		var id := "%s_%d" % [from, index]
 		if story != null and (id in job.looted or story.loot.has(id)):
 			continue
-		var at := enemy.ground + Vector2(index * 26.0 - (found.size() - 1) * 13.0, 0)
+		var at := spot + Vector2(index * 26.0 - (found.size() - 1) * 13.0, 0)
 		if not map.fits(at, 8.0):
-			at = enemy.ground
+			at = spot
 		var loot := TdLoot.create(found[index], id, at)
 		loot.position = TdMap.to_screen(at).round() + Vector2(0, map.drop_at(at))
 		world.add_child(loot)
 		_loot.append(loot)
+
+
+func _is_deciding() -> bool:
+	return story != null and story.is_deciding()
+
+
+## 王停下來了：場上會傷人的東西、夢的規則全部收掉，誰都不會再受傷。
+func quiet() -> void:
+	player.protect(0.2)
+	Feel.freeze(0.2)
+	_drop_casts()
+	get_tree().call_group(TdChaser.GROUP, &"queue_free")
+	for child: Node in world.get_children():
+		if child is TdLob or child is TdRecall or child is TdHazard:
+			child.queue_free()
+
+
+## 放下燈：王沒有倒，該掉的照掉，門也開。東西掉在牠原本站的地方，才不會被大衣擋住。
+func let_go(at: Vector2) -> void:
+	_drop_loot(boss, at)
+	exit_marker.is_open = true
 
 
 ## 走進門：招式和特效全部收掉，畫面不能停在一半。
@@ -508,8 +599,13 @@ func _leave() -> void:
 	effects.clear()
 	_drop_casts()
 	for child: Node in world.get_children():
-		if child is TdLob or child is TdRecall:
+		if child is TdLob or child is TdRecall or child is TdHazard:
 			child.queue_free()
+	if loop != null and loop.turn_back():
+		if story != null:
+			await story.go_round()
+		_go_round()
+		return
 	if story != null:
 		story.pass_door()
 
@@ -517,11 +613,7 @@ func _leave() -> void:
 ## 收掉主角放出去、還沒生效完的東西。他倒下時也要收，不然人醒了王才被打倒。
 func _drop_casts() -> void:
 	for child: Node in world.get_children():
-		if child is TdPool or child is TdBulb or child is TdWhisper:
-			child.queue_free()
-		elif child is TdTicket or child is TdBell or child is TdStamp or child is TdBlast:
-			child.queue_free()
-		elif child is TdAlarm:
+		if casts.any(func(kind: GDScript) -> bool: return is_instance_of(child, kind)):
 			child.queue_free()
 
 
@@ -531,9 +623,14 @@ func _process(delta: float) -> void:
 	if player.scripted:
 		lead = Vector2.ZERO
 	var target := player.position + Vector2(0, -16) + lead
-	if is_instance_valid(boss) and boss.is_alive() and boss.state != TdEnemy.State.SLEEP:
+	var is_near := is_instance_valid(boss) and boss.is_alive() and boss.state != TdEnemy.State.SLEEP
+	if director != null:
+		target = director.camera_spot()
+	elif _is_deciding():
+		target = story.verdict.camera_spot()
+	elif is_near and not boss.has_stopped:
 		# 王很高，鏡頭往牠那邊靠，頭才不會被切掉。
-		var toward := boss.position + Vector2(0, -50) - player.position
+		var toward := boss.camera_spot() + Vector2(0, -50) - player.position
 		target += toward.limit_length(240.0) * 0.32
 	_camera_at = _camera_at.lerp(target, 1.0 - exp(-10.0 * delta))
 	# 鏡頭停在整數像素，像素圖才不會抖動。
@@ -564,15 +661,18 @@ func _update_lights(delta: float) -> void:
 	fog.position = camera.position
 	var lantern := player.lantern_lamp()
 	lantern.radius *= lerpf(0.5, 1.0, player.glow)
-	lights.dim = lerpf(0.12, 1.0, player.glow)
-	if theme.dims_in > 0.0:
+	# 王停下來說話時亮回來，才看得到他們的樣子。
+	_gloom = move_toward(_gloom, 0.0 if _is_deciding() else theme.gloom, delta)
+	lights.darken(lerpf(0.12, 1.0, player.glow), _gloom)
+	if theme.dims_in > 0.0 or theme.gloom > 0.0:
 		# 越暗輪廓越亮：看不遠可以，看不到誰在打你不行。
 		for foe: TdActor in player.living_enemies():
 			var edge := BOSS_EDGE if foe == boss else ENEMY_EDGE
-			foe.set_effect_color(&"edge_light", edge * lerpf(DARK_EDGE, 1.0, player.glow))
+			var bright := player.glow * (1.0 - _gloom)
+			foe.set_effect_color(&"edge_light", edge * lerpf(DARK_EDGE, 1.0, bright))
 	var carried: Array[DreamLamp] = [lantern]
 	for marker: TdMarker in markers:
-		if marker.position.distance_to(camera.position) > 460.0:
+		if not marker.visible or marker.position.distance_to(camera.position) > 460.0:
 			continue
 		if marker.is_exit:
 			var power := 3.0 if marker.is_open else 1.3
@@ -582,8 +682,11 @@ func _update_lights(delta: float) -> void:
 		elif carried.size() < 8:
 			var at := marker.ground + Vector2(3, 3)
 			carried.append(DreamLamp.create(at, 14.0, 74.0, Color(0.3, 0.6, 1.0), 1.5))
+	carried.append_array(finds.lamps(camera.position))
 	if boss != null:
 		carried.append_array(boss.lamps())
+	if loop != null and loop.is_waiting():
+		carried.append(loop.light())
 	DreamSprite.threats.clear()
 	var bodies: Array[Vector4] = [Vector4(player.ground.x, player.ground.y, 6.0, 40.0)]
 	for enemy: TdEnemy in enemies():
@@ -603,66 +706,11 @@ func _add_prop(cell: Vector2i) -> void:
 	world.add_child(prop)
 
 
-## 在標記附近找一個站得下的位置。
-func _spot_near(rng: RandomNumberGenerator, cell: Vector2i) -> Vector2:
-	var center := TdMap.cell_center(cell)
-	for index: int in 12:
-		var at := center + Vector2(rng.randf_range(-70, 70), rng.randf_range(-70, 70))
-		if map.fits(at, 13.0) and map.has_line(center, at):
-			return at
-	return center
-
-
-## 離起點最近的一群。
-func _nearest_pack(layout: DreamLayout) -> Vector2i:
-	map.update_distance(TdMap.cell_center(map.start_cell))
-	var best := Vector2i(-1, -1)
-	for cell: Vector2i in layout.pack_cells:
-		if best.x < 0 or map.distance_at(cell) < map.distance_at(best):
-			best = cell
-	return best
-
-
-## 一群 3 到 4 隻。第一群只有靠近的，後面才混進別種，每群至少留一隻靠近的。
-func _pick_pack(rng: RandomNumberGenerator, is_first: bool) -> Array[TdEnemy.Kind]:
-	var pack: Array[TdEnemy.Kind] = []
-	for index: int in rng.randi_range(3, 4):
-		pack.append(TdEnemy.Kind.SHADE)
-	if is_first:
-		return pack
-	if rng.randf() < 0.5:
-		pack[0] = TdEnemy.Kind.BEAST
-	if rng.randf() < 0.6:
-		pack[1] = TdEnemy.Kind.THROWER
-	if pack.size() > 3 and rng.randf() < 0.75:
-		pack[2] = TdEnemy.Kind.KEEPER
-	return pack
-
-
-func _new_enemy(kind: TdEnemy.Kind) -> TdEnemy:
-	match kind:
-		TdEnemy.Kind.THROWER:
-			var thrower := TdThrower.new()
-			thrower.make_thrower()
-			return thrower
-		TdEnemy.Kind.KEEPER:
-			var keeper := TdKeeper.new()
-			keeper.make_keeper()
-			return keeper
-	var enemy := TdEnemy.new()
-	enemy.max_health = 60.0
-	if kind == TdEnemy.Kind.GUARD:
-		enemy.make_guard()
-	elif kind == TdEnemy.Kind.BEAST:
-		enemy.make_beast()
-	return enemy
-
-
-func _spawn_enemy(at: Vector2, kind: TdEnemy.Kind) -> TdEnemy:
-	var enemy := _new_enemy(kind)
+func spawn_enemy(at: Vector2, kind: TdEnemy.Kind) -> TdEnemy:
+	var enemy := TdPacks.make(kind, theme.mob)
 	enemy.map = map
 	enemy.toughness = job.life()
-	var sheet: FigureSheet = SHEETS[kind]
+	var sheet := TdPacks.sheet_of(kind, theme.mob)
 	enemy.place(at)
 	enemy.defeated.connect(_on_enemy_defeated.bind(enemy))
 	world.add_child(enemy)
@@ -708,9 +756,10 @@ func _swap_guard_for_boss() -> TdBoss:
 	var at := guard.ground
 	world.remove_child(guard)
 	guard.queue_free()
-	var king := theme.boss.make()
+	var numbers: BossData = theme.boss if director == null else director.coat
+	var king := numbers.make()
 	king.map = map
-	king.make_boss(theme.boss)
+	king.make_boss(numbers)
 	king.toughness = job.life()
 	king.place(at)
 	king.furnish(self)
@@ -718,6 +767,9 @@ func _swap_guard_for_boss() -> TdBoss:
 	king.defeated.connect(_on_enemy_defeated.bind(king))
 	world.add_child(king)
 	var sheet := theme.boss_sheet if theme.boss_sheet != null else STEPS
+	if king is TdBossYesterday:
+		# 你今天穿什麼，牠就穿什麼。
+		sheet = _look
 	king.dress(sheet, lights.figure_material(sheet, theme.atlas != null))
 	king.figure.material.set_shader_parameter("edge_light", BOSS_EDGE)
 	_connect_enemy(king)
@@ -729,7 +781,7 @@ func _swap_guard_for_boss() -> TdBoss:
 
 func _on_boss_enraged() -> void:
 	_kick(4.0, 8.0)
-	_say(boss, theme.boss.rage_line, Color(1.0, 0.5, 0.42))
+	_say(boss, boss.data.rage_line, Color(1.0, 0.5, 0.42))
 
 
 ## 頭上的一句話，比傷害數字高一截才不會疊在一起。
@@ -748,6 +800,10 @@ func _add_marker(at: Vector2, as_exit: bool) -> TdMarker:
 	world.add_child(marker)
 	markers.append(marker)
 	return marker
+
+
+func add_shard(at: Vector2) -> void:
+	_add_marker(at, false)
 
 
 func _on_enemy_defeated(enemy: TdEnemy) -> void:
@@ -801,6 +857,9 @@ func _on_skill_released(skill: Skill) -> void:
 	if skill is SkillBulb:
 		effects.fear.spit(player.ground, player.aim)
 		_kick(3.0, 5.0)
+	elif skill is SkillBus:
+		effects.dust(player.ground + player.aim * 20.0, 8)
+		_kick(2.0, 4.0)
 	elif skill is SkillShadow:
 		var data := skill.data
 		effects.fear.open_shadow((skill as SkillShadow).spot, skill.reach(), data.duration)
@@ -883,6 +942,13 @@ func _spread_panic(from: TdEnemy) -> void:
 			if threads < MAX_THREADS:
 				threads += 1
 				effects.fear.thread(from.ground, enemy.ground)
+
+
+## 讓黏在這個人身上的當票飄掉。
+func drop_tickets(from: TdActor) -> void:
+	for node: Node in world.get_children():
+		if node is TdTicket and (node as TdTicket).target == from:
+			(node as TdTicket)._drop()
 
 
 func _on_panic_hurt(amount: float, enemy: TdEnemy) -> void:

@@ -72,7 +72,12 @@ def pose(act,k):
         st=7.6*s(a);b=.9*abs(math.cos(a))-.8;return dict(z=b,lean=.09,tw=.14*s(a),legs=((st,max(0,math.cos(a))*3.0),(-st,max(0,-math.cos(a))*3.0)),RH=(1+5.5*s(a),-8.6,23.5+b),LH=(1-5.5*s(a),8.6,23.5+b),flap=1.6+.6*s(2*a),sway=.6*s(a),hp=.08),{}
     if act=='talk': b=.4*s(a);u=.5-.5*math.cos(a);return dict(z=b,RH=(6.6,-3.5,25.5+b),LH=(8.5+2*u,6.5+u,28+6*u+b),tw=-.08*u,hp=.06+.05*s(a),hy=.08*s(a)),{}
     if act=='sleep': b=.35*s(a);return dict(z=-11.5,lean=-.10+.012*s(a),sit=1,legs=((12.5,0),(11.5,0)),RH=(8.5,-2.2,18+b),LH=(8.8,2.4,17.2+b),hp=.62+.03*s(a),hy=.16,eyes='shut',flap=-1.2),{}
+def common(act,k):
+    """每位客人都有的兩個動作：把東西遞給你、低頭說不出話。"""
+    a=k*2*math.pi;s=math.sin;u=H.ease(k,[0,.5,1],[0,.8,1])
+    if act=='give': return dict(z=-.6*u,lean=.02+.11*u,tw=.05*u,RH=(6-u*.4+5.6*u,-3.4+.8*u,25.5+5*u),LH=(6.4+5.6*u,3.2-.8*u,26+5*u),hp=.12+.10*u,flap=.4*u),{}
+    b=.35*s(a)+.25*abs(s(2*a));return dict(z=-1.2+b*.5,lean=.12+.015*s(a),RH=(6.4,-1.6,41+b),LH=(6.6,1.8,40.4+b),hp=.50+.04*s(a),hy=.05*s(a),eyes='shut',flap=.2),{}
 def sprite(act,k,yaw,cell=(104,52,82)):
-    a,b=H.build,H.pose;H.build,H.pose=build,pose
+    a,b=H.build,H.pose;H.build,H.pose=build,lambda act,k:pose(act,k) or common(act,k)
     try: return H.sprite(act,k,yaw,cell)[:2]
     finally: H.build,H.pose=a,b

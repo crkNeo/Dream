@@ -3,7 +3,7 @@ extends RefCounted
 ## Paul 的王「來退貨的人」。由 topdown_runner 帶著跑，借它的房間。
 
 const RunnerScript := preload("res://tests/topdown_runner.gd")
-const BossBot := preload("res://tests/boss_bot.gd")
+const BossBot := preload("res://scripts/topdown/td_bot.gd")
 const STEP := 1.0 / 60.0
 const MOVES: Array[TdBoss.Move] = [
 	TdBoss.Move.VISIT, TdBoss.Move.THROW, TdBoss.Move.SWEEP, TdBoss.Move.DOORS

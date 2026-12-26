@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/poles/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/dreams/poles/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/poles/span.tres" id="c_span"]
+[ext_resource type="Resource" path="res://data/dreams/poles/zigzag.tres" id="c_zigzag"]
+[ext_resource type="Resource" path="res://data/dreams/poles/bay.tres" id="c_bay"]
+[ext_resource type="Resource" path="res://data/dreams/poles/ring.tres" id="c_ring"]
+[ext_resource type="Resource" path="res://data/dreams/poles/cross.tres" id="c_cross"]
+[ext_resource type="Resource" path="res://data/dreams/poles/nest.tres" id="c_nest"]
+[ext_resource type="Resource" path="res://data/dreams/poles/reel.tres" id="c_reel"]
+[ext_resource type="Resource" path="res://data/dreams/poles/last.tres" id="c_last"]
+[ext_resource type="Resource" path="res://data/dreams/poles/arena.tres" id="c_arena"]
+[ext_resource type="Resource" path="res://data/bosses/ground.tres" id="4_boss"]
+
+[ext_resource type="Resource" path="res://art/figures/ground.tres" id="5_sheet"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "一直往上的電線桿"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_span"), ExtResource("c_zigzag"), ExtResource("c_bay"), ExtResource("c_ring"), ExtResource("c_cross"), ExtResource("c_nest"), ExtResource("c_reel"), ExtResource("c_last")])
+areas = PackedStringArray("home:start", "a:path", "b:hub", "c:path", "d:hub", "e:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-e", "e-door", "b-left", "d-right")
+forms = Array[PackedStringArray]([PackedStringArray("home-a", "a-b", "b-d", "d-door", "b-c", "c-left", "d-e", "e-right"), PackedStringArray("home-a", "a-b", "b-c", "b-e", "e-d", "d-door", "c-left", "d-right"), PackedStringArray("home-b", "b-a", "a-d", "d-c", "c-e", "e-door", "b-left", "d-right")])
+spacing = 0
+mob = &"bird"
+rule = "站過的窄板會掉下去，過一會兒又回來"
+arena = ExtResource("c_arena")
+atlas = ExtResource("3_atlas")
+street = Color(0.8, 0.93, 1, 1)
+window = Color(0.66, 0.84, 1, 1)
+sky = Color(0.012, 0.02, 0.05, 1)
+edge_depth = 26.0
+boss = ExtResource("4_boss")
+drops_every = 4.0
+boss_sheet = ExtResource("5_sheet")

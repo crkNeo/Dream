@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigureSheet" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/topdown/figure_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://art/figures/walt.png" id="2_color"]
+[ext_resource type="Texture2D" path="res://art/figures/walt_normal.png" id="3_normal"]
+
+[resource]
+script = ExtResource("1_sheet")
+color = ExtResource("2_color")
+normal = ExtResource("3_normal")
+cell = 104
+origin = Vector2(52, 82)
+columns = 39
+actions = {
+"idle": [0, 10, true],
+"walk": [10, 12, true],
+"talk": [22, 10, true],
+"sleep": [32, 10, true],
+"give": [42, 10, false],
+"weep": [52, 10, true]
+}
+lamps = {
+
+}

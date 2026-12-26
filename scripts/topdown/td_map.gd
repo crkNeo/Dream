@@ -12,6 +12,11 @@ const CURB := 3.0
 var size := Vector2i.ZERO
 var start_cell := Vector2i.ZERO
 var exit_cell := Vector2i.ZERO
+var centers: Dictionary[StringName, Vector2i] = {}
+## 地圖正中間，地面座標。
+var center: Vector2:
+	get:
+		return Vector2(size) * TILE * 0.5
 var seen := PackedByteArray()
 
 var _theme: DreamTheme
@@ -48,6 +53,7 @@ func apply(layout: DreamLayout, theme: DreamTheme, ground: ShaderMaterial = null
 	_surfaces = layout.surfaces.duplicate() if ground != null else PackedByteArray()
 	start_cell = layout.start_cell
 	exit_cell = layout.exit_cell
+	centers = layout.centers.duplicate()
 	seen = PackedByteArray()
 	seen.resize(_cells.size())
 	_distance = PackedInt32Array()

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "草叢"
+role = "branch"
+layout = "____....______
+____....______
+_..........c__
+_.s........cc_
+_...c......cc_
+...........s._
+..e........c._
+..........t.._
+_.c.s........_
+___..=..c..___"
+surface = "grass"
+marking = "none"
+fenced = false

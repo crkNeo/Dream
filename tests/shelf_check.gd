@@ -107,15 +107,14 @@ func _check_mains() -> void:
 	is_right = is_right and Shelf.nights_left(ines) == 1 and Shelf.nights_left(paul) == -1
 	run._check("主線的夢放在架上才會那一招，收走就拆掉", is_right)
 	Story.night = 9
-	is_right = Shelf.gift_of(paul) == "不太亮的手電筒" and Shelf.gift_of(ines) == "紅鞋（先掛在牆上）"
+	Shelf.hand_over()
+	is_right = "換成送的" in Shelf.gift_of(paul) and "不會換" in Shelf.gift_of(ines)
 	Shelf.give_back(paul)
 	Shelf.give_back(ines)
-	is_right = is_right and Gear.is_bare() and Story.shards == 0 and Story.bag.size() == 1
-	is_right = is_right and Story.bag[0].base.id == &"milk_tooth"
-	is_right = is_right and Shelf.things() == [Gear.find_base(&"night_shoes")]
-	Gear.give_legend(&"night_shoes")
-	is_right = is_right and Story.worn[2].base.id == &"night_shoes" and Story.bag.size() == 1
-	run._check("烙印前歸還拿到傳奇，烙印後那樣東西先掛在牆上；有代價的先放木箱", is_right)
+	is_right = is_right and Story.shards == 0 and Story.bag.size() == 1 and _legends() == 2
+	is_right = is_right and Story.bag[0].base.id == &"milk_tooth_gift"
+	is_right = is_right and Story.worn[2].base.id == &"night_shoes_found"
+	run._check("烙印前歸還換成他送的，烙印後還是撿到的那件；有代價的先放木箱", is_right)
 
 
 func _check_save() -> void:
@@ -253,7 +252,7 @@ func _check_mouse(rack: LinkView, click: InputEventMouseButton) -> void:
 	run._check("第二排沒放滿，往下也停得到", is_right and rack.is_acting)
 
 
-## 不太亮的手電筒：恐慌疊到 20 層，直接傷害剩七成，恐慌本身不變弱。
+## 不太亮的手電筒：恐慌疊到 20 層，直接傷害剩八成，恐慌本身不變弱。
 func _check_torch() -> void:
 	_begin()
 	var found: Array[float] = []
@@ -276,7 +275,7 @@ func _check_torch() -> void:
 		found.append(foe.max_health - foe.health)
 		found.append(float(foe.panic_count()))
 		found.append(foe.panic_layers()[0].x)
-	var is_right := is_equal_approx(found[3], found[0] * 0.7) and found[1] == 10.0
+	var is_right := is_equal_approx(found[3], found[0] * 0.8) and found[1] == 10.0
 	is_right = is_right and found[4] == 20.0 and is_equal_approx(found[2], found[5])
 	run._check("不太亮的手電筒：恐慌疊 20 層，只有直接傷害變少", is_right, str(found))
 
@@ -371,7 +370,7 @@ func _check_silent() -> void:
 	run._check("沒理回訪的 Ines 就先接散客，回來她還在等，再來才是 Paul", is_right)
 
 
-## 舊存檔清除過的主線，東西一樣掛在牆上；Theo 的碎屑一半是慾望。
+## 舊存檔清除過的主線，讀檔就補上那件東西；Theo 的碎屑一半是慾望。
 func _check_old_things() -> void:
 	_begin()
 	_keep(&"", &"ines", 1).fate = DreamRecord.Fate.CLEARED
@@ -382,9 +381,10 @@ func _check_old_things() -> void:
 	Story.save_path = ""
 	for entry: Dictionary in data["records"]:
 		entry.erase("is_left")
-	var is_right := Shelf.things().is_empty() and Story._restore(data)
-	is_right = is_right and Shelf.things().size() == 1
-	run._check("舊存檔清除過的主線，東西也掛在牆上", is_right)
+		entry.erase("fought")
+	var is_right := _legends() == 0 and Story._restore(data)
+	is_right = is_right and _legends() == 1 and Story.worn[2].base.id == &"night_shoes_found"
+	run._check("舊存檔清除過的主線，讀檔就補上撿到的那件", is_right)
 	var desire := 0
 	for index: int in 200:
 		if Gear.shard_kind(39, index, Commission.shard_of(&"theo")) == &"desire":
@@ -400,67 +400,98 @@ func _owned() -> Array[StringName]:
 	return found
 
 
-## 錯過的技能一招一張，另外貼在牆上，收押就會；再弄丟一次，又會出現。
+## 錯過的技能在改造台用錢學，放下燈的半價；收押的不用買。
 func _check_missed() -> void:
 	_begin()
-	_keep(&"", &"ines")
-	Story.depth = 2
-	Story.refill_board()
-	var old := Story.board.duplicate()
-	var gifts := old.map(func(job: Commission) -> StringName: return job.gift)
-	var is_right := old.size() == 3
 	for who: StringName in Commission.MAINS:
-		if who != &"ines":
-			_keep(&"", who)
+		_keep(&"", who)
+	var is_right := Lessons.missing().is_empty() and Lessons.known().size() == 7
 	for record: DreamRecord in Story.records:
 		record.fate = DreamRecord.Fate.CLEARED
 	Story.refill_board()
-	is_right = is_right and Story.board.slice(0, 3) == old and Story.board.size() == 7
-	is_right = is_right and gifts == old.map(func(job: Commission) -> StringName: return job.gift)
-	run._check("補技能的單另外貼，牆上原本的不會被換掉", is_right)
-	is_right = Links.missing() == [&"chase", &"teeth", &"whisper", &"alarm"]
-	var learned: Array[StringName] = []
-	for turn: int in 4:
-		var ticket: Commission = Story.board[3]
-		is_right = is_right and ticket.tier < Story.depth + 1
-		var view := ChoiceView.new()
-		view.job = ticket
-		is_right = is_right and "技能「" in view.texts(DreamRecord.Fate.KEPT)[1]
-		view.free()
-		Story.accept(ticket)
-		# 做到一半回來補牆，不會再多一張一樣的。
-		Story.refill_board()
-		is_right = is_right and Story.board.size() == 6 - turn
-		var record := Story.settle(DreamRecord.Fate.KEPT)
-		Story.refill_board()
-		is_right = is_right and Links.has_skill(record.gift) and Links.gems().is_empty()
-		learned.append(record.gift)
-	for id: StringName in [&"chase", &"teeth", &"whisper", &"alarm"]:
-		is_right = is_right and id in learned
-	is_right = is_right and Story.board.size() == 3
-	run._check("四個主線都清除，四招還是都能從散客學到", is_right, str(learned))
+	var ids: Array[StringName] = [
+		&"chase", &"teeth", &"whisper", &"alarm", &"bus", &"draw", &"crash",
+	]
+	is_right = is_right and Lessons.missing() == ids and Story.board.size() == 3
+	run._check("收押的不用買；清除之後七招都買得到，牆上不再貼補技能的單", is_right)
+	var full: Array[int] = []
+	var half: Array[int] = []
+	is_right = true
+	for turn: int in 3:
+		# 清除、放下燈、烙印之後才還的。
+		for record: DreamRecord in Story.records:
+			record.fate = DreamRecord.Fate.CLEARED if turn == 0 else DreamRecord.Fate.RETURNED
+			record.is_left = turn == 2
+		var prices: Array[int] = []
+		for id: StringName in ids:
+			prices.append(Lessons.price_of(id, Lessons.is_half(id)))
+		if turn == 1:
+			half = prices
+		else:
+			is_right = is_right and (full.is_empty() or full == prices)
+			full = prices
+	is_right = is_right and full == [180, 207, 234, 261, 288, 342, 369]
+	is_right = is_right and half == [90, 104, 117, 131, 144, 171, 185]
+	run._check("學一招的價錢，放下燈半價，烙印後才還的照原價", is_right, "%s %s" % [full, half])
+	Story.money = 180 + 206
+	is_right = Lessons.learn(&"chase") and Story.money == 206 and not Lessons.learn(&"chase")
+	is_right = is_right and not Lessons.learn(&"teeth") and Story.money == 206
+	is_right = is_right and not Lessons.learn(&"bell") and Links.has_skill(&"chase")
+	is_right = is_right and Story.kept().is_empty() and not Links.has_skill(&"teeth")
+	run._check("錢不夠、學過的、沒遇過的都買不了，不會多扣錢", is_right)
+	run._clear_saves(PATH)
+	Story.save_path = PATH
+	Links.equip(&"chase", 1)
+	var saved := FileAccess.get_file_as_string(PATH)
+	Story.reset()
+	is_right = Story.learned.is_empty() and Story.load_game()
+	is_right = is_right and Story.learned == [&"chase"] and Story.equipped[1] == &"chase"
+	var broken: Dictionary = JSON.parse_string(saved)
+	broken["learned"] = ["bell", 7, "chase", "chase", "沒有"]
+	run._put(PATH, JSON.stringify(broken))
+	is_right = is_right and Story.load_game() and Story.learned == [&"chase"]
+	# 這一版之前的存檔沒有這一欄，牆上可能還有補技能的單。
+	broken.erase("learned")
+	broken["board"][0]["gift"] = "teeth"
+	run._put(PATH, JSON.stringify(broken))
+	is_right = is_right and Story.load_game() and Story.learned.is_empty()
+	Story.refill_board()
+	is_right = is_right and Story.board.size() == 3 and Story.board.all(
+		func(job: Commission) -> bool: return Links.find(job.gift) != null
+	)
+	run._check("學會的招會存檔，舊存檔和壞掉的也讀得回來", is_right)
+	run._clear_saves(PATH)
+	Story.save_path = ""
+	_check_teacher()
+
+
+## 舊存檔裡教技能的散客夢照樣算數。
+func _check_teacher() -> void:
+	_begin()
+	_keep(&"", &"ines")
 	var teacher: DreamRecord = Story.kept()[0]
-	Links.equip(teacher.gift, 1)
+	Links.equip(&"chase", 1)
 	Shelf.store(teacher)
-	is_right = Story.equipped == Links.BASICS and Links.missing().is_empty()
+	var is_right := Story.equipped == Links.BASICS and Lessons.missing().is_empty()
 	Shelf.lift(teacher)
 	Shelf.scatter(teacher)
-	is_right = is_right and Links.missing() == [teacher.gift]
-	run._check("教技能的夢收走，按鍵換回基礎技能；打散了會再出現", is_right)
+	is_right = is_right and Lessons.missing() == [&"chase"] and not Lessons.is_half(&"chase")
+	Story.records[0].fate = DreamRecord.Fate.CLEARED
+	_keep(&"chase")
+	is_right = is_right and Lessons.missing().is_empty() and Links.has_skill(&"chase")
+	run._check("教技能的夢收走，按鍵換回基礎技能；打散了才要買", is_right)
 
 
 ## 黑影蔓延沒有主線會教，打得夠深才會有散客夢到。
 func _check_wild() -> void:
 	_begin()
 	Story.depth = 2
-	var is_right := Links.missing().is_empty()
+	var is_right := Lessons.missing().is_empty()
 	Story.depth = 3
-	is_right = is_right and Links.missing() == [&"shadow"]
-	Story.refill_board()
-	is_right = is_right and Story.board.any(
-		func(job: Commission) -> bool: return job.gift == &"shadow"
-	)
-	run._check("打完第 3 階，黑影蔓延會出現在牆上", is_right)
+	is_right = is_right and Lessons.missing() == [&"shadow"]
+	Story.money = 234
+	is_right = is_right and Lessons.learn(&"shadow") and Story.money == 0
+	run._check("打完第 3 階，黑影蔓延買得到", is_right)
 	run._clear_saves(PATH)
 	Story.save_path = PATH
 	_keep(&"shadow")
@@ -485,56 +516,62 @@ func _check_wild() -> void:
 	Story.save_path = ""
 
 
-## 主線的傳奇一定拿得到：王不會掉，到了那一晚從牆上拿，拿過就不再有第二件。
+## 主線的傳奇每件兩種：一定拿得到，同一對永遠只有一件，重開也在。
 func _check_legends() -> void:
 	_begin()
+	var is_right := true
+	var pairs: Dictionary[StringName, int] = {}
+	for base: GearBase in Gear.RULES.bases:
+		if base.is_legend:
+			pairs[base.pair] = pairs.get(base.pair, 0) + (10 if base.is_gift else 1)
+	var mains := Commission.MAINS.keys().filter(
+		func(who: StringName) -> bool: return Commission.legend_of(who) != &"")
+	is_right = pairs.size() == mains.size() and pairs.values().all(
+		func(sum: int) -> bool: return sum == 11
+	)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var fates := [
-		DreamRecord.Fate.KEPT, DreamRecord.Fate.KEPT,
-		DreamRecord.Fate.SCATTERED, DreamRecord.Fate.CLEARED
-	]
-	var mains := Commission.MAINS.keys()
-	for index: int in mains.size():
-		var record := _keep(&"", mains[index], index + 1)
-		record.fate = fates[index % 4]
-		record.is_left = record.fate != DreamRecord.Fate.KEPT
-	var is_right := true
 	for index: int in 500:
 		is_right = is_right and not _has_legend(Gear.drops(rng, 10, false, true))
+	run._check("每位客人的傳奇都有撿到的和送的兩種，一般敵人不會掉", is_right, str(pairs))
 	# 鞋穿著別的，木箱也滿了，東西還是一件都不能少。
 	Story.worn[2] = GearCheck.forge(&"lace", [])
 	while Story.bag.size() < Gear.RULES.bag_size:
 		Story.bag.append(GearCheck.forge(&"ring", []))
-	await run._open_shop()
-	Story.night = Commission.PLANS.size()
-	is_right = is_right and not run._shop.spots().has(&"things")
-	Story.night += 1
-	is_right = is_right and run._shop.spots().has(&"things")
-	is_right = is_right and Shelf.things().size() == mains.size()
+	for index: int in mains.size():
+		_keep(&"", mains[index], index + 1).fought = 20 + index
+	Story.night = mains.size() + 1
 	Story.save_path = PATH
-	run._shop.is_busy = false
-	await run._shop.interact(&"things")
-	is_right = is_right and _legends() == mains.size() and Story.worn[2].base.id == &"lace"
-	is_right = is_right and Shelf.things().is_empty() and not run._shop.spots().has(&"things")
+	Shelf.hand_over()
+	Shelf.hand_over()
+	is_right = _legends() == mains.size() and _gifts() == 0
+	Story.save()
 	Story.reset()
 	is_right = is_right and Story.load_game() and _legends() == mains.size()
+	is_right = is_right and Story.worn[2].base.id == &"lace" and Story.records[1].fought == 21
 	run._clear_saves(PATH)
 	Story.save_path = ""
-	run._check("主線的傳奇都能從牆上拿，王不會掉；木箱滿了、重開也都在", is_right)
-	# 東西拿走了才處理收押的夢：不會多一件，也不說門口有東西。烙印的 Ines 還回去，Paul 打散。
-	var view := LinkView.new()
-	var said: Array[String] = []
-	for step: Array in [[0, LinkView.RETURN], [1, LinkView.SCATTER]]:
+	run._check("木箱滿了、重開，八件傳奇都在，不會變兩件", is_right, "%d" % _legends())
+	# Walt 的還沒烙印，還回去換成他送的；Ines 的已經烙印，還是撿到的；Paul 打散，不變。
+	Story.night = 6
+	for step: Array in [[4, LinkView.RETURN], [0, LinkView.RETURN], [1, LinkView.SCATTER]]:
+		var view := LinkView.new()
 		view.act = step[1]
 		view._is_sure = true
-		said.append(view._act_words(Story.records[step[0]]))
 		view._do_act(Story.records[step[0]])
-	is_right = view.sent_back.is_empty() and _legends() == mains.size()
-	is_right = is_right and Shelf.things().is_empty() and Story.kept().is_empty()
-	is_right = is_right and "已經拿走了" in said[0] and "留在鋪子" not in said[1]
-	view.free()
-	run._check("東西拿走後再歸還或打散，不會多一件，字也照實說", is_right, said[0])
+		view.free()
+	is_right = _legends() == mains.size() and _gifts() == 1
+	is_right = is_right and _owned().has(&"uncut") and _owned().has(&"night_shoes_found")
+	is_right = is_right and _owned().has(&"milk_tooth")
+	var said := GearView.words_of(GearItem.create(Gear.find_base(&"uncut")))
+	is_right = is_right and "第 5 晚，你和牠打了 24 秒。" in said
+	run._check("事後還夢才換成他送的，烙印和打散不換；傳奇上寫著打了幾秒", is_right, str(said))
+
+
+func _gifts() -> int:
+	return (Story.worn + Story.bag).filter(
+		func(item: GearItem) -> bool: return item != null and item.base.is_gift
+	).size()
 
 
 func _legends() -> int:

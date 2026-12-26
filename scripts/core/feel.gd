@@ -3,6 +3,7 @@ extends Node
 
 const SHAKE_DECAY := 24.0
 const MAX_SHAKE := 10.0
+const PUSH_DECAY := 14.0
 
 var hitstop_enabled := true
 var shake_enabled := true
@@ -13,6 +14,7 @@ var flash_enabled := true
 var _tick := 0
 var _frozen_until := 0
 var _shake := 0.0
+var _push := Vector2.ZERO
 
 
 func _physics_process(delta: float) -> void:
@@ -22,6 +24,7 @@ func _physics_process(delta: float) -> void:
 func advance(delta: float) -> void:
 	_tick += 1
 	_shake = maxf(_shake - SHAKE_DECAY * delta, 0.0)
+	_push = _push.lerp(Vector2.ZERO, minf(PUSH_DECAY * delta, 1.0))
 
 
 func freeze(seconds: float) -> void:
@@ -40,12 +43,18 @@ func shake(pixels: float) -> void:
 		_shake = minf(maxf(_shake, pixels), MAX_SHAKE)
 
 
+## 鏡頭往打下去的方向頓一下再彈回來。關掉震動時也不動。
+func push(way: Vector2, pixels: float) -> void:
+	if shake_enabled and pixels >= _push.length():
+		_push = way.normalized() * pixels
+
+
 func shake_offset() -> Vector2:
-	if _shake <= 0.0:
-		return Vector2.ZERO
-	return Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake) * 0.6).round()
+	var jitter := Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake) * 0.6)
+	return (jitter + _push).round()
 
 
 func reset() -> void:
 	_frozen_until = 0
 	_shake = 0.0
+	_push = Vector2.ZERO

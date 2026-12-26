@@ -5,10 +5,19 @@ extends Node
 signal travelled(path: String)
 
 ## 開場、等客人、當票放在櫃台上、客人睡著了、選夢的去留、沒有主線時自由接單。
-enum Phase { OPENING, WAITING, OFFERED, SLEEPING, CHOOSING, FREE }
+## 第九晚多兩段：從 Ines 的眼睛看那一晚、要不要在當票上簽名。
+enum Phase { OPENING, WAITING, OFFERED, SLEEPING, CHOOSING, FREE, MEMORY, SIGNING }
 
 const SHOP := "res://scenes/shop.tscn"
 const DREAM := "res://scenes/topdown_test.tscn"
+const OVERTURE := "res://scenes/overture.tscn"
+const PROLOGUE := "res://scenes/prologue.tscn"
+const WARD := "res://scenes/ward.tscn"
+const ENDING := "res://scenes/ending.tscn"
+## 主線有幾晚。最後一晚看完結局，還是停在這一晚。
+const LAST_NIGHT := 10
+## 還沒有開場的舊存檔，用這個秒數。
+const HELD := 23.4
 const MAIN_PAY := 120
 const RANDOM_PAY := 60
 const RETURN_SHARDS := 10
@@ -18,15 +27,17 @@ const LANTERN := &"lantern"
 ## 要存的欄位。委託和紀錄是物件，另外處理。
 const SAVED: Array[StringName] = [
 	&"phase", &"night", &"money", &"talent_points", &"rings", &"visited_night",
-	&"depth", &"given_up", &"equipped",
+	&"depth", &"given_up", &"equipped", &"tapes", &"learned", &"held", &"endings",
+	&"terrain", &"met",
 ]
 const JOB_SAVED: Array[StringName] = [
 	&"client", &"client_id", &"dream", &"note", &"is_main", &"map_seed", &"number", &"taken",
-	&"gift", &"looted", &"tier", &"affixes", &"place",
+	&"gift", &"looted", &"tier", &"affixes", &"place", &"is_punched",
+	&"verdict", &"fought",
 ]
 const RECORD_SAVED: Array[StringName] = [
 	&"client", &"client_id", &"dream", &"is_main", &"fate", &"night", &"gift",
-	&"linked", &"aims", &"stored", &"worth", &"is_left",
+	&"linked", &"aims", &"stored", &"worth", &"is_left", &"fought",
 ]
 
 var phase := Phase.OPENING
@@ -59,10 +70,24 @@ var rings := 0
 var visited_night := 0
 ## 右鍵、Q、E 各裝哪一招。
 var equipped: Array = Links.BASICS.duplicate()
+## 在改造台花錢學會的技能，不佔架子。
+var learned: Array = []
 ## 做完過最高第幾階的單子。
 var depth := 0
 ## 退掉過幾張單子。補單的亂數跟著它變，退掉的那張才不會原樣再出現。
 var given_up := 0
+## 打倒每一隻王的最後那段，玩家怎麼走、怎麼打。第九晚會用到，寫法看 TdTape.pack()。
+var tapes := {}
+## 開場按住「擋住他」撐了幾秒。後面每次出現都是玩家自己的數字。
+var held := 0.0
+## 看過哪些結局：home 回家、keeper 掌櫃、again 再當一次。
+var endings: Array = []
+## 遇過哪幾種地圖專屬的怪。第一次才跳名稱和提示。
+var met: Array = []
+## 上一次入夢用的地形種子。每次進去都換一張。
+var terrain := 0
+## 現在要演哪一個結局。演出不會動到存檔。
+var ending := &""
 ## 這一晚賺到的，結算用。
 var last_record: DreamRecord
 ## 這次開遊戲問過要不要接著玩了。
@@ -109,6 +134,13 @@ func reset() -> void:
 	visited_night = 0
 	depth = 0
 	given_up = 0
+	tapes = {}
+	learned = []
+	held = 0.0
+	terrain = randi() % 1000
+	endings = []
+	met = []
+	ending = &""
 	equipped = Links.BASICS.duplicate()
 	last_record = null
 
@@ -189,18 +221,18 @@ func _restore(data: Dictionary) -> bool:
 		is_good = is_good and entry is Dictionary
 		is_good = is_good and SaveFile.unpack(record, RECORD_SAVED, entry)
 		is_good = is_good and record.fate in DreamRecord.Fate.values()
-		# 舊存檔沒記東西留在鋪子裡，但這兩種一定會留。
-		var is_gone := record.fate in [DreamRecord.Fate.CLEARED, DreamRecord.Fate.SCATTERED]
-		record.is_left = record.is_left or (record.is_main and is_gone)
 		records.append(record)
 	for id: String in saved_levels:
 		is_good = is_good and saved_levels[id] is float
 		if is_good:
 			levels[StringName(id)] = clampi(int(saved_levels[id]), 1, UPGRADES.max_level)
+	if held <= 0.0 and phase != Phase.OPENING:
+		held = HELD
 	# 還沒有階級的舊存檔：做過單子就算打完第 1 階。
 	depth = clampi(depth, mini(records.size(), 1), Commission.RULES.most_tier)
 	is_good = is_good and _restore_gear(data)
 	if is_good:
+		Shelf.hand_over()
 		Links.tidy()
 	# 該有單子的時候沒有單子，這份就不能用。
 	is_good = is_good and (offered != null or phase != Phase.OFFERED)
@@ -213,7 +245,7 @@ func _restore_gear(data: Dictionary) -> bool:
 		for index: int in int(data.get("shards", 0.0)):
 			Gear.give_shard(Gear.SHARDS[index % Gear.SHARDS.size()])
 		if data.get("has_shoes", false):
-			Gear.give_legend(&"night_shoes")
+			Gear.give_legend(&"night_shoes", true)
 		return true
 	var saved: Array[Variant] = [data.get("bits"), data.get("bag"), data["worn"]]
 	if not (saved[0] is Dictionary and saved[1] is Array and saved[2] is Array):
@@ -320,6 +352,7 @@ func settle(fate: DreamRecord.Fate, kind: StringName = &"") -> DreamRecord:
 	record.gift = job.gift
 	record.night = night
 	record.worth = job.returned()
+	record.fought = job.fought
 	record.points = talents.gain(job.is_main, fate)
 	talent_points += record.points
 	records.append(record)
@@ -330,23 +363,27 @@ func settle(fate: DreamRecord.Fate, kind: StringName = &"") -> DreamRecord:
 	match fate:
 		DreamRecord.Fate.CLEARED:
 			record.earned = job.pay()
-			record.is_left = job.is_main
 			money += record.earned
 		DreamRecord.Fate.KEPT:
 			# 架子放不下就先進庫房。
-			record.stored = kept().size() > SHELF_SIZE
+			var is_apart := record.client_id in LateLines.NO_CHOICE
+			record.stored = is_apart or kept().size() > SHELF_SIZE
 		DreamRecord.Fate.RETURNED:
 			record.earned = record.worth
 	job = null
 	phase = Phase.FREE
+	if record.is_main and record.client_id == LateLines.FORMER:
+		# 天還沒亮。這時候關掉遊戲，回來要接著看完那一晚。
+		phase = Phase.MEMORY
 	if fate == DreamRecord.Fate.RETURNED:
 		Shelf.give_back(record, kind)
+	Shelf.hand_over()
 	save()
 	return record
 
 
 func next_night() -> void:
-	night += 1
+	night = mini(night + 1, LAST_NIGHT)
 	rings = 0
 	phase = Phase.FREE
 	last_record = null
@@ -377,6 +414,7 @@ func refill_board() -> void:
 	# 牆上放太久的跟著變深，不會被做不完的舊單子佔住。用碎屑改過的詞綴留著。
 	for ticket: Commission in board:
 		ticket.deepen(top - 2, rng)
+	# 舊存檔的牆上還有補技能的單子，現在改成在改造台買。
 	var plain: Array[Commission] = board.filter(
 		func(ticket: Commission) -> bool: return Links.skill_of(ticket.gift) == null
 	)
@@ -390,19 +428,7 @@ func refill_board() -> void:
 	# 舊存檔的三張可能都不夠深。
 	if plain.all(func(ticket: Commission) -> bool: return ticket.tier < top):
 		plain[-1].deepen(top, rng)
-	# 錯過的技能一招一張，另外貼在後面。都是最淺的，打不過最高階也補得回來。
-	var lost := Links.missing()
-	var lessons: Array[Commission] = board.filter(
-		func(ticket: Commission) -> bool: return ticket.gift in lost
-	)
-	for id: StringName in lost:
-		if lessons.any(func(ticket: Commission) -> bool: return ticket.gift == id):
-			continue
-		var number := 1000 + past * 10 + lessons.size()
-		var found := Commission.random_one(rng, number, maxi(top - 2, 1))
-		found.gift = id
-		lessons.append(found)
-	board.assign(plain + lessons)
+	board.assign(plain)
 
 
 ## 鋪子裡的字和立繪用螢幕的解析度畫，夢裡維持低解析度的像素。

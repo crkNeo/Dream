@@ -63,4 +63,3 @@ most = Array[int]([1, 1, 1, 3, 3, 3, 4, 4, 4, 4])
 affix_limit = 4
 late_harm = 1.5
 affixes = Array[ExtResource("1_affix")]([SubResource("heavy"), SubResource("crowd"), SubResource("restless"), SubResource("foresight"), SubResource("recall"), SubResource("limit")])
-legend_night = 9

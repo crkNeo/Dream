@@ -12,11 +12,11 @@ cell = 88
 origin = Vector2(44, 72)
 columns = 44
 actions = {
-"idle": [0, 6, true],
-"walk": [6, 8, true],
-"windup": [14, 6, false],
-"strike": [20, 5, false],
-"stagger": [25, 3, false]
+"idle": [0, 10, true],
+"walk": [10, 12, true],
+"windup": [22, 10, false],
+"strike": [32, 8, false],
+"stagger": [40, 6, false]
 }
 lamps = {
 

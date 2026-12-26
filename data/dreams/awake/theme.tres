@@ -19,6 +19,7 @@ title = "以為醒了"
 chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_hallway"), ExtResource("c_kitchen"), ExtResource("c_living"), ExtResource("c_stairs"), ExtResource("c_bathroom"), ExtResource("c_dining"), ExtResource("c_storage"), ExtResource("c_nursery"), ExtResource("c_exit")])
 areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "e:path", "left:branch", "right:branch", "door:exit")
 links = PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-e", "e-home", "c-door", "b-left", "d-right")
+forms = Array[PackedStringArray]([PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-e", "e-door", "b-left", "d-right"), PackedStringArray("home-a", "a-b", "b-c", "b-d", "d-e", "e-door", "c-left", "e-right"), PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-e", "e-b", "d-door", "a-left", "c-right")])
 spacing = 0
 ground = Color(0.353, 0.388, 0.471, 1)
 ground_alt = Color(0.392, 0.431, 0.518, 1)

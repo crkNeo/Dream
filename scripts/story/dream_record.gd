@@ -21,8 +21,10 @@ var aims := &""
 var stored := false
 ## 歸還會換到幾個碎屑，照那張單子的階級和詞綴。
 var worth := Story.RETURN_SHARDS
-## 客人不認得，留在鋪子裡的那樣東西。擺著看，沒有效果。
+## 烙印後才還，東西沒有換成他送的那種。
 var is_left := false
+## 和王打了幾秒，寫在傳奇上。
+var fought := 0
 ## 歸還時選了哪一種碎屑，結算那一次用，不存檔。
 var picked := &""
 ## 拿到多少錢或碎屑，結算那一次用，不存檔。

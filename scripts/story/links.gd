@@ -23,11 +23,12 @@ const SKILLS: Array[SkillData] = [
 	preload("res://data/skills/shadow.tres"),
 	preload("res://data/skills/whisper.tres"),
 	preload("res://data/skills/alarm.tres"),
+	preload("res://data/skills/bus.tres"),
+	preload("res://data/skills/draw.tres"),
+	preload("res://data/skills/crash.tres"),
 ]
 ## 一直都會的三招，也是一開始右鍵、Q、E 上裝的。
 const BASICS: Array[StringName] = [&"ticket", &"bell", &"stamp"]
-## 沒有主線會教的技能，打完第幾階之後散客會夢到。
-const WILD: Dictionary[StringName, int] = {&"shadow": 3}
 
 
 static func find(id: StringName) -> SupportData:
@@ -49,25 +50,9 @@ static func _teaches(record: DreamRecord, id: StringName) -> bool:
 	return taught(record.client_id, record.gift) == id
 
 
-## 夢放在架上，才會那一招。基礎技能一直都會。
+## 夢放在架上，或在改造台學過，才會那一招。基礎技能一直都會。
 static func has_skill(id: StringName) -> bool:
-	return id in BASICS or Story.kept().any(_teaches.bind(id))
-
-
-## 錯過的技能：那位客人的夢處理完了，手上卻沒有這一招，也不在正要做的單裡。散客會夢到同樣的事。
-static func missing() -> Array[StringName]:
-	var found: Array[StringName] = []
-	for who: StringName in Commission.MAINS:
-		if Story.fate_of(who) >= 0:
-			found.append(Commission.skill_of(who))
-	for id: StringName in WILD:
-		if Story.depth >= WILD[id]:
-			found.append(id)
-	var held := Story.kept() + Shelf.stored()
-	var doing: StringName = &"" if Story.job == null else Story.job.gift
-	return found.filter(
-		func(id: StringName) -> bool: return id != doing and not held.any(_teaches.bind(id))
-	)
+	return id in BASICS or id in Story.learned or Story.kept().any(_teaches.bind(id))
 
 
 ## 進夢時右鍵、Q、E 各是哪一招。
@@ -230,9 +215,9 @@ static func sets(extra_level: float = 0.0) -> Dictionary[StringName, SupportSet]
 
 
 ## 下一張散客單裡是哪一顆：手上和牆上最少的先出，一樣少就隨機。
-## 觸發輔助要有第五招才用得到，會了第一招收押來的技能才開始出。
+## 觸發輔助要有第五招才用得到，會了第一招收押或買來的技能才開始出。
 static func next_gift(rng: RandomNumberGenerator) -> StringName:
-	var can_trigger := (Story.kept() + Shelf.stored()).any(
+	var can_trigger := not Story.learned.is_empty() or (Story.kept() + Shelf.stored()).any(
 		func(record: DreamRecord) -> bool: return taught(record.client_id, record.gift) != &""
 	)
 	var counts: Dictionary[StringName, float] = {}
@@ -269,6 +254,7 @@ static func tidy() -> void:
 			continue
 		if find(job.gift) == null:
 			job.gift = next_gift(rng)
+	Lessons.tidy()
 	_tidy_keys()
 	for gem: DreamRecord in gems():
 		var skill := gem.linked

@@ -4,13 +4,19 @@ extends Node2D
 
 signal burst(hazard: TdHazard)
 
-enum Shape { CIRCLE, SECTOR, LANE }
+## FIELD：一大片全是紅的，只有幾個圓洞是安全的。
+enum Shape { CIRCLE, SECTOR, LANE, SIGHT, FIELD }
 
-const BACK := TdWarning.BACK
-const FILL := TdWarning.FILL
-const EDGE := Color(1.0, 0.45, 0.35, 0.75)
+const EDGE := TdWarning.EDGE
 ## 生效前這麼久就停止跟著主角，才躲得掉。
 const LOCK := 0.42
+## 「所有人轉頭」：邊緣幾對眼睛，每對隔幾個點。
+const EYES_EVERY := 6
+## FIELD 切成一條一條畫，每條多寬。
+const STRIP := 6.0
+## 安全的洞口用冷色圈起來，不靠聲音也找得到。
+const REFUGE := Color(0.62, 0.95, 1.0, 0.95)
+const EYE := Color(1.0, 0.97, 0.9)
 
 var shape := Shape.CIRCLE
 var ground := Vector2.ZERO
@@ -27,13 +33,28 @@ var hits := true
 ## 倒戈的敵人放的，不會打到主角，畫成粉紅色。
 var is_safe := false
 var follow: TdPlayer
+## SIGHT 用：看得到的範圍，從 ground 往外一圈。
+var outline := PackedVector2Array()
+## FIELD 用：安全的洞，x、y 是離中心多遠，z 是半徑。
+var holes: Array[Vector3] = []
 var age := 0.0
 
 var _is_done := false
+var _strips: Array[Rect2] = []
+## 眼睛不是紅的，要另外畫，不吃預告的材質。
+var _eyes: Node2D
 
 
 func _init() -> void:
 	z_index = -1
+	material = TdWarning.paint()
+
+
+func _ready() -> void:
+	if shape == Shape.SIGHT:
+		_eyes = Node2D.new()
+		_eyes.draw.connect(_draw_eyes)
+		add_child(_eyes)
 
 
 func _physics_process(delta: float) -> void:
@@ -73,6 +94,7 @@ func strike(player: TdPlayer) -> void:
 	var hit := HitInfo.new()
 	hit.amount = damage
 	hit.knockback = knockback
+	hit.is_around = shape in [Shape.CIRCLE, Shape.FIELD]
 	if player.receive(hit, push if push != Vector2.ZERO else aim):
 		Feel.freeze(0.06)
 		Feel.shake(5.0)
@@ -87,6 +109,13 @@ func covers(at: Vector2, body: float) -> bool:
 			if offset.length() > reach + body * 0.5:
 				return false
 			return offset.length() < 8.0 or absf(aim.angle_to(offset)) <= half_angle + 0.06
+		Shape.SIGHT:
+			return Geometry2D.is_point_in_polygon(offset, outline)
+		Shape.FIELD:
+			# 站在洞的邊上就算躲到了，不用整個人塞進去。
+			var is_out := offset.length() > reach + body * 0.4
+			return not is_out and holes.all(func(hole: Vector3) -> bool:
+				return offset.distance_to(Vector2(hole.x, hole.y)) > hole.z)
 		_:
 			var along := offset.dot(aim)
 			var side := absf(offset.cross(aim))
@@ -95,39 +124,59 @@ func covers(at: Vector2, body: float) -> bool:
 
 func _draw() -> void:
 	var part := clampf(age / windup, 0.0, 1.0)
-	var back := TdWarning.SAFE if is_safe else BACK
-	var fill := TdWarning.SAFE if is_safe else FILL
-	var edge := Color(1.0, 0.6, 0.9, 0.4) if is_safe else EDGE
 	draw_set_transform_matrix(TdActor.GROUND_BASIS)
 	match shape:
 		Shape.CIRCLE:
-			draw_circle(Vector2.ZERO, reach, back)
-			draw_circle(Vector2.ZERO, reach * part, fill)
-			draw_arc(Vector2.ZERO, reach, 0.0, TAU, 40, edge, 1.5)
+			TdWarning.fan(self, reach, PI, aim, part, is_safe)
 		Shape.SECTOR:
-			draw_colored_polygon(_fan(reach), back)
-			if part > 0.05:
-				draw_colored_polygon(_fan(reach * part), fill)
-			draw_polyline(_fan(reach), edge, 1.5)
+			TdWarning.fan(self, reach, half_angle, aim, part, is_safe)
 		Shape.LANE:
-			draw_colored_polygon(_lane(reach), back)
-			if part > 0.05:
-				draw_colored_polygon(_lane(reach * part), fill)
-			# 圓和扇形都有框。少了框，在白地磚的燈下會看不清楚。
-			var border := _lane(reach)
-			border.append(border[0])
-			draw_polyline(border, edge, 1.5)
+			TdWarning.lane(self, reach, half_width, aim, part, is_safe)
+		Shape.SIGHT:
+			TdWarning.ring(self, outline, part, is_safe)
+			_eyes.queue_redraw()
+		Shape.FIELD:
+			_draw_field(part)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _fan(size: float) -> PackedVector2Array:
-	var points := PackedVector2Array([Vector2.ZERO])
-	for index: int in 25:
-		var turn := lerpf(-half_angle, half_angle, index / 24.0)
-		points.append(aim.rotated(turn) * size)
-	return points
+## 有洞的一大片。引擎不會畫破洞的多邊形，切成一條一條，洞的地方跳過。
+func _draw_field(part: float) -> void:
+	if _strips.is_empty():
+		_cut_strips()
+	TdWarning.strips(self, _strips, part)
+	draw_arc(Vector2.ZERO, reach, 0.0, TAU, 64, EDGE, 1.5)
+	for hole: Vector3 in holes:
+		draw_arc(Vector2(hole.x, hole.y), hole.z, 0.0, TAU, 40, REFUGE, 2.0)
 
 
-func _lane(length: float) -> PackedVector2Array:
-	var side := aim.orthogonal() * half_width
-	return PackedVector2Array([side, side + aim * length, -side + aim * length, -side])
+func _cut_strips() -> void:
+	var y := -reach + STRIP * 0.5
+	while y < reach:
+		var half := sqrt(reach * reach - y * y)
+		var gaps: Array[Vector2] = []
+		for hole: Vector3 in holes:
+			var deep := hole.z * hole.z - (y - hole.y) * (y - hole.y)
+			if deep > 0.0:
+				gaps.append(Vector2(hole.x - sqrt(deep), hole.x + sqrt(deep)))
+		gaps.sort_custom(func(one: Vector2, other: Vector2) -> bool: return one.x < other.x)
+		var from := -half
+		for gap: Vector2 in gaps:
+			if minf(gap.x, half) > from:
+				_strips.append(Rect2(from, y - STRIP * 0.5, minf(gap.x, half) - from, STRIP))
+			from = maxf(from, gap.y)
+		if from < half:
+			_strips.append(Rect2(from, y - STRIP * 0.5, half - from, STRIP))
+		y += STRIP
+
+
+## 邊緣的眼睛慢慢睜開，全開的時候就是被看到的時候。
+func _draw_eyes() -> void:
+	var part := clampf(age / windup, 0.0, 1.0)
+	for index: int in range(0, outline.size(), EYES_EVERY):
+		var at := (TdActor.GROUND_BASIS * outline[index] + Vector2(0, -20)).round()
+		for side: float in [-4.0, 4.0]:
+			var tall := maxf(roundf(5.0 * part), 1.0)
+			_eyes.draw_rect(Rect2(at + Vector2(side - 2.0, -tall * 0.5), Vector2(4, tall)), EYE)
+			if part > 0.5:
+				_eyes.draw_rect(Rect2(at + Vector2(side - 1.0, -1), Vector2(2, 2)), Color(0.1, 0.05, 0.1))

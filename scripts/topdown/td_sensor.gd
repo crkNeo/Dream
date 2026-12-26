@@ -8,6 +8,8 @@ const COLD := Color(0.8, 0.94, 1.0)
 const HIGH := 150.0
 
 var player: TdPlayer
+## 主角站在櫃台前讀字時不亮。
+var finds: TdFinds
 var lights: DreamLights
 var every := 10.0
 var warn := 1.0
@@ -51,7 +53,7 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not Feel.is_frozen():
+	if not Feel.is_frozen() and not (finds != null and finds.is_reading()):
 		advance(delta)
 
 

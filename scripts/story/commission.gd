@@ -2,13 +2,22 @@ class_name Commission
 extends RefCounted
 ## 一張委託：誰的夢、什麼夢、從哪張地圖開始。
 
+## 在王面前選了哪一邊。NONE 是沒有停下來過，回鋪子才三選一。
+enum Verdict { NONE, STRUCK, SPARED }
+
 const RULES := preload("res://data/jobs.tres")
 ## 主線照順序，第幾位就是第幾晚、第幾階：名字、夢、當票上的話、地圖種子。
 const PLANS: Dictionary[StringName, Array] = {
-	&"ines": ["Ines", "被追卻跑不動", "有人在走廊盡頭等我。我一直到不了。", 11],
+	&"ines": ["Ines", "被追卻跑不動", "有人提著燈走過來。我跑不動。", 11],
 	&"paul": ["Paul", "燈一直暗下去", "我說很亮。門一開就暗了。", 23],
 	&"theo": ["Theo", "叫不出名字的家", "我回到家。大家都很客氣，問我找誰。", 39],
 	&"grace": ["Grace", "當眾沒穿衣服", "我念名單。大家都轉過來看我。", 57],
+	&"walt": ["Walt", "以為醒了", "末班車開完了，怎麼又發車。", 71],
+	&"mara": ["Mara", "收在罐子裡的花", "我包了一束。不知道要給誰。", 86],
+	&"oscar": ["Oscar", "開獎之前就知道", "號碼寫在牆上，每一面都一樣。", 97],
+	&"lena": ["Lena", "一直往下掉", "快摸到燈的時候，就掉下去。", 108],
+	&"former": ["前任掌櫃", "以為還很遠", "遠處有一點光。我開得很慢。", 119],
+	&"brother": ["最後一位客人", "一直走不到", "有個人提著燈，走不到我家。", 1],
 }
 ## 主線的客人：收押學會哪一招、歸還拿到哪件傳奇、夢在哪張地圖、押的是哪樣東西、夢的屬性。
 const MAINS: Dictionary[StringName, Array] = {
@@ -17,14 +26,25 @@ const MAINS: Dictionary[StringName, Array] = {
 	&"paul": [&"teeth", &"milk_tooth", &"doors", "手電筒", &"fear"],
 	&"theo": [&"whisper", &"umbrella", &"notes", "黃傘", &"desire"],
 	&"grace": [&"alarm", &"coat", &"office", "外套", &"desire"],
+	&"walt": [&"bus", &"uncut", &"bus", "車票", &"repeat"],
+	# 沒有技能或傳奇的就是空的。
+	&"mara": [&"", &"lavender", &"flower", "薰衣草", &"desire"],
+	&"oscar": [&"draw", &"slip", &"lotto", "彩券", &"repeat"],
+	&"lena": [&"crash", &"spare_bulb", &"poles", "燈泡", &"fear"],
+	&"former": [&"", &"", &"road", "提燈", &"wake"],
+	&"brother": [&"", &"", &"home", "手機", &"wake"],
 }
 ## 地圖：data/dreams/ 的資料夾，和寫給玩家看的名字。
 const PLACES: Dictionary[StringName, String] = {
 	&"chased": "深夜街區", &"hospital": "走不到底的夜班", &"doors": "敲不完的門",
-	&"notes": "貼滿便條的家", &"office": "沒有牆的辦公室",
+	&"notes": "貼滿便條的家", &"office": "沒有牆的辦公室", &"bus": "開不完的末班車",
+	&"flower": "花開得太滿的店", &"lotto": "還沒開獎的彩券行", &"poles": "沒有頂的電線桿",
+	&"road": "沒有燈的那條路", &"home": "回家的路",
 }
+## 不用簽當票的：Mara 是來拿回東西的，最後一位客人不是來當夢的。
+const NO_TICKET: Array[StringName] = [&"mara", &"brother"]
 ## 熟客會再來，夢押久了會烙印。
-const REGULARS: Array[StringName] = [&"ines", &"theo"]
+const REGULARS: Array[StringName] = [&"ines", &"theo", &"walt"]
 
 var client := ""
 var client_id := &""
@@ -39,8 +59,16 @@ var map_seed := 1
 var number := 1
 ## 這張單已經撿過多少碎屑，重打時不會再給一次。
 var taken := 0
+## 和王打了幾秒。
+var fought := 0
 ## 這張單撿過哪些裝備。
 var looted: Array = []
+## Verdict 的哪一個。
+var verdict := 0
+## 第十晚的路和按住都走過了。打輸重來時直接到王面前，不用存檔。
+var is_home := false
+## 沒剪過的車票在這張單用掉了。
+var is_punched := false
 ## 收押的話，抽得出哪一顆輔助。主線的夢是空的。
 var gift := &""
 ## 難度。敵人和掉的裝備都看它。

@@ -9,7 +9,7 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 
 也可以不開編輯器：雙擊 `play_story.bat` 玩故事（有存檔會先問要繼續還是從第一晚開始），雙擊 `play_topdown.bat` 只測試跑圖和打王。
 
-鋪子裡：WASD 走動，F 查看、說話、確定（手把是左搖桿和 B），Esc 或 Back 取消；在夢裡是暫停。每次有進展就自動存檔；在夢裡打到一半關掉，會回到入夢之前。
+鋪子裡：WASD 走動，F 查看、說話、確定（手把是左搖桿和 B），Esc 或 Back 取消，沒開東西時是調音量；在夢裡是暫停，也能調音量。每次有進展就自動存檔；在夢裡打到一半關掉，會回到入夢之前。
 
 存檔在 `%APPDATA%\Godot\app_userdata\夢境鋪子\save.json`。`.bak` 是上一次的，檔名有 `.old` 的是重新開始前的進度，有 `.broken` 的是讀不出來的。
 
@@ -17,7 +17,7 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 | --- | --- | --- |
 | WASD 或方向鍵 | 左搖桿 | 移動 |
 | 空白鍵 | A | 閃避 |
-| 滑鼠左鍵（可按住） | X | 朝滑鼠方向揮打 |
+| 滑鼠左鍵（可按住） | X | 揮打，自動轉向滑鼠那一側的敵人 |
 | 滑鼠右鍵 | Y | 當票飛擲 |
 | Q | RB | 按櫃台鈴 |
 | Tab | 十字鍵上 | 只有測試場景：輪流換 Q 的技能。委託中的三招在鋪子的架子上裝 |
@@ -75,13 +75,14 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 | `#` | 房子或高牆，會擋視線 |
 | `t`、`l`、`c` | 樹、路燈、矮障礙 |
 | `e`、`s` | 一群敵人、碎屑 |
+| `b` | 長椅。會繞兩圈的地圖，從主路的長椅裡挑一張放沒剪過的票 |
 | `S`、`X`、`G` | 起點、離開的門、守門的敵人 |
 
 - 每一行要一樣長。
 - 邊上連續 4 格以上的 `.` 就是開口。主路的地塊至少要有 3 個開口，岔路盡頭至少 1 個。
 - 哪一區接哪一區、用什麼顏色，寫在同資料夾的 `theme.tres`。`a-b` 是直接相接，`a~b` 是中間用橋。燈和窗戶的顏色也在那裡。
 - 遊戲裡用哪張地圖，看委託單的 `place`，也就是資料夾名稱。主線寫在 `scripts/story/commission.gd` 的 `MAINS`，名字寫在 `PLACES`。
-- 現在有正式美術的是 `chased`（深夜街區）、`hospital`（Ines）、`doors`（Paul）、`notes`（Theo）、`office`（Grace），其他四張是佔位圖。用 `play_topdown.bat` 按 1～9 切換。
+- 現在有正式美術的是 `chased`（深夜街區）、`hospital`（Ines）、`doors`（Paul）、`notes`（Theo）、`office`（Grace）、`bus`（Walt），其他四張是佔位圖。用 `play_topdown.bat` 按 1～9 切換（`bus` 是第 10 張，要在故事裡看）。
 
 ## 自動檢查
 
@@ -97,6 +98,8 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 
 圖由 `tools/bake/` 的程式產生：`models.py` 是房子、樹和物件，`ground.py` 是地面，`hospital.py`、`doors.py`、`notes.py` 是 Ines、Paul、Theo 的地圖，`hero.py` 是主角，`figure.py` 是怪物，`skills.py` 是燈泡、當票、鈴、印章和技能圖示，`boss.py` 是王。`ines.py` 是 Ines，`paul.py` 是 Paul，`shop.py` 是鋪子，`portraits.py` 處理立繪，`sound.py` 是音效。C 的部分第一次執行會自動編譯，需要 gcc 和 Python 的 numpy、pillow、opencv-python、cairocffi。怎麼執行見[交接日誌](docs/交接日誌.md)的「美術工具」。
 
+特效的連續圖：`tools/make_flipbooks.py`（來源在 `tools/fx/`，TsubuNova 做的，MIT 授權），路燈和號碼球是 `tools/bake/crash.py`、`ball.py`。開頭漫畫的圖：原圖在 `art/story/source/`，改完執行 `tools/cut_opening.py` 重新拆層，六張過場是 `tools/cut_scenes.py`。介面的帳本、徽章、外框原圖在 `art/ui/source/`，執行 `tools/cut_ui.py`。聲音：改 `tools/make_sounds.py` 的配方再執行一次，要裝 ffmpeg。
+
 ## 資料夾
 
 - `scenes/`：場景
@@ -110,7 +113,7 @@ Godot 4.7.2 專案。斜俯視動作刷寶。目前可以玩完第一晚：Ines 
 - `scripts/dream/`：夢境地圖的產生、場景佈置、光影
 - `shaders/`：光影著色器
 - `art/`：每個夢的圖集，由烘焙程式產生
-- `art/portraits/`：立繪；`art/shop/`：鋪子；`art/sound/`：暫用音效，全部由程式合成
+- `art/portraits/`：立繪；`art/shop/`：鋪子；`art/sound/`：音效和音樂，來源都是 CC0（`tools/sounds/ASSET_CREDITS.md`），由 `tools/make_sounds.py` 剪好；`art/fx/`：特效的連續圖
 - `data/dreams/`：每個夢的地塊與連接方式
 - `addons/edgar.godot/`：開源的配置核心（MIT）
 - `scripts/ui/`：畫面資訊

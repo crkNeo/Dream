@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/road/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/dreams/road/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/road/straight.tres" id="c_straight"]
+[ext_resource type="Resource" path="res://data/dreams/road/grass.tres" id="c_grass"]
+[ext_resource type="Resource" path="res://data/dreams/road/long.tres" id="c_long"]
+[ext_resource type="Resource" path="res://data/dreams/road/bend.tres" id="c_bend"]
+[ext_resource type="Resource" path="res://data/dreams/road/turn.tres" id="c_turn"]
+[ext_resource type="Resource" path="res://data/dreams/road/curve.tres" id="c_curve"]
+[ext_resource type="Resource" path="res://data/dreams/road/fork.tres" id="c_fork"]
+[ext_resource type="Resource" path="res://data/dreams/road/lane.tres" id="c_lane"]
+[ext_resource type="Resource" path="res://data/dreams/road/layby.tres" id="c_layby"]
+[ext_resource type="Resource" path="res://data/dreams/road/field.tres" id="c_field"]
+[ext_resource type="Resource" path="res://data/dreams/road/last.tres" id="c_last"]
+[ext_resource type="Resource" path="res://data/dreams/road/arena.tres" id="c_arena"]
+[ext_resource type="Resource" path="res://data/bosses/lights.tres" id="4_boss"]
+
+[ext_resource type="Resource" path="res://art/figures/lights.tres" id="5_sheet"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "那條沒有燈的路"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_straight"), ExtResource("c_grass"), ExtResource("c_long"), ExtResource("c_bend"), ExtResource("c_turn"), ExtResource("c_curve"), ExtResource("c_fork"), ExtResource("c_lane"), ExtResource("c_layby"), ExtResource("c_field"), ExtResource("c_last")])
+areas = PackedStringArray("home:start", "a:path", "b:bend", "c:long", "d:fork", "e:bend", "f:path", "left:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-e", "e-f", "f-door", "d-left")
+forms = Array[PackedStringArray]([PackedStringArray("home-a", "a-d", "d-b", "b-c", "c-e", "e-f", "f-door", "d-left"), PackedStringArray("home-b", "b-c", "c-e", "e-a", "a-d", "d-f", "f-door", "d-left"), PackedStringArray("home:start", "a:path", "b:bend", "c:long", "d:fork", "f:path", "g:fork", "left:branch", "right:branch", "door:exit", "home-a", "a-g", "g-b", "b-c", "c-d", "d-f", "f-door", "g-left", "d-right")])
+spacing = 0
+mob = &"eyes"
+rule = "全黑，只有自己的燈；車燈會從遠處一下子到面前"
+arena = ExtResource("c_arena")
+atlas = ExtResource("3_atlas")
+street = Color(1, 0.8, 0.5, 1)
+window = Color(1, 0.8, 0.5, 1)
+sky = Color(0.008, 0.009, 0.02, 1)
+edge_depth = 26.0
+boss = ExtResource("4_boss")
+headlights_every = 9.0
+gloom = 0.62
+boss_sheet = ExtResource("5_sheet")

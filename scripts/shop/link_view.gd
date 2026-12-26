@@ -9,9 +9,11 @@ signal returning(dream: DreamRecord)
 
 const ICONS := preload("res://art/skills/icons.png")
 const ICON := 24.0
+## 整座木架，庫房那頁也用。
+const RACK := Rect2(14, 50, 612, 228)
 ## 烙印過的招式名。
 const BRAND_INK := Color(1.0, 0.56, 0.5)
-const SKILL_TALL := 96.0
+const SKILL_TALL := 100.0
 const KEYS: Array[StringName] = [&"skill_2", &"skill_3", &"skill_4"]
 const CELL := Vector2(92, 46)
 const PER_ROW := 6
@@ -53,6 +55,7 @@ var _is_pulled := false
 func _init() -> void:
 	super()
 	is_grid = true
+	_add_under(_draw_under)
 
 
 func ask() -> void:
@@ -291,9 +294,7 @@ func _do_act(dream: DreamRecord) -> void:
 		_is_sure = true
 		return
 	elif act == RETURN and dream.is_main:
-		# 東西早就從牆上拿走的話，門口不會再多出一件。
-		if not Gear.owns(Gear.find_base(Commission.legend_of(dream.client_id))):
-			sent_back.append(dream)
+		sent_back.append(dream)
 		Shelf.give_back(dream)
 	elif act == RETURN:
 		# 要哪一種碎屑由另一個畫面問，選好再回來。
@@ -320,20 +321,20 @@ func _process(delta: float) -> void:
 func _skill_box(card: int) -> Rect2:
 	# 招式越多越窄，一排放得下。
 	var step := minf(120.0, 596.0 / Links.skills().size())
-	return Rect2(24.0 + card * step, 58, step - 8.0, SKILL_TALL)
+	return Rect2(24.0 + card * step, 57, step - 8.0, SKILL_TALL)
 
 
 func _cell_box(cell: int) -> Rect2:
 	var spot := Vector2(cell % PER_ROW * 100.0, floorf(cell / float(PER_ROW)) * 53.0)
-	return Rect2(Vector2(24, 170 if page == 0 else 58) + spot, CELL)
+	return Rect2(Vector2(24, 169 if page == 0 else 61) + spot, CELL)
 
 
 func _tab_box(tab: int) -> Rect2:
-	return Rect2(424.0 + tab * 98.0, 22, 94, 22)
+	return Rect2(432.0 + tab * 98.0, 22, 94, 22)
 
 
 func _act_box(card: int) -> Rect2:
-	return Rect2(24.0 + card * 200.0, 278, 192, 24)
+	return Rect2(24.0 + card * 200.0, 283, 192, 24)
 
 
 func _skill_at(point: Vector2) -> int:
@@ -358,106 +359,125 @@ func _act_at(point: Vector2) -> int:
 	return -1
 
 
+func _draw_under(on: Control) -> void:
+	_dusk(0.92, Vector2(320, 150), on)
+	_rise(on)
+	WoodFrame.draw(on, RACK.grow_individual(7, 7, 7, 9), false)
+
+
 func _draw() -> void:
-	var fade := minf(clock * 2.6, 1.0)
-	draw_rect(Rect2(0, 0, 640, 360), Color(0.035, 0.02, 0.055, 0.94 * fade))
-	write(Vector2(24, 38), PAGES[page], 20, Color(CREAM, fade), serif())
+	_rise()
+	for card: int in Links.skills().size() if page == 0 else 0:
+		_draw_skill(card)
+	for cell: int in Story.SHELF_SIZE if page == 0 else Shelf.ROOM:
+		_draw_cell(cell)
+	# 玻璃罐自己會發光，架子前面再亮一點。
+	_shine(Vector2(320, 190), 260.0, 0.22)
+	if picked() != null and not is_keying:
+		for card: int in SCATTER + 1:
+			_draw_act(card)
+	draw_set_transform(Vector2.ZERO)
 	var rule := "上排把招式裝到按鍵，下排接輔助，一招最多 %d 顆。" % Links.MOST
 	if page == 1:
 		rule = "放在這裡不會生效，隨時能拿回架上。"
-	write(Vector2(76, 38), rule, 11, Color(CREAM, 0.7 * fade))
+	_head(PAGES[page], &"shard", str(Story.shards), rule)
 	var counts := [Story.kept().size(), Story.SHELF_SIZE, Shelf.stored().size(), Shelf.ROOM]
 	for tab: int in PAGES.size():
-		var is_here := tab == page
 		var box := _tab_box(tab)
-		var tint := Color(GOLD if is_here else CREAM, (1.0 if is_here else 0.5) * fade)
-		draw_rect(box, Color(tint, tint.a * 0.6), false, 1.0)
-		var words := "%s　%d／%d" % [PAGES[tab], counts[tab * 2], counts[tab * 2 + 1]]
-		write_center(Rect2(box.position + Vector2(0, 15), box.size), words, 11, tint)
-	for card: int in Links.skills().size() if page == 0 else 0:
-		_draw_skill(card, fade)
-	for cell: int in Story.SHELF_SIZE if page == 0 else Shelf.ROOM:
-		_draw_cell(cell, fade)
-	if picked() != null and not is_keying:
-		for card: int in SCATTER + 1:
-			_draw_act(card, fade)
-	_draw_words(fade)
+		HudArt.button(self, box, tab == page, 0.8 if tab != page else 1.0)
+		var said := "%s　%d／%d" % [PAGES[tab], counts[tab * 2], counts[tab * 2 + 1]]
+		var tint := HudArt.GOLD if tab == page else HudArt.DIM
+		write_center(Rect2(box.position + Vector2(0, 15), box.size), said, 11, tint)
+	_foot(words(), _hint(), HudArt.TEXT if _refusal == "" else HudArt.GOLD)
 
 
-func _draw_act(card: int, fade: float) -> void:
+func _draw_act(card: int) -> void:
 	var titles: Array[String] = ["收進庫房" if page == 0 else "放上架子", "歸還", "打散"]
 	var gains: Array[String] = [
-		"", "　拿到 %s" % Shelf.gift_of(picked()), "　拿到 %d 個碎屑" % Shelf.dust_of(picked())
+		"", "　" + Shelf.gift_of(picked()), "　拿到 %d 個碎屑" % Shelf.dust_of(picked())
 	]
 	var box := _act_box(card)
 	var is_here := is_acting and card == act
-	var light := (1.0 if is_here else 0.6) * fade
-	draw_rect(box, Color(0.10, 0.07, 0.13, 0.95 * fade))
-	draw_rect(box, Color(GOLD if is_here else CREAM, light if is_here else light * 0.4), false,
-		2.0 if is_here else 1.0)
+	HudArt.button(self, box, is_here, 1.0 if is_here else 0.85)
 	var line := Rect2(box.position + Vector2(0, 16), box.size)
-	write_center(line, titles[card] + gains[card], 11, Color(CREAM, light))
+	write_center(line, titles[card] + gains[card], 11, HudArt.GOLD if is_here else HudArt.TEXT)
 
 
-func _draw_skill(card: int, fade: float) -> void:
+func _draw_skill(card: int) -> void:
 	var id := Links.skills()[card]
 	var data := Links.skill_of(id)
 	var box := _skill_box(card)
 	var is_picked := (is_placing or is_keying) and card == slot
 	var key := -1 if data == null else Story.equipped.find(id)
-	var light := (1.0 if is_picked else 0.75) * fade
+	var light := 1.0
 	if is_aiming and id != main and id not in Links.targets_of(picked(), main):
-		light *= 0.45
-	draw_rect(box, Color(0.10, 0.07, 0.13, 0.95 * fade))
-	if card == slot:
-		draw_rect(box, Color(GOLD, 0.35 * _flash))
-	draw_rect(box, Color(GOLD, light) if is_picked else Color(CREAM, 0.25 * fade), false, 1.5)
+		light = 0.45
+	HudArt.button(self, box, is_picked, light, _flash)
+	if card == slot and not is_picked:
+		draw_rect(box.grow(-3.0), Color(GOLD, 0.35 * _flash))
+	# 招式變多，牌子變窄：圖示放中間，名字分兩行，寶石並排，不寫名字。
+	var is_narrow := box.size.x < 64.0
+	var middle := roundf(box.position.x + box.size.x * 0.5)
 	var source := Rect2((0 if data == null else data.icon) * ICON, 0, ICON, ICON)
-	var icon := Rect2(box.position + Vector2(6, 6), Vector2.ONE * ICON)
-	draw_texture_rect_region(ICONS, icon, source, Color(1, 1, 1, light))
+	var icon := Rect2(box.position + Vector2(7, 8), Vector2.ONE * ICON)
+	if is_narrow:
+		icon.position.x = middle - 12.0
+	draw_texture_rect_region(ICONS, icon, source, Color(light, light, light))
+	HudArt.put(self, &"slot", icon.position - Vector2(3, 3), Color(light, light, light))
 	# 裝在哪個按鍵。沒裝上的進夢不會有。
 	var caller := Links.aimed_by(id)
-	var is_on := data == null or key >= 0 or caller != null
+	var is_on := data == null or key >= 0
 	var where := "自動" if caller != null else (_key_name(key) if is_on else "沒裝")
-	write(box.position + Vector2(35, 22), where, 11, Color(GOLD if is_on else CREAM, light))
-	var ink := BRAND_INK if id in Shelf.branded() else CREAM
-	write(box.position + Vector2(6, 43), Links.title_of(id), 11, Color(ink, light), serif())
+	var at := box.position + Vector2(35, 24)
+	if is_narrow:
+		at = Vector2(middle - HudArt.width_of(where, 11) * 0.5, box.position.y + 50.0)
+	if is_on and caller == null:
+		HudArt.cap(self, at - Vector2(4 if is_narrow else 0, 0), where)
+	else:
+		var tint := HudArt.GOLD if caller != null else HudArt.DIM
+		HudArt.say(self, at, where, Color(tint, tint.a * light), 11)
+	var ink := Color(BRAND_INK if id in Shelf.branded() else HudArt.TEXT, light)
+	var title := Links.title_of(id)
+	if is_narrow:
+		var line := Rect2(box.position + Vector2(0, 65), box.size)
+		var half := ceili(title.length() / 2.0)
+		write_center(line, title.left(half), 11, ink, serif())
+		line.position.y += 12.0
+		write_center(line, title.substr(half), 11, ink, serif())
+	else:
+		write(box.position + Vector2(5, 48), title, 11, ink, serif())
 	var gems := Links.on(id)
 	for index_now: int in Links.MOST:
-		var at := box.position + Vector2(13, 59 + index_now * 22)
+		var spot := box.position + Vector2(13, 63 + index_now * 21)
+		if is_narrow:
+			spot = Vector2(middle - 9.0 + index_now * 18.0, box.position.y + 88.0)
+		HudArt.put(self, &"socket", spot - Vector2(8, 8), Color(light, light, light))
 		if index_now >= gems.size():
-			draw_arc(at, 6.0, 0.0, TAU, 20, Color(CREAM, 0.3 * fade), 1.0, true)
 			continue
 		var support := Links.find(gems[index_now].gift)
-		_draw_gem(at, support.tint, light)
-		write(at + Vector2(10, 4), support.title, 10, Color(CREAM, light))
+		HudArt.put(self, &"bead", spot - Vector2(8, 8), support.tint * Color(light, light, light))
+		if not is_narrow:
+			write(spot + Vector2(10, 4), support.title, 10, Color(HudArt.TEXT, light))
 
 
-func _draw_gem(at: Vector2, tint: Color, light: float) -> void:
-	draw_circle(at, 9.0, Color(tint, 0.18 * light))
-	draw_circle(at, 6.0, Color(tint, light))
-	draw_circle(at + Vector2(-2, -2), 1.8, Color(1, 1, 1, 0.75 * light))
-
-
-func _draw_cell(cell: int, fade: float) -> void:
+## 架上的一格：罐子站在層板上，層板前緣貼一張紙條。
+func _draw_cell(cell: int) -> void:
 	var box := _cell_box(cell)
 	var kept := dreams()
-	draw_rect(box, Color(0.10, 0.07, 0.13, 0.95 * fade))
+	var inside := Rect2(box.position, Vector2(box.size.x, 34))
+	HudArt.panel(self, &"recess", inside)
 	if cell >= kept.size():
-		draw_rect(box, Color(CREAM, 0.1 * fade), false, 1.0)
+		HudArt.jar(self, box.position + Vector2(4, 5), Color(0, 0, 0, 0), 0.6)
 		return
 	var record := kept[cell]
 	var is_picked := cell == index and not is_keying
-	var light := (1.0 if is_picked else 0.75) * fade
-	var edge := Color(CREAM, (0.6 if cell == _over else 0.25) * fade)
-	if is_picked:
-		edge = Color(GOLD, light)
-	draw_rect(box, edge, false, 1.0 + float(is_picked))
 	var support := Links.find(record.gift)
 	var tint := Color(0.93, 0.36, 0.42) if support == null else support.tint
-	_draw_gem(box.position + Vector2(13, 15), tint, light)
-	var title := _title_of(record)
-	write(box.position + Vector2(26, 19), title, 11, Color(CREAM, light))
+	var glow := 0.16 if is_picked else 0.08
+	draw_rect(inside.grow(-2.0), Color(tint, glow + 0.03 * sin(clock * 2.2 + cell)))
+	HudArt.jar(self, box.position + Vector2(4, 5), tint, 1.0 if is_picked else 0.85)
+	var ink := HudArt.GOLD if is_picked else HudArt.TEXT
+	write(box.position + Vector2(28, 22), _title_of(record), 11, ink)
 	var below := "%s的夢" % record.client
 	if record.linked != &"":
 		below = "接在" + Links.title_of(record.linked)
@@ -465,8 +485,15 @@ func _draw_cell(cell: int, fade: float) -> void:
 		below = "%s→%s" % [_short(record.linked), _short(record.aims)]
 	if Shelf.nights_left(record) == 0:
 		below = "烙印・" + Links.skill_of(Links.taught(record.client_id, record.gift)).brand_title
-	var ink := Color(GOLD if record.linked != &"" else CREAM, 0.8 * light)
-	write(box.position + Vector2(8, 38), below, 9, ink)
+	var strip := Rect2(box.position + Vector2(3, 34), Vector2(box.size.x - 6.0, 12))
+	draw_rect(strip.grow(1.0), HudArt.INK)
+	draw_rect(strip, PAPER if is_picked else PAPER * HudArt.SHADED)
+	var print := HudArt.PRINT_BLUE if record.linked != &"" else HudArt.PRINT
+	write_center(Rect2(strip.position + Vector2(0, 9), strip.size), below, 9, print)
+	if is_picked:
+		HudArt.picked(self, box)
+	elif cell == _over:
+		draw_rect(box, Color(HudArt.LIGHT, 0.6), false, 1.0)
 
 
 ## 四個字的招式名取前兩個字，一格放得下兩招。
@@ -510,16 +537,17 @@ func _act_words(record: DreamRecord) -> String:
 	if act == STORE:
 		return "收進庫房就不生效，接著的會拆下來。" if page == 0 else "放上架子就會生效。"
 	var after := "%s的夢會永遠不見，換成 %d 個碎屑。" % [record.client, Shelf.dust_of(record)]
-	var is_taken := record.is_main
-	is_taken = is_taken and Gear.owns(Gear.find_base(Commission.legend_of(record.client_id)))
-	if act == RETURN and is_taken:
-		after = "夢還給%s，東西你已經拿走了。" % record.client
-	elif act == RETURN:
-		after = "夢還給%s，你拿到 %s。" % [record.client, Shelf.gift_of(record)]
-	if Links.taught(record.client_id, record.gift) != &"":
-		after += "技能「%s」也會不見。" % _title_of(record)
-	if record.is_main and act == SCATTER and not is_taken:
-		after += "%s留在鋪子裡。" % Commission.thing_of(record.client_id)
+	if act == RETURN:
+		after = "夢還給%s，%s。" % [record.client, Shelf.gift_of(record)]
+		var gift := Gear.find_legend(Commission.legend_of(record.client_id), true)
+		if gift != null and Shelf.nights_left(record) != 0:
+			after = "夢還給%s，換成送的：%s" % [record.client, gift.brief.replace("\n", "")]
+	var id := Links.taught(record.client_id, record.gift)
+	if id != &"" and id not in Story.learned:
+		var is_half := Lessons.is_half(id)
+		if record.is_main:
+			is_half = act == RETURN and Shelf.nights_left(record) != 0
+		after += "「%s」要 %d 元再學。" % [_title_of(record), Lessons.price_of(id, is_half)]
 	return after
 
 
@@ -570,8 +598,3 @@ func _hint() -> String:
 	var back := "放回去" if is_placing or is_acting else "離開"
 	parts.append("%s　%s" % [cancel_name(), "上一步" if is_aiming else back])
 	return "　　".join(parts)
-
-
-func _draw_words(fade: float) -> void:
-	write_center(Rect2(0, 324, 640, 20), words(), 11, Color(CREAM, 0.9 * fade))
-	write_center(Rect2(0, 346, 640, 20), _hint(), 12, Color(GOLD, fade))

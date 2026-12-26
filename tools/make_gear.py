@@ -19,13 +19,47 @@ BASES = {
                     "res://art/figures/hero_night.tres"),
     # 口袋的傳奇不換裝。
     # tooth 和 milk_tooth 是存檔用的 id，原本是牙齒，改名不改 id。
-    "milk_tooth": ("不太亮的手電筒", "pocket", {"panic_more": 10, "dull": 0.3},
-                   "恐慌多 10 層，直接傷害少 30%。", ""),
+    "milk_tooth": ("不太亮的手電筒", "pocket", {"panic_more": 10, "dull": 0.2},
+                   "恐慌多 10 層，直接傷害少 20%。", ""),
     "umbrella": ("沒還的黃傘", "pocket", {"love_more": 1, "love_one": 1},
                  "倒戈時間加倍，同時只能有 1 個。", ""),
     "coat": ("別人的外套", "coat", {"stand_in": 1}, "倒戈的敵人替你擋一次攻擊，擋完就回神。",
              "res://art/figures/hero_coat.tres"),
+    "uncut": ("沒剪過的車票", "pocket", {"turn_back": 5},
+              "每張委託第一次驚醒時，回到 5 秒前。", ""),
+    # 主線的傳奇各有兩種：打倒是撿到的，放下燈是客人送的。圖示和樣子一樣，只能有一件。
+    "night_shoes_found": ("夜班鞋", "shoes", {"shade": 0.3},
+                          "睡意剩三成以下時，大衣的影子\n替你擋一次攻擊，30 秒一次。",
+                          "res://art/figures/hero_night.tres"),
+    "milk_tooth_gift": ("不太亮的手電筒", "pocket", {"near": 0.12},
+                        "身邊 2 格內，直接傷害多 12%，\n更遠的少 12%。", ""),
+    "umbrella_gift": ("沒還的黃傘", "pocket", {"cover": 8},
+                      "閃避後撐傘 3 秒，擋下正面或\n腳下來的一次攻擊，8 秒一次。", ""),
+    "coat_gift": ("別人的外套", "coat", {"bear": 0.5},
+                  "受到的傷害，一半分 4 秒慢慢扣，\n揮打打中就少扣一點。",
+                  "res://art/figures/hero_coat.tres"),
+    "uncut_found": ("沒剪過的車票", "pocket", {"again": 0.6},
+                    "每第 4 次揮打，昨天的你\n在旁邊再揮一次，威力 60%。", ""),
+    "lavender": ("沒有人拿的薰衣草", "pocket", {"fresh": 0.18},
+                 "睡意剩八成以上時，\n造成的傷害多 18%。", ""),
+    "lavender_gift": ("明天再拿的薰衣草", "pocket", {"rest": 0.02},
+                      "4 秒沒有受傷，\n睡意每秒恢復 2%。", ""),
+    "slip": ("過期的彩券", "pocket", {"gamble": 0.7},
+             "技能的傷害每次重抽，\n少 45% 到多 70%。", ""),
+    "slip_gift": ("分你一半的彩券", "pocket", {"seventh": 5},
+                  "每放 5 次技能，\n有 1 次不進冷卻。", ""),
+    "spare_bulb": ("沒換上去的燈泡", "pocket", {"charge": 0.9},
+                   "每 7 秒亮一次，\n亮的時候下一招傷害多 90%。", ""),
+    "spare_bulb_gift": ("留給那盞燈的燈泡", "pocket", {"steady": 0.16},
+                        "站著不動 1 秒後，\n傷害多 16%，走動就沒了。", ""),
 }
+# 同一對傳奇共用的名字，就是先做好的那一件的 id。
+PAIRS = {name: name.rsplit("_", 1)[0] if name.endswith(("_gift", "_found")) else name
+         for name in list(BASES)[6:]}
+GIFTS = {"night_shoes", "uncut", "milk_tooth_gift", "umbrella_gift", "coat_gift",
+         "lavender_gift", "slip_gift", "spare_bulb_gift"}
+# 圖示的順序：先做的五件排在前面，後來的三件接著。
+ICONS = list(BASES)[:11] + ["lavender", "slip", "spare_bulb"]
 LIGHT, COAT, SHOES, POCKET = "lantern", "coat", "shoes", "pocket"
 ALL = [LIGHT, COAT, SHOES, POCKET]
 HURT = [LIGHT, POCKET]
@@ -89,18 +123,20 @@ def floats(values) -> str:
 
 def main() -> None:
     blocks, bases, affixes, sheets = [], [], [], []
-    for index, (name, (title, place, stats, brief, sheet)) in enumerate(BASES.items()):
+    for name, (title, place, stats, brief, sheet) in BASES.items():
         listed = ", ".join(f'&"{key}": {float(value)}' for key, value in stats.items())
         block = (
             f'[sub_resource type="Resource" id="base_{name}"]\nscript = ExtResource("1_base")\n'
-            f'id = &"{name}"\ntitle = "{title}"\nplace = &"{place}"\nicon = {index}\n'
+            f'id = &"{name}"\ntitle = "{title}"\nplace = &"{place}"\nicon = {ICONS.index(PAIRS.get(name, name))}\n'
             f"stats = Dictionary[StringName, float]({{{listed}}})\n"
         )
         if brief:
             block += f'brief = "{brief}"\nis_legend = true\n'
+            block += f'pair = &"{PAIRS[name]}"\nis_gift = {str(name in GIFTS).lower()}\n'
         if sheet:
-            sheets.append(sheet)
-            block += f'sheet = ExtResource("sheet_{len(sheets)}")\n'
+            if sheet not in sheets:
+                sheets.append(sheet)
+            block += f'sheet = ExtResource("sheet_{sheets.index(sheet) + 1}")\n'
         blocks.append(block)
         bases.append(f"base_{name}")
     for table, is_prefix, is_special in (

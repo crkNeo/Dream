@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigureSheet" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/topdown/figure_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://art/figures/mishap.png" id="2_color"]
+[ext_resource type="Texture2D" path="res://art/figures/mishap_normal.png" id="3_normal"]
+
+[resource]
+script = ExtResource("1_sheet")
+color = ExtResource("2_color")
+normal = ExtResource("3_normal")
+cell = 196
+origin = Vector2(98, 145)
+columns = 39
+actions = {
+"idle": [0, 8, true],
+"walk": [8, 12, true],
+"run": [20, 10, true],
+"stomp": [30, 15, false],
+"sweep": [45, 14, false],
+"trip": [59, 10, false],
+"down": [69, 8, true],
+"bar": [77, 12, false],
+"cower": [89, 9, false]
+}
+lamps = {
+
+}

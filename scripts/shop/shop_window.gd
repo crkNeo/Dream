@@ -28,7 +28,8 @@ var _was_lit := false
 
 
 func _process(_delta: float) -> void:
-	visible = shop.light() != "dawn"
+	# 第十晚他進門了，窗外就沒有人。
+	visible = shop.light() != "dawn" and shop.guest_id != LateLines.BROTHER
 	var is_lit := shop.phone.is_ringing()
 	if Story.night != _drawn_night or is_lit != _was_lit:
 		_was_lit = is_lit

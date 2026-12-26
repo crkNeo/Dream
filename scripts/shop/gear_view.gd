@@ -8,7 +8,9 @@ const ICONS := preload("res://art/skills/gear.png")
 const CELL := 34.0
 const PER_ROW := 6
 const SLOTS := 6
-const DETAIL := Vector2(424, 54)
+const DETAIL := Vector2(424, 52)
+## 說明的那張紙多寬。
+const DETAIL_WIDE := 213.0
 const LINE := 14.0
 ## 對一件東西能做的事。中間四個是碎屑。
 const ACTS: Array[StringName] = [&"wear", &"fear", &"desire", &"repeat", &"wake", &"scrap"]
@@ -32,6 +34,7 @@ var _is_sure := false
 func _init() -> void:
 	super()
 	is_grid = true
+	_add_under(_draw_under)
 
 
 func ask() -> void:
@@ -166,13 +169,13 @@ func _rows() -> int:
 
 func _cell_box(cell: int) -> Rect2:
 	if cell < SLOTS:
-		return Rect2(24, 54 + cell * 39.0, 160, 35)
+			return Rect2(18, 52 + cell * 39.0, 160, 36)
 	var spot := Vector2((cell - SLOTS) % PER_ROW, floorf((cell - SLOTS) / float(PER_ROW)))
-	return Rect2(Vector2(200, 54) + spot * (CELL + 2.0), Vector2.ONE * CELL)
+	return Rect2(Vector2(197, 60) + spot * (CELL + 2.0), Vector2.ONE * CELL)
 
 
 func _act_box(card: int) -> Rect2:
-	return Rect2(24 + card * 99.5, 292, 95, 32)
+	return Rect2(24 + card * 99.5, 293, 95, 32)
 
 
 func _cell_at(point: Vector2) -> int:
@@ -193,26 +196,38 @@ func _act_at(point: Vector2) -> int:
 
 
 func _draw() -> void:
-	var fade := minf(clock * 2.6, 1.0)
-	draw_rect(Rect2(0, 0, 640, 360), Color(0.035, 0.02, 0.055, 0.94 * fade))
-	write(Vector2(24, 38), "木箱", 20, Color(CREAM, fade), serif())
-	var rule := "%d／%d 件。只有傳奇會改變樣子。" % [Story.bag.size(), Gear.RULES.bag_size]
-	write(Vector2(76, 38), rule, 11, Color(CREAM, 0.7 * fade))
+	_rise()
 	for cell: int in SLOTS + _rows() * PER_ROW:
-		_draw_cell(cell, fade)
+		_draw_cell(cell)
 	var item := picked()
 	if item != null:
-		var low := _draw_item(item, DETAIL, fade)
+		var low := _draw_item(item, DETAIL, true)
 		var slot := Gear.PLACES.find(item.base.place)
 		if index >= SLOTS and item.base.place != &"pocket" and Story.worn[slot] != null:
-			write(Vector2(DETAIL.x, low + 10), "現在裝著", 9, Color(CREAM, 0.6 * fade))
-			_draw_item(Story.worn[slot], Vector2(DETAIL.x, low + 14), fade * 0.75)
+			HudArt.say(self, Vector2(DETAIL.x + 4.0, low + 12.0), "現在裝著", HudArt.DIM, 10)
+			_draw_item(Story.worn[slot], Vector2(DETAIL.x, low + 16.0), false)
 	for card: int in ACTS.size():
-		_draw_act(card, item, fade)
-	_draw_hint(fade)
+		_draw_act(card, item)
+	draw_set_transform(Vector2.ZERO)
+	var count := "%d／%d" % [Story.bag.size(), Gear.RULES.bag_size]
+	_head("木箱", &"bag", count, "只有傳奇會改變樣子。")
+	_foot("", _hint(), HudArt.TEXT if _refusal == "" else HudArt.GOLD)
 
 
-func _draw_cell(cell: int, fade: float) -> void:
+## 打開的木箱：裡面一格一格，正面有鑰匙孔。箱子裝太滿，正面就讓給格子。
+func _draw_under(on: Control) -> void:
+	_dusk(0.92, Vector2(304, 130), on)
+	_rise(on)
+	var inside := Rect2(193, 56, PER_ROW * 36.0 + 6.0, _rows() * 36.0 + 6.0)
+	if inside.end.y < 220.0:
+		var front := Rect2(179, inside.end.y - 6.0, 250, 294.0 - inside.end.y)
+		WoodFrame.draw(on, front, false)
+		WoodFrame.plate(on, front.get_center() + Vector2(0, 4), 0.42)
+	WoodFrame.draw(on, inside.grow(14.0), false)
+	_shine(inside.get_center(), 130.0, 0.5, on)
+
+
+func _draw_cell(cell: int) -> void:
 	var box := _cell_box(cell)
 	var item: GearItem = null
 	if cell < SLOTS:
@@ -220,44 +235,71 @@ func _draw_cell(cell: int, fade: float) -> void:
 	elif cell - SLOTS < Story.bag.size():
 		item = Story.bag[cell - SLOTS]
 	var is_picked := cell == index
-	draw_rect(box, Color(0.10, 0.07, 0.13, 0.95 * fade))
-	if is_picked:
-		draw_rect(box, Color(GOLD, 0.4 * _flash))
-	var at := box.position + Vector2(5, 5)
-	if item != null:
-		draw_rect(box, Color(item.tint(), 0.14 * fade))
-		var source := Rect2(item.base.icon * 24.0, 0, 24, 24)
-		draw_texture_rect_region(ICONS, Rect2(at, Vector2(24, 24)), source, Color(1, 1, 1, fade))
 	if cell < SLOTS:
-		write(at + Vector2(32, 9), Gear.PLACE_NAMES[cell], 9, Color(CREAM, 0.6 * fade))
-		var tint := Color(CREAM, 0.35) if item == null else item.tint()
-		var title := "空的" if item == null else item.base.title
-		write(at + Vector2(32, 23), title, 12, Color(tint, tint.a * fade))
-	var edge := Color(CREAM, 0.12) if item == null else Color(item.tint(), 0.6)
-	if is_picked:
-		edge = GOLD
-	draw_rect(box, Color(edge, edge.a * fade), false, 2.0 if is_picked else 1.0)
+		HudArt.button(self, box, is_picked, 1.0, _flash)
+	else:
+		HudArt.panel(self, &"recess", box)
+	var at := box.position + (Vector2(8, 6) if cell < SLOTS else Vector2(5, 5))
+	var frame := Rect2(at - Vector2(3, 3), Vector2(30, 30))
+	if item != null:
+		draw_rect(frame.grow(-2.0), Color(item.tint(), 0.2))
+		var source := Rect2(item.base.icon * 24.0, 0, 24, 24)
+		draw_texture_rect_region(ICONS, Rect2(at, Vector2(24, 24)), source)
+		# 幾條詞綴看框的顏色，沒選到也分得出來。
+		draw_rect(frame.grow(-0.5), Color(item.tint(), 0.85), false, 1.0)
+	if cell < SLOTS:
+		if item == null:
+			draw_rect(frame.grow(-0.5), Color(HudArt.BRASS, 0.35), false, 1.0)
+		write(at + Vector2(34, 8), Gear.PLACE_NAMES[cell], 9, HudArt.DIM)
+		var tint := HudArt.DIM if item == null else item.tint()
+		write(at + Vector2(34, 23), "空的" if item == null else item.base.title, 12, tint)
+	elif is_picked:
+		draw_rect(box, Color(GOLD, 0.4 * _flash))
+		HudArt.picked(self, box.grow(-1.0))
 
 
-## 畫一件東西的說明，回傳畫到哪裡。
-func _draw_item(item: GearItem, at: Vector2, fade: float) -> float:
+## 畫一件東西的說明，像綁在上面的吊牌。寫不下就換行，回傳畫到哪裡。
+func _draw_item(item: GearItem, at: Vector2, is_main: bool) -> float:
+	var wide := DETAIL_WIDE - 14.0
+	var font := ThemeDB.fallback_font
+	var left := HORIZONTAL_ALIGNMENT_LEFT
 	var lines := words_of(item)
-	var tall := 24.0 + lines.size() * LINE
-	var box := Rect2(at, Vector2(208, tall))
-	draw_rect(box, Color(0.10, 0.07, 0.13, 0.95 * fade))
-	draw_rect(box, Color(item.tint(), 0.6 * fade), false, 1.0)
+	var talls: Array[float] = []
+	var tall := 32.0
+	for line: String in lines:
+		var used := font.get_multiline_string_size(line, left, wide, 10, -1, HudArt.BREAKS).y
+		talls.append(LINE * maxf(1.0, roundf(used / font.get_height(10))))
+		tall += talls.back()
+	var box := Rect2(at, Vector2(DETAIL_WIDE, tall))
+	draw_rect(Rect2(at + Vector2(3, 4), box.size), Color(0, 0, 0, 0.35))
+	HudArt.panel(self, &"page", box, Color.WHITE if is_main else HudArt.SHADED)
+	var ink := HudArt.ink_of(item.tint())
 	var title := "%s　%s" % [item.base.title, GearItem.NAMES[item.rarity()]]
-	write(at + Vector2(7, 15), title, 12, Color(item.tint(), fade), serif())
+	if item.base.is_legend:
+		title += "・送的" if item.base.is_gift else "・撿到的"
+	write(at + Vector2(8, 18), title, 12, ink, serif())
+	draw_rect(Rect2(at + Vector2(8, 22), Vector2(wide, 1)), Color(ink, 0.5))
+	var top := 34.0
 	for row: int in lines.size():
-		var tint := CREAM if row > 0 else DIM
-		write(at + Vector2(7, 30 + row * LINE), lines[row], 10, Color(tint, fade))
+		var tint := HudArt.PRINT if row > 0 else Color(HudArt.PRINT, 0.75)
+		write_wrapped(Rect2(at + Vector2(8, top), Vector2(wide, 0)), lines[row], 10, tint)
+		top += talls[row]
 	return box.end.y
 
 
 ## 第一行是本身就有的，之後一條詞綴一行，括號裡是刷得到的範圍。
 static func words_of(item: GearItem) -> Array[String]:
 	if item.base.is_legend:
-		return [item.base.brief, "傳奇不能用碎屑改。"]
+		var said: Array[String] = []
+		said.assign(item.base.brief.split("\n"))
+		for record: DreamRecord in Story.records:
+			if Commission.legend_of(record.client_id) == item.base.pair and record.fought > 0:
+				var words := "第 %d 晚，你和牠打了 %d 秒。" % [record.night, record.fought]
+				if record.client_id == StoryLines.INES:
+					# 這雙鞋記得的不是你打了多久，是牠擋了多久。
+					words = "擋住他　%.1f 秒" % Story.held
+				said.append(words)
+		return said + (["傳奇不能用碎屑改。"] as Array[String])
 	var lines: Array[String] = []
 	for stat: StringName in item.base.stats:
 		lines.append("本身　" + Gear.find_affix(stat).word(item.base.stats[stat]))
@@ -269,19 +311,17 @@ static func words_of(item: GearItem) -> Array[String]:
 	return lines
 
 
-func _draw_act(card: int, item: GearItem, fade: float) -> void:
+func _draw_act(card: int, item: GearItem) -> void:
 	var kind := ACTS[card]
 	var box := _act_box(card)
 	var is_shard := kind in Gear.SHARDS
 	var is_off := item == null or (is_shard and Gear.refusal(kind, item) != "")
 	var is_picked := is_acting and card == act
-	var light := (0.4 if is_off else 1.0 if is_picked else 0.75) * fade
-	draw_rect(box, Color(0.10, 0.07, 0.13, 0.95 * fade))
-	draw_rect(box, Color(GOLD if is_picked else CREAM, light if is_picked else light * 0.35), false,
-		2.0 if is_picked else 1.0)
+	var light := 0.45 if is_off else 1.0
+	HudArt.button(self, box, is_picked, light)
 	var title := "拆解"
 	var below: String = ACT_WORDS.get(kind, "")
-	var tint := CREAM
+	var tint := HudArt.TEXT
 	if kind == &"wear":
 		title = "拿下來" if index < SLOTS else "裝上"
 		below = "放回木箱" if index < SLOTS else "穿到身上"
@@ -289,16 +329,15 @@ func _draw_act(card: int, item: GearItem, fade: float) -> void:
 		title = "%s碎屑 %d" % [Gear.SHARD_NAMES[kind], Story.bits.get(kind, 0)]
 		tint = Gear.SHARD_TINTS[kind]
 	write_center(Rect2(box.position + Vector2(0, 14), box.size), title, 11, Color(tint, light))
-	var ink := Color(CREAM, light * 0.8)
-	write_center(Rect2(box.position + Vector2(0, 27), box.size), below, 9, ink)
+	var ink := Color(HudArt.TEXT, light * 0.8)
+	write_center(Rect2(box.position + Vector2(0, 26), box.size), below, 9, ink)
 
 
-func _draw_hint(fade: float) -> void:
+func _hint() -> String:
+	if _refusal != "":
+		return _refusal
 	var move := "左搖桿" if InputSetup.using_pad else ("A／D" if is_acting else "WASD")
 	var words := "%s　選擇　　" % move
 	if picked() != null:
 		words += "%s　%s　　" % [confirm_name(), "確定" if is_acting else "選這件"]
-	words += "%s　%s" % [cancel_name(), "換一件" if is_acting else "離開"]
-	if _refusal != "":
-		words = _refusal
-	write_center(Rect2(0, 346, 640, 20), words, 12, Color(GOLD, fade))
+	return words + "%s　%s" % [cancel_name(), "換一件" if is_acting else "離開"]

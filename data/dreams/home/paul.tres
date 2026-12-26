@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "沒有人應的門"
+role = "paul"
+layout = "____=###=_____
+_...........t_
+_............=
+=.....p.......
+..............
+..............
+..............
+.............=
+=............_
+_=____=____=__"
+surface = "road"
+marking = "none"
+fenced = false

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "還在等的車"
+role = "walt"
+layout = "____=#####=____
+_....#####...._
+_............._
+=............._
+.......p......=
+...............
+...............
+...............
+=..............
+_t............=
+_=____=____=___"
+surface = "road"
+marking = "lane"
+fenced = false

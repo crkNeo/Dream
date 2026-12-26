@@ -26,6 +26,8 @@ signal stamp_landed(at: Vector2, reach: float)
 signal alarm_shook(at: Vector2, reach: float, beat: int)
 ## 倒戈的敵人替主角擋下一次。
 signal covered(by: TdEnemy)
+## 傘或大衣的影子擋下一次。
+signal guarded(words: String)
 signal blasted(at: Vector2, reach: float)
 ## 裝備「受傷時震開敵人」。
 signal shocked(at: Vector2, reach: float)
@@ -43,6 +45,8 @@ const SWAP_SLOT := 1
 const PAD_REACH := 200.0
 ## 接了「連發重放」的揮打，隔多久補上第二道。
 const ECHO_GAP := 0.1
+## 不管多少東西一起拖，最多慢掉這麼多，才不會走不動。
+const DRAG_MOST := 0.65
 
 @export var tuning: PlayerTuning
 ## 右鍵、Q、E 依序放什麼。
@@ -55,6 +59,10 @@ var state_time := 0.0
 var step_index := 0
 var dodge_cooldown_left := 0.0
 var scripted := false
+## 真人在操作時幫忙對準。檢查和錄影自己決定方向，不幫。
+var has_aim_help := false
+## 正推著右搖桿：完全照推的方向。
+var is_stick_aiming := false
 ## 地面座標的移動方向，沒有移動時是零。
 var move_direction := Vector2.ZERO
 var look := Vector2(1, 0)
@@ -81,6 +89,26 @@ var casting: Skill
 var forgotten: Skill
 ## 夢的規則「頭上的燈」：站在光裡，不能放技能。
 var is_lit := false
+## 誰讓主角走得慢：x 是慢掉幾成，y 是還剩幾秒。0 號是夢的規則，其他是哪一隻怪。
+var drags: Dictionary[int, Vector2] = {}
+## 走路一共慢掉幾成，每個來源乘在一起。寫進來的算夢的規則那一份，不會蓋掉怪的。
+var drag: float:
+	get:
+		var left := 1.0
+		for part: Vector2 in drags.values():
+			left *= 1.0 - part.x
+		return minf(1.0 - left, DRAG_MOST)
+	set(value):
+		drags[0] = Vector2(value, INF)
+## 王停下來了：不能揮打放招，也不會受傷。
+var is_hushed := false:
+	set(value):
+		if value and not is_hushed:
+			_stop_acting()
+		is_hushed = value
+## 剛剛做過什麼。
+var tape := TdTape.new()
+var keepsake := TdKeepsake.create(self)
 ## 還要多久才能放下一招。
 var skill_gap_left := 0.0
 ## 夜班鞋：走路累積下一擊的力道。
@@ -91,6 +119,8 @@ var using_pad := false
 
 var _velocity := Vector2.ZERO
 var _stride_used := 0.0
+## 這一揮要多跨多遠，才打得到鎖定的敵人。
+var _step_in := 0.0
 var _attack_buffer := 0.0
 var _dodge_buffer := 0.0
 var _skill_buffer := 0.0
@@ -124,6 +154,7 @@ func _ready() -> void:
 	for data: SkillData in bench:
 		spare.append(Skill.create(data, self))
 	Trigger.arm(self)
+	add_child(keepsake)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -147,6 +178,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	has_aim_help = not scripted
 	if not scripted:
 		var stick := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		move_direction = TdMap.to_ground(stick).normalized()
@@ -159,6 +191,7 @@ func _physics_process(delta: float) -> void:
 			var aiming := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
 			aim_with_pad(TdMap.to_ground(aiming).normalized())
 		else:
+			is_stick_aiming = false
 			target_point = TdMap.to_ground(get_global_mouse_position())
 			var mouse := target_point + Vector2(14, 14) - ground
 			if mouse.length() > 4.0:
@@ -169,6 +202,7 @@ func _physics_process(delta: float) -> void:
 
 ## 手把瞄準：右搖桿優先，沒推就瞄附近的敵人，這樣才能一邊後退一邊打。
 func aim_with_pad(stick: Vector2) -> void:
+	is_stick_aiming = stick != Vector2.ZERO
 	if stick != Vector2.ZERO:
 		look = stick
 	elif move_direction != Vector2.ZERO:
@@ -179,9 +213,12 @@ func aim_with_pad(stick: Vector2) -> void:
 		var offset := enemy.ground - ground
 		if offset.length() > PAD_REACH or offset == Vector2.ZERO:
 			continue
+		# 躲在門裡的王看不見，不能因為瞄準就知道是哪一扇。
+		if not enemy.visible:
+			continue
 		var facing := offset.normalized().dot(look)
 		# 推了右搖桿就只瞄那個方向的敵人。
-		if stick != Vector2.ZERO and facing < 0.8:
+		if stick != Vector2.ZERO and facing < AimHelp.STICK_FACING:
 			continue
 		var rank := offset.length() * (1.3 - 0.3 * facing)
 		# 正在幫忙的叛徒排最後。
@@ -263,9 +300,14 @@ func tick(delta: float) -> void:
 	skill_gap_left = maxf(skill_gap_left - delta, 0.0)
 	_riposte_left = maxf(_riposte_left - delta, 0.0)
 	talents.rush = talents.total(&"riposte") if _riposte_left > 0.0 else 0.0
+	for who: int in drags.keys():
+		drags[who] -= Vector2(0, delta)
+		if drags[who].y <= 0.0:
+			drags.erase(who)
 	_tick_body(delta)
 	_tick_echo(delta)
-	if is_alive():
+	_tick_keepsake(delta)
+	if is_alive() and not is_hushed:
 		for trigger: Trigger in triggers:
 			trigger.tick(delta)
 	match state:
@@ -285,11 +327,13 @@ func tick(delta: float) -> void:
 	if state != State.CAST and skill_gap_left <= 0.0:
 		_skill_buffer = maxf(_skill_buffer - delta, 0.0)
 	_animate()
+	if is_alive():
+		tape.record(self, delta)
 	queue_redraw()
 
 
 func receive(hit: HitInfo, direction: Vector2) -> bool:
-	if state == State.DOWN:
+	if state == State.DOWN or is_hushed:
 		return false
 	if is_invulnerable():
 		if state == State.DODGE:
@@ -298,13 +342,14 @@ func receive(hit: HitInfo, direction: Vector2) -> bool:
 				if trigger.support.trigger == Trigger.DODGE:
 					trigger.pull(ground)
 		return false
-	if hit.amount > 0.0 and talents.total(&"stand_in") > 0.0 and _hide_behind():
+	if hit.amount > 0.0 and _is_guarded(hit, direction):
 		return false
-	hit.amount *= talents.taken_damage() * harm
+	var full := hit.amount * talents.taken_damage() * harm
+	hit.amount = keepsake.bear(full)
 	if not super.receive(hit, direction):
 		return false
 	for trigger: Trigger in triggers:
-		trigger.lose(hit.amount)
+		trigger.lose(full)
 	_velocity = Vector2.ZERO
 	_combo_left = 0.0
 	_next_step = 0
@@ -318,6 +363,16 @@ func receive(hit: HitInfo, direction: Vector2) -> bool:
 			_shock()
 	else:
 		_enter(State.DOWN)
+	return true
+
+
+## 傘、影子、倒戈的敵人，依序看有沒有人擋。
+func _is_guarded(hit: HitInfo, way: Vector2) -> bool:
+	var words := keepsake.block(hit, way)
+	if words == "":
+		return talents.total(&"stand_in") > 0.0 and _hide_behind()
+	_invulnerable_left = tuning.hurt_invulnerable
+	guarded.emit(words)
 	return true
 
 
@@ -358,13 +413,16 @@ func heal(amount: float) -> void:
 
 ## 武器基礎傷害，加上天賦「清醒夢」。
 func weapon() -> float:
-	return tuning.weapon_damage * (1.0 + talents.total(&"lucid") * (1.0 - health / max_health))
+	var lucid := talents.total(&"lucid") * (1.0 - health / max_health)
+	return tuning.weapon_damage * (1.0 + lucid) * keepsake.strength()
 
 
 func revive_at(at: Vector2) -> void:
 	place(at)
+	is_hushed = false
 	health = max_health
 	stride = 0.0
+	drags.clear()
 	_stride_used = 0.0
 	dodge_cooldown_left = 0.0
 	_velocity = Vector2.ZERO
@@ -387,6 +445,8 @@ func revive_at(at: Vector2) -> void:
 	_echo_left = 0.0
 	_last_hit.clear()
 	_riposte_left = 0.0
+	tape.clear()
+	keepsake.reset()
 	_enter(State.FREE)
 
 
@@ -402,6 +462,8 @@ func _spend_stride() -> void:
 
 
 func _wants_attack() -> bool:
+	if is_hushed:
+		return false
 	return _attack_buffer > 0.0 or (tuning.hold_to_attack and attack_held)
 
 
@@ -416,7 +478,7 @@ func _tick_free(delta: float) -> void:
 		return
 	var moving := move_direction != Vector2.ZERO
 	var ramp := tuning.accel_time if moving else tuning.stop_time
-	var speed := tuning.speed_px() * (1.0 + talents.total(&"move"))
+	var speed := tuning.speed_px() * (1.0 + talents.total(&"move")) * (1.0 - drag)
 	var target := move_direction * speed
 	if ramp <= 0.0:
 		_velocity = target
@@ -434,6 +496,11 @@ func _tick_free(delta: float) -> void:
 func _start_attack(index: int) -> void:
 	aim = look
 	step_index = index
+	_step_in = 0.0
+	var target := AimHelp.swing(self, current_step()) if has_aim_help else null
+	if target != null:
+		aim = (target.ground - ground).normalized()
+		_step_in = AimHelp.step_in(self, target, current_step())
 	_attack_buffer = 0.0
 	_velocity = Vector2.ZERO
 	_already_hit.clear()
@@ -445,9 +512,11 @@ func _start_attack(index: int) -> void:
 func _tick_attack(delta: float) -> void:
 	var step := current_step()
 	if state_time < step.hit_end() and not _blocked_ahead():
-		shift(aim * step.lunge / step.hit_end() * delta)
+		shift(aim * (step.lunge + _step_in) / step.hit_end() * delta)
 	if state_time >= step.startup and state_time - delta < step.startup:
 		swung.emit(step_index)
+		tape.strike()
+		keepsake.count_swing(step_index, _stride_used)
 	if state_time >= step.startup and state_time - delta < step.hit_end():
 		_strike(step_index, _already_hit)
 	if state_time < step.hit_end():
@@ -482,17 +551,31 @@ func _tick_echo(delta: float) -> void:
 	_echo_left -= delta
 	if _echo_left > 0.0:
 		return
-	var facing := aim
-	var used := _stride_used
-	var was_lit := _has_lit
+	_strike_again(_echo_index, _echo_aim, _echo_stride, ground, 1.0)
+
+
+## 傳奇「沒剪過的車票」撿到的那種：昨天的你在旁邊補一下。
+func _tick_keepsake(delta: float) -> void:
+	if not keepsake.tick(delta) or not is_alive() or is_hushed:
+		return
+	var power := talents.total(&"again")
+	var it := keepsake
+	_strike_again(it.ghost_index, it.ghost_aim, it.ghost_stride, it.ghost_at, power)
+
+
+## 不佔動作的一下揮打：暫時站到那裡、朝那邊揮，揮完回到原本的樣子。
+func _strike_again(index: int, facing: Vector2, used: float, at: Vector2, power: float) -> void:
+	var before := [aim, _stride_used, _has_lit, ground]
 	_has_lit = true
-	aim = _echo_aim
-	_stride_used = _echo_stride
-	swung.emit(_echo_index)
-	_strike(_echo_index, [])
 	aim = facing
 	_stride_used = used
-	_has_lit = was_lit
+	place(at)
+	swung.emit(index)
+	place(before[3] as Vector2)
+	_strike(index, [], power, at)
+	aim = before[0]
+	_stride_used = before[1]
+	_has_lit = before[2]
 
 
 func _finish_attack(follow_up: int) -> void:
@@ -530,7 +613,7 @@ func _tick_cast(delta: float) -> void:
 
 
 func _try_skill() -> bool:
-	if _skill_buffer <= 0.0 or _wanted_skill == null or skill_gap_left > 0.0:
+	if is_hushed or _skill_buffer <= 0.0 or _wanted_skill == null or skill_gap_left > 0.0:
 		return false
 	if _wanted_skill.cooldown_left > 0.0:
 		return false
@@ -553,6 +636,18 @@ func _try_skill() -> bool:
 	return true
 
 
+## 手上的動作收掉，記住的按鍵也不算。
+func _stop_acting() -> void:
+	_attack_buffer = 0.0
+	_skill_buffer = 0.0
+	_echo_left = 0.0
+	keepsake.calm()
+	_velocity = Vector2.ZERO
+	_drop_cast()
+	if state != State.DODGE:
+		_enter(State.FREE)
+
+
 func _drop_cast() -> void:
 	if casting == null:
 		return
@@ -572,27 +667,33 @@ func living_enemies() -> Array[TdActor]:
 	return found
 
 
-func _strike(index: int, struck: Array[TdActor]) -> void:
+## at 是從哪裡揮，沒給就是主角站的地方。先看打得到誰再出傷，倒下的敵人看到的主角才在原位。
+func _strike(index: int, struck: Array[TdActor], share := 1.0, at := Vector2.INF) -> void:
 	var step := tuning.combo[index]
 	var set_on := links_of(Story.LANTERN)
-	for enemy: TdActor in living_enemies():
+	var stood := ground
+	var from := stood if at == Vector2.INF else at
+	ground = from
+	var found := living_enemies().filter(func(enemy: TdActor) -> bool:
 		if enemy in struck or not in_sector(enemy, step.reach, half_angle(index)):
-			continue
-		if map != null and not map.has_sight(ground, enemy.ground):
-			continue
+			return false
+		return map == null or map.has_sight(from, enemy.ground))
+	ground = stood
+	for enemy: TdActor in found:
 		struck.append(enemy)
 		var hit := HitInfo.new()
-		var strength: float = step.power * powers.get(Story.LANTERN, 1.0) * set_on.power()
+		var strength: float = step.power * powers.get(Story.LANTERN, 1.0) * set_on.power() * share
 		hit.increased = talents.increase(SkillData.Style.MELEE)
 		hit.amount = Damage.base_amount(weapon(), strength, hit.increased, [_stride_used])
 		talents.roll_crit(hit, tuning.crit_base, tuning.crit_damage)
 		hit.knockback = step.knockback
 		hit.staggers = step.staggers
 		set_on.put_on(hit, tuning.weapon_damage)
-		var push := (enemy.ground - ground).normalized()
+		var push := (enemy.ground - from).normalized()
 		var has_hit := deal(enemy, hit, push if push != Vector2.ZERO else aim, step.hitstop, step.shake)
 		if has_hit and not _has_lit:
 			_has_lit = true
+			keepsake.ease()
 			glow = minf(glow + Damage.GLOW_BACK, 1.0)
 
 
@@ -615,6 +716,7 @@ func bless(enemy: TdActor, hit: HitInfo, share: float = 1.0) -> void:
 	var is_repeat: bool = _clock - _last_hit.get(id, -INF) <= Damage.REPEAT_TIME
 	_last_hit[id] = _clock
 	talents.add_to(hit, is_repeat, tuning.weapon_damage, share)
+	keepsake.shine_on(enemy, hit)
 
 
 func _try_dodge() -> bool:
@@ -634,6 +736,7 @@ func _try_dodge() -> bool:
 	_invulnerable_left = maxf(_invulnerable_left, tuning.dodge_invulnerable)
 	_riposte_left = tuning.dodge_time + Damage.RIPOSTE_TIME
 	_enter(State.DODGE)
+	keepsake.open()
 	return true
 
 

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="YesterdayData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/yesterday_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+title = "昨天的自己"
+emblem = 10
+max_health = 5000.0
+move_speed = 92.0
+fade = 0.0
+weak_every = 12.0
+weak_time = 2.2
+weak_line = "重做到昨天倒下的那次，快打！"
+rage_line = "前天的你也來了"
+sweep_damage = 15.0
+sweep_reach = 72.0
+sweep_half_angle = 65.0
+sweep_windup = 0.55
+sweep_push = 220.0

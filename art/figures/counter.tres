@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigureSheet" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/topdown/figure_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://art/figures/counter.png" id="2_color"]
+[ext_resource type="Texture2D" path="res://art/figures/counter_normal.png" id="3_normal"]
+
+[resource]
+script = ExtResource("1_sheet")
+color = ExtResource("2_color")
+normal = ExtResource("3_normal")
+cell = 176
+origin = Vector2(86, 134)
+columns = 8
+directions = 1
+actions = {
+"idle": [0, 8, true],
+"lit": [8, 8, true],
+"ring": [16, 6, false],
+"gone": [22, 12, false]
+}
+lamps = {
+"idle": [[-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0]],
+"lit": [[-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0]],
+"ring": [[-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0]],
+"gone": [[-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0], [-39.5, 9.6, 39.0]]
+}

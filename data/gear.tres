@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="GearRules" load_steps=47 format=3]
+[gd_resource type="Resource" script_class="GearRules" load_steps=59 format=3]
 
 [ext_resource type="Script" path="res://scripts/story/gear_base.gd" id="1_base"]
 [ext_resource type="Script" path="res://scripts/story/affix_data.gd" id="2_affix"]
@@ -63,6 +63,8 @@ icon = 6
 stats = Dictionary[StringName, float]({&"stride": 1.0})
 brief = "每走一格，下一擊多 6%，最多 60%。"
 is_legend = true
+pair = &"night_shoes"
+is_gift = true
 sheet = ExtResource("sheet_1")
 
 [sub_resource type="Resource" id="base_milk_tooth"]
@@ -71,9 +73,11 @@ id = &"milk_tooth"
 title = "不太亮的手電筒"
 place = &"pocket"
 icon = 7
-stats = Dictionary[StringName, float]({&"panic_more": 10.0, &"dull": 0.3})
-brief = "恐慌多 10 層，直接傷害少 30%。"
+stats = Dictionary[StringName, float]({&"panic_more": 10.0, &"dull": 0.2})
+brief = "恐慌多 10 層，直接傷害少 20%。"
 is_legend = true
+pair = &"milk_tooth"
+is_gift = false
 
 [sub_resource type="Resource" id="base_umbrella"]
 script = ExtResource("1_base")
@@ -84,6 +88,8 @@ icon = 8
 stats = Dictionary[StringName, float]({&"love_more": 1.0, &"love_one": 1.0})
 brief = "倒戈時間加倍，同時只能有 1 個。"
 is_legend = true
+pair = &"umbrella"
+is_gift = false
 
 [sub_resource type="Resource" id="base_coat"]
 script = ExtResource("1_base")
@@ -94,7 +100,166 @@ icon = 9
 stats = Dictionary[StringName, float]({&"stand_in": 1.0})
 brief = "倒戈的敵人替你擋一次攻擊，擋完就回神。"
 is_legend = true
+pair = &"coat"
+is_gift = false
 sheet = ExtResource("sheet_2")
+
+[sub_resource type="Resource" id="base_uncut"]
+script = ExtResource("1_base")
+id = &"uncut"
+title = "沒剪過的車票"
+place = &"pocket"
+icon = 10
+stats = Dictionary[StringName, float]({&"turn_back": 5.0})
+brief = "每張委託第一次驚醒時，回到 5 秒前。"
+is_legend = true
+pair = &"uncut"
+is_gift = true
+
+[sub_resource type="Resource" id="base_night_shoes_found"]
+script = ExtResource("1_base")
+id = &"night_shoes_found"
+title = "夜班鞋"
+place = &"shoes"
+icon = 6
+stats = Dictionary[StringName, float]({&"shade": 0.3})
+brief = "睡意剩三成以下時，大衣的影子
+替你擋一次攻擊，30 秒一次。"
+is_legend = true
+pair = &"night_shoes"
+is_gift = false
+sheet = ExtResource("sheet_1")
+
+[sub_resource type="Resource" id="base_milk_tooth_gift"]
+script = ExtResource("1_base")
+id = &"milk_tooth_gift"
+title = "不太亮的手電筒"
+place = &"pocket"
+icon = 7
+stats = Dictionary[StringName, float]({&"near": 0.12})
+brief = "身邊 2 格內，直接傷害多 12%，
+更遠的少 12%。"
+is_legend = true
+pair = &"milk_tooth"
+is_gift = true
+
+[sub_resource type="Resource" id="base_umbrella_gift"]
+script = ExtResource("1_base")
+id = &"umbrella_gift"
+title = "沒還的黃傘"
+place = &"pocket"
+icon = 8
+stats = Dictionary[StringName, float]({&"cover": 8.0})
+brief = "閃避後撐傘 3 秒，擋下正面或
+腳下來的一次攻擊，8 秒一次。"
+is_legend = true
+pair = &"umbrella"
+is_gift = true
+
+[sub_resource type="Resource" id="base_coat_gift"]
+script = ExtResource("1_base")
+id = &"coat_gift"
+title = "別人的外套"
+place = &"coat"
+icon = 9
+stats = Dictionary[StringName, float]({&"bear": 0.5})
+brief = "受到的傷害，一半分 4 秒慢慢扣，
+揮打打中就少扣一點。"
+is_legend = true
+pair = &"coat"
+is_gift = true
+sheet = ExtResource("sheet_2")
+
+[sub_resource type="Resource" id="base_uncut_found"]
+script = ExtResource("1_base")
+id = &"uncut_found"
+title = "沒剪過的車票"
+place = &"pocket"
+icon = 10
+stats = Dictionary[StringName, float]({&"again": 0.6})
+brief = "每第 4 次揮打，昨天的你
+在旁邊再揮一次，威力 60%。"
+is_legend = true
+pair = &"uncut"
+is_gift = false
+
+[sub_resource type="Resource" id="base_lavender"]
+script = ExtResource("1_base")
+id = &"lavender"
+title = "沒有人拿的薰衣草"
+place = &"pocket"
+icon = 11
+stats = Dictionary[StringName, float]({&"fresh": 0.18})
+brief = "睡意剩八成以上時，
+造成的傷害多 18%。"
+is_legend = true
+pair = &"lavender"
+is_gift = false
+
+[sub_resource type="Resource" id="base_lavender_gift"]
+script = ExtResource("1_base")
+id = &"lavender_gift"
+title = "明天再拿的薰衣草"
+place = &"pocket"
+icon = 11
+stats = Dictionary[StringName, float]({&"rest": 0.02})
+brief = "4 秒沒有受傷，
+睡意每秒恢復 2%。"
+is_legend = true
+pair = &"lavender"
+is_gift = true
+
+[sub_resource type="Resource" id="base_slip"]
+script = ExtResource("1_base")
+id = &"slip"
+title = "過期的彩券"
+place = &"pocket"
+icon = 12
+stats = Dictionary[StringName, float]({&"gamble": 0.7})
+brief = "技能的傷害每次重抽，
+少 45% 到多 70%。"
+is_legend = true
+pair = &"slip"
+is_gift = false
+
+[sub_resource type="Resource" id="base_slip_gift"]
+script = ExtResource("1_base")
+id = &"slip_gift"
+title = "分你一半的彩券"
+place = &"pocket"
+icon = 12
+stats = Dictionary[StringName, float]({&"seventh": 5.0})
+brief = "每放 5 次技能，
+有 1 次不進冷卻。"
+is_legend = true
+pair = &"slip"
+is_gift = true
+
+[sub_resource type="Resource" id="base_spare_bulb"]
+script = ExtResource("1_base")
+id = &"spare_bulb"
+title = "沒換上去的燈泡"
+place = &"pocket"
+icon = 13
+stats = Dictionary[StringName, float]({&"charge": 0.9})
+brief = "每 7 秒亮一次，
+亮的時候下一招傷害多 90%。"
+is_legend = true
+pair = &"spare_bulb"
+is_gift = false
+
+[sub_resource type="Resource" id="base_spare_bulb_gift"]
+script = ExtResource("1_base")
+id = &"spare_bulb_gift"
+title = "留給那盞燈的燈泡"
+place = &"pocket"
+icon = 13
+stats = Dictionary[StringName, float]({&"steady": 0.16})
+brief = "站著不動 1 秒後，
+傷害多 16%，走動就沒了。"
+is_legend = true
+pair = &"spare_bulb"
+is_gift = true
 
 [sub_resource type="Resource" id="affix_weapon"]
 script = ExtResource("2_affix")
@@ -415,5 +580,5 @@ enemy_chance = 0.12
 plain_share = 0.35
 guard_rare = 0.5
 own_shard = 0.5
-bases = Array[ExtResource("1_base")]([SubResource("base_wick"), SubResource("base_pin"), SubResource("base_lace"), SubResource("base_ring"), SubResource("base_stub"), SubResource("base_tooth"), SubResource("base_night_shoes"), SubResource("base_milk_tooth"), SubResource("base_umbrella"), SubResource("base_coat")])
+bases = Array[ExtResource("1_base")]([SubResource("base_wick"), SubResource("base_pin"), SubResource("base_lace"), SubResource("base_ring"), SubResource("base_stub"), SubResource("base_tooth"), SubResource("base_night_shoes"), SubResource("base_milk_tooth"), SubResource("base_umbrella"), SubResource("base_coat"), SubResource("base_uncut"), SubResource("base_night_shoes_found"), SubResource("base_milk_tooth_gift"), SubResource("base_umbrella_gift"), SubResource("base_coat_gift"), SubResource("base_uncut_found"), SubResource("base_lavender"), SubResource("base_lavender_gift"), SubResource("base_slip"), SubResource("base_slip_gift"), SubResource("base_spare_bulb"), SubResource("base_spare_bulb_gift")])
 affixes = Array[ExtResource("2_affix")]([SubResource("affix_weapon"), SubResource("affix_damage"), SubResource("affix_melee"), SubResource("affix_spell"), SubResource("affix_ranged"), SubResource("affix_fear_damage"), SubResource("affix_brave"), SubResource("affix_vision"), SubResource("affix_tough"), SubResource("affix_move"), SubResource("affix_level_all"), SubResource("affix_level_melee"), SubResource("affix_level_spell"), SubResource("affix_level_ranged"), SubResource("affix_support"), SubResource("affix_count"), SubResource("affix_blast"), SubResource("affix_shock"), SubResource("affix_riposte"), SubResource("affix_fear"), SubResource("affix_desire"), SubResource("affix_crit_rate"), SubResource("affix_crit_damage"), SubResource("affix_speed"), SubResource("affix_cooldown"), SubResource("affix_sleep"), SubResource("affix_dodge"), SubResource("affix_calm"), SubResource("affix_area"), SubResource("affix_drain"), SubResource("affix_free")])

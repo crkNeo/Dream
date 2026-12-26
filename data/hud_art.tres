@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="HudArt" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_art.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/ui/hud.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+atlas = ExtResource("2")
+spots = Dictionary[StringName, Rect2]({
+&"lantern_back": Rect2(0, 0, 52, 78),
+&"lantern_night": Rect2(53, 0, 52, 78),
+&"lantern_dawn": Rect2(106, 0, 52, 78),
+&"lantern_front": Rect2(159, 0, 52, 78),
+&"wood": Rect2(0, 79, 64, 64),
+&"page": Rect2(65, 79, 48, 48),
+&"tray_left": Rect2(114, 79, 12, 40),
+&"tray_mid": Rect2(127, 79, 8, 40),
+&"tray_right": Rect2(136, 79, 12, 40),
+&"medal": Rect2(149, 79, 34, 34),
+&"cover": Rect2(184, 79, 32, 32),
+&"slot": Rect2(217, 79, 30, 30),
+&"shard_big": Rect2(0, 144, 26, 30),
+&"jar_back": Rect2(27, 144, 20, 26),
+&"jar_glow": Rect2(48, 144, 20, 26),
+&"jar_front": Rect2(69, 144, 20, 26),
+&"slot_small": Rect2(90, 144, 24, 24),
+&"seal": Rect2(115, 144, 24, 24),
+&"recess": Rect2(140, 144, 24, 24),
+&"plate": Rect2(165, 144, 24, 24),
+&"plate_on": Rect2(190, 144, 24, 24),
+&"latch": Rect2(215, 144, 26, 24),
+&"dash": Rect2(0, 175, 18, 18),
+&"socket": Rect2(19, 175, 17, 17),
+&"bead": Rect2(37, 175, 17, 17),
+&"bar_end": Rect2(55, 175, 16, 16),
+&"key": Rect2(72, 175, 16, 16),
+&"corner": Rect2(89, 175, 14, 14),
+&"shard": Rect2(104, 175, 12, 12),
+&"bag": Rect2(117, 175, 12, 12),
+&"fallen": Rect2(130, 175, 12, 12),
+&"goal": Rect2(143, 175, 12, 12),
+&"rule": Rect2(156, 175, 12, 12),
+&"coin": Rect2(169, 175, 12, 12),
+&"talent": Rect2(182, 175, 12, 12),
+&"glow": Rect2(195, 175, 12, 12),
+&"stub_end": Rect2(0, 194, 146, 10),
+&"moon": Rect2(147, 194, 9, 9),
+&"gem": Rect2(157, 194, 9, 9),
+&"stub_top": Rect2(0, 205, 146, 8),
+&"stub_mid": Rect2(0, 214, 146, 8)
+})

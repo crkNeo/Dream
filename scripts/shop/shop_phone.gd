@@ -11,16 +11,12 @@ var is_quiet := false
 var _clock := -2.0
 var _is_ringing := false
 var _is_asked := false
-var _bell := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
 	centered = false
 	region_enabled = true
 	region_rect = Rect2(Vector2.ZERO, CELL)
-	_bell.stream = load("res://art/sound/ring.wav") as AudioStream
-	_bell.volume_db = -14.0
-	add_child(_bell)
 
 
 ## 馬上響一次，對話裡會用到，也算在那七聲裡。
@@ -38,8 +34,7 @@ func advance(delta: float) -> void:
 		_clock = 0.0
 	var is_on := _clock >= 0.0 and _clock < RING
 	if is_on and not _is_ringing:
-		_bell.volume_db = -20.0 if is_quiet else -14.0
-		_bell.play()
+		Sounds.play(&"ring_far" if is_quiet else &"ring")
 		if not _is_asked:
 			Story.rings += 1
 		_is_asked = false

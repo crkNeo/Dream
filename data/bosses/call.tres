@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="SongData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/song_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+king = &"call"
+numbers = Dictionary[StringName, float]({
+&"rings_harm": 12.0,
+&"rings_reach": 42.0,
+&"rings_wait": 0.85,
+&"rings_every": 0.5,
+&"cord_harm": 14.0,
+&"cord_reach": 250.0,
+&"cord_half": 17.0,
+&"cord_wait": 0.8,
+&"cord_turn": 0.34,
+&"cord_every": 0.17,
+&"cord_count": 8.0,
+&"eighth_harm": 28.0,
+&"eighth_reach": 430.0,
+&"eighth_gap": 56.0,
+&"eighth_hole": 50.0,
+&"eighth_wait": 2.2
+})
+wide = 26.0
+high = 106.0
+title = "響個不停的電話"
+emblem = 15
+move_speed = 56.0
+fade = 0.0
+weak_line = "話筒掉了，快打！"
+rage_line = "第八聲"
+stomp_count = 2

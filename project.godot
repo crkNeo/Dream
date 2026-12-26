@@ -20,6 +20,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 InputSetup="*res://scripts/core/input_setup.gd"
 Feel="*res://scripts/core/feel.gd"
 Story="*res://scripts/story/story.gd"
+Sounds="*res://scripts/core/sounds.gd"
 
 [display]
 
@@ -28,8 +29,16 @@ window/size/viewport_height=360
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
-window/stretch/mode.movie="canvas_items"
 window/stretch/scale_mode="integer"
+window/stretch/mode.movie="canvas_items"
+
+[gui]
+
+theme/custom_font="res://art/fonts/body.tres"
+
+[internationalization]
+
+locale/include_text_server_data=true
 
 [rendering]
 

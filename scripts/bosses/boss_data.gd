@@ -7,6 +7,8 @@ extends Resource
 @export var move_speed := 74.0
 ## 潛行、追趕時身體淡掉多少，1 是完全看不見。關掉聲音也要找得到牠，所以不能太高。
 @export_range(0.0, 1.0) var fade := 0.5
+## 血條旁邊掛的東西：那位客人抵押的，是裝備圖示的第幾格。
+@export var emblem := 6
 
 @export_group("破綻")
 ## 每隔幾秒露出一次破綻。

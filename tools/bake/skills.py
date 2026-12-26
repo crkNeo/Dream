@@ -496,6 +496,24 @@ def icon_stamp():
     return finish(s)
 
 
+def icon_bus():
+    s, c = canvas((.16, .34, .40), (.05, .06, .14)); dark = (.07, .05, .10)
+    # 開出去又繞回來的路
+    for wide, col in ((3.6, dark), (1.8, (1, .80, .40))):
+        c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(wide); c.set_source_rgb(*col); c.arc(12, 12.6, 9.4, .25, 2.5); c.stroke()
+        c.move_to(1.6, 14.4); c.line_to(4.4, 18.4); c.line_to(8.6, 16.6); c.stroke()
+    c.save(); c.translate(12, 9.6); c.rotate(-.10)
+    for grow, col in ((1.2, dark), (0, (.86, .30, .26))):
+        c.rectangle(-9 - grow, -5.6 - grow, 18 + 2 * grow, 11 + 2 * grow); c.set_source_rgb(*col); c.fill()
+    c.rectangle(-9, -5.6, 18, 1.6); c.set_source_rgb(.98, .56, .44); c.fill()
+    for x in (-8, -4.2, -.4, 3.4): c.rectangle(x, -3.2, 3, 3.8); c.set_source_rgb(1, .93, .66); c.fill()
+    c.rectangle(-9, 2, 18, 1.2); c.set_source_rgb(.98, .92, .80); c.fill()
+    for x in (-5, 5):
+        for rr, col in ((2.5, dark), (1.1, (.72, .74, .80))): c.arc(x, 5.6, rr, 0, 7); c.set_source_rgb(*col); c.fill()
+    c.arc(8.4, 3.9, .9, 0, 7); c.set_source_rgb(1, 1, .8); c.fill(); c.restore()
+    return finish(s)
+
+
 def icon_alarm():
     s, c = canvas((.20, .44, .46), (.04, .07, .14))
     dark = (.06, .06, .14)
@@ -512,6 +530,44 @@ def icon_alarm():
     c.arc(12, 13.4, 5.1, 0, 7); c.set_source_rgb(.98, .98, .92); c.fill()
     c.set_source_rgb(*dark); c.set_line_width(1.3); c.move_to(12, 9.6); c.line_to(12, 13.4); c.line_to(14.6, 11.9); c.stroke()
     return finish(s)
+
+
+def icon_draw():
+    """號碼開獎：三顆號碼球，最前面那顆開出來了。"""
+    s, c = canvas((.56, .20, .22), (.14, .04, .10)); dark = (.10, .04, .10)
+    c.set_line_width(1.3)
+    for k in range(8):
+        a = k * math.tau / 8 + .2; c.set_source_rgba(1, .86, .46, .8); c.move_to(12 + 8.6 * math.cos(a), 13 + 8.6 * math.sin(a)); c.line_to(12 + 11 * math.cos(a), 13 + 11 * math.sin(a)); c.stroke()
+    for x, y, r, col in ((5.6, 7.4, 3.6, (.92, .90, .84)), (18.6, 7, 3.6, (.92, .90, .84)), (12, 13.4, 6.4, (1, .84, .36))):
+        c.arc(x, y, r + 1, 0, 7); c.set_source_rgb(*dark); c.fill(); c.arc(x, y, r, 0, 7); c.set_source_rgb(*col); c.fill()
+        c.arc(x - r * .36, y - r * .42, r * .26, 0, 7); c.set_source_rgba(1, 1, 1, .85); c.fill()
+    c.arc(12, 13.4, 4, 0, 7); c.set_source_rgb(1, .98, .90); c.fill()
+    c.set_source_rgb(.80, .16, .18); c.set_line_width(1.7); c.move_to(9.8, 11.4); c.line_to(14, 11.4); c.line_to(11.6, 16.2); c.stroke()
+    for x, y in ((5.6, 7.6), (18.6, 7.2)): c.rectangle(x - 1.2, y - .6, 2.4, 1.3); c.set_source_rgb(.70, .24, .24); c.fill()
+    return finish(s)
+
+
+def icon_crash():
+    """路燈砸落：斜著砸下來的路燈，地上裂開。"""
+    s, c = canvas((.24, .28, .56), (.05, .05, .14)); dark = (.06, .05, .12)
+    for pts in ([(7, 19), (2, 22)], [(8, 19), (6, 23)], [(10, 19), (13, 23)], [(10, 18), (19, 21)]):
+        c.set_line_width(1.5); c.set_source_rgb(1, .76, .36); c.move_to(*pts[0]); c.line_to(*pts[1]); c.stroke()
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for w, col in ((4.6, dark), (2.4, (.62, .68, .82))): c.set_line_width(w); c.set_source_rgb(*col); c.move_to(20.4, 3); c.line_to(11.4, 13); c.stroke()
+    g = cairo.RadialGradient(8.6, 16.2, 1, 8.6, 16.2, 9); g.add_color_stop_rgba(0, 1, .9, .55, .95); g.add_color_stop_rgba(1, 1, .7, .3, 0); c.set_source(g); c.arc(8.6, 16.2, 9, 0, 7); c.fill()
+    c.save(); c.translate(9.4, 15.2); c.rotate(.74)
+    for grow, col in ((1.1, dark), (0, (.46, .52, .68))): poly(c, [(-2.4 - grow, -3.4 - grow), (2.4 + grow, -3.4 - grow), (4.6 + grow, 1.4 + grow), (-4.6 - grow, 1.4 + grow)], col)
+    c.arc(0, 1.6, 3.4, 0, 7); c.set_source_rgb(1, .94, .66); c.fill(); c.restore()
+    return finish(s)
+
+
+def save_icons():
+    # 順序就是 SkillData 的 icon，新的加在最後面。
+    makers = (icon_lantern, icon_bulbs, icon_shadow, icon_chase, icon_whisper, icon_ticket, icon_bell, icon_stamp, icon_alarm, icon_bus, icon_draw, icon_crash)
+    icons = Image.new('RGB', (S * len(makers), S))
+    for i, f in enumerate(makers):
+        icons.paste(f(), (i * S, 0))
+    icons.save(OUT + '/icons.png')
 
 
 if __name__ == '__main__':
@@ -532,9 +588,4 @@ if __name__ == '__main__':
     strip('bell', [render_bell()])
     strip('stamp', [render_stamp()])
     strip('alarm', [render_clock()])
-    # 順序就是 SkillData 的 icon，新的加在最後面。
-    makers = (icon_lantern, icon_bulbs, icon_shadow, icon_chase, icon_whisper, icon_ticket, icon_bell, icon_stamp, icon_alarm)
-    icons = Image.new('RGB', (S * len(makers), S))
-    for i, f in enumerate(makers):
-        icons.paste(f(), (i * S, 0))
-    icons.save(OUT + '/icons.png')
+    save_icons()

@@ -12,6 +12,8 @@ uniform float blush = 0.0; // 著迷：從臉往下泛紅
 uniform float dissolve = 0.0; // 0 完整，1 完全散掉
 uniform vec3 edge_light = vec3(0.03, 0.042, 0.1); // 輪廓邊光
 uniform vec3 outline_light = vec3(0.0); // 最外圈的描邊發光
+uniform vec3 shine = vec3(0.0); // 被打中時整圈輪廓亮起來
+uniform vec3 gem = vec3(0.0); // 凍住的夢：灰階的部分換成這個顏色的晶體，自己會發光
 uniform vec4 ghost = vec4(0.0); // 殘影顏色，a 是濃度
 
 varying flat vec2 origin;
@@ -60,12 +62,24 @@ void fragment() {
 			color = mix(color, rose, down * 0.72 * pulse);
 		}
 		// 固定亮度的邊光，站在暗處也分得出輪廓。
-		color += smoothstep(0.35, 0.85, rim) * edge_light + outline_light * 0.07;
+		color += smoothstep(0.35, 0.85, rim) * (edge_light + shine * 0.9) + outline_light * 0.07 + shine * 0.05;
 	} else {
 		color *= 2.4;
-		color += outline_light * (1.0 - smoothstep(0.02, 0.12, max(color.r, max(color.g, color.b))));
+		color += (outline_light + shine) * (1.0 - smoothstep(0.02, 0.12, max(color.r, max(color.g, color.b))));
 	}
 	color = to_screen(color);
+	if (gem.r + gem.g + gem.b > 0.0 && max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b)) < 0.06) {
+		// 暗部是很濃的本色，中間是本色，亮部燒到白。裡面有光慢慢流過。
+		float flow = noise_at(pixel + vec2(TIME * 5.0, z * 0.6 - TIME * 11.0), 14.0, 0);
+		float shade = clamp(base.g + (flow - 0.5) * 0.3, 0.0, 1.0);
+		vec3 deep = gem * gem * 0.22 + vec3(0.02, 0.01, 0.06);
+		// 只有稜線和尖端燒到白，面都留著顏色，不然整塊會糊成一片。
+		color = mix(deep, gem * 0.82, smoothstep(0.05, 0.86, shade));
+		color = mix(color, vec3(1.0), smoothstep(0.86, 1.0, base.g) * 0.85);
+		// 偶爾一道亮光從左上掃到右下。
+		float sweep = fract((pixel.x + pixel.y * 0.6) / 190.0 - TIME * 0.22);
+		color += (gem * 0.4 + 0.25) * smoothstep(0.93, 0.965, sweep) * (1.0 - smoothstep(0.965, 1.0, sweep));
+	}
 	color = mix(color, base.rgb * 0.6 + vec3(0.62, 0.5, 0.36), white);
 	if (dissolve > 0.0) {
 		float n = noise_at(pixel + origin * 0.31, 3.3, 0) * 0.62 + noise_at(pixel + 40.0, 8.0, 1) * 0.38;

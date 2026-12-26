@@ -6,11 +6,25 @@ extends TdEnemy
 signal move_changed(move: Move)
 signal stepped(at: Vector2, heading: Vector2, is_left: bool)
 signal enraged
+## 剩最後一點血，停下來了。
+signal stopped
 signal hazard_placed(hazard: TdHazard, during: Move)
 signal hazard_burst(hazard: TdHazard, during: Move)
 
-## 後面四個是「來退貨的人」的，在 td_boss_returns.gd。
-enum Move { STALK, STOMP, SWEEP, CHASE, CROWD, TRIP, VISIT, THROW, DOORS, WALL }
+## 第一行是共同的，後面依序是「來退貨的人」「認不得的人」「念名單的人」「昨天的自己」
+## 「包花的手」「已經發生的事」「地面」「以為還很遠」「響個不停的電話」自己的。
+enum Move {
+	STALK, STOMP, SWEEP, CHASE, CROWD, TRIP,
+	VISIT, THROW, DOORS, WALL,
+	SPLIT, NOTES, UMBRELLA,
+	READ, WHIP, STARE, PAIR,
+	ECHO, BUS, BELL, TWICE,
+	CLAP, SNIP, RIBBON, PETALS,
+	DRAW, TOPPLE, SAME,
+	HEAVE, CRACK, RISE,
+	FAR, BEAM, BRAKE, BOTH,
+	RINGS, CORD, EIGHTH,
+}
 
 const TRIP_TIME := 0.5
 const RISE_TIME := 0.45
@@ -32,6 +46,14 @@ var move := Move.STALK
 var move_time := 0.0
 ## 半血後變快，多一招。
 var is_enraged := false
+## 停下來之後什麼都打不到牠，牠也不再出招。由 TdVerdict 決定接下來怎樣。
+var has_stopped := false
+## 停下來時的樣子：手放下幾成、縮起來幾成、口袋多亮。
+var grip := 0.0
+var cower := 0.0
+var pocket := 0.0
+## 掉在地上的東西往哪一邊放，才不會蓋住客人。
+var litter := -1.0
 
 var _weak_clock := 0.0
 var _count := 0
@@ -61,6 +83,11 @@ func make_boss(from_data: BossData) -> void:
 	_rng.randomize()
 
 
+## 鏡頭要往哪裡靠。
+func camera_spot() -> Vector2:
+	return position
+
+
 ## 放上這隻王自己的東西，例如場上的門。
 func furnish(_host: TdRoom) -> void:
 	pass
@@ -73,6 +100,8 @@ func lamps() -> Array[DreamLamp]:
 		found.append(DreamLamp.create(
 			ground + aim * 40.0, 34.0, 210.0, Color(1.0, 0.7, 0.32), 3.0
 		))
+	if has_stopped and pocket > 0.0:
+		found.append(DreamLamp.create(ground + aim * 26.0, 30.0, 120.0, TdVerdict.PHONE, 2.0 * pocket))
 	return found
 
 
@@ -93,6 +122,8 @@ func weak_ratio() -> float:
 
 
 func receive(hit: HitInfo, direction: Vector2) -> bool:
+	if has_stopped:
+		return false
 	if has_foresight and hit.amount > 0.0:
 		return super.receive(hit, Vector2.ZERO)
 	hit.knockback = 0.0
@@ -124,6 +155,8 @@ func add_charm(amount: float, extra: float = 0.0) -> void:
 
 
 func hurt_quietly(amount: float) -> void:
+	if has_stopped:
+		return
 	var was_alive := is_alive()
 	super.hurt_quietly(amount * (data.weak_power if is_weak() else 1.0))
 	_after_hurt(was_alive)
@@ -134,9 +167,35 @@ func _after_hurt(was_alive: bool) -> void:
 		if was_alive:
 			_clear_hazards()
 		return
+	if least_health > 0.0 and health <= least_health:
+		_stop()
+		return
 	if not is_enraged and health <= max_health * 0.5:
 		is_enraged = true
 		enraged.emit()
+
+
+## 停下來：場上的招式收掉，身上的恐慌、著迷和引信也都不算了。
+func _stop() -> void:
+	has_stopped = true
+	_panic.clear()
+	_charm = 0.0
+	fuse = null
+	hunter = null
+	# 不在這一組，瞄準、技能和觸發就都不會再找上牠。
+	remove_from_group("td_enemies")
+	_clear_hazards()
+	_enter(State.APPROACH)
+	_begin(Move.STALK)
+	stopped.emit()
+
+
+## 停下來之後才真的打倒。
+func fall() -> void:
+	has_stopped = false
+	health = 0.0
+	_enter(State.DEAD)
+	defeated.emit()
 
 
 func _can_be_staggered() -> bool:
@@ -159,6 +218,12 @@ func _haste() -> float:
 
 
 func _think(delta: float, player: TdPlayer) -> void:
+	if has_stopped:
+		# 一直面對著他，擋在前面。放下手之後就不擋了。
+		var offset := player.ground - ground
+		if offset != Vector2.ZERO and grip < 1.0:
+			aim = aim.slerp(offset.normalized(), 1.0 - exp(-5.0 * delta)).normalized()
+		return
 	if state != State.APPROACH:
 		super._think(delta, player)
 		return
@@ -453,11 +518,16 @@ func _go(spot: Vector2) -> void:
 # --- 畫面 -----------------------------------------------------------------
 
 
+## 看得見的時候才算，正在隱身就不算。
+func is_shown() -> bool:
+	return _hidden <= 0.0
+
+
 func _animate() -> void:
 	if sheet == null:
 		return
 	var is_hidden := move == Move.STALK or move == Move.CHASE or move == Move.CROWD
-	is_hidden = is_hidden and state == State.APPROACH
+	is_hidden = is_hidden and state == State.APPROACH and not has_stopped
 	_hidden = move_toward(_hidden, 1.0 if is_hidden else 0.0, get_physics_process_delta_time() * 5.0)
 	match state:
 		State.SLEEP:
@@ -483,6 +553,12 @@ func _animate() -> void:
 
 
 func _animate_move() -> void:
+	if has_stopped:
+		if cower > 0.0:
+			show_frame("cower", cower)
+		else:
+			show_frame("bar", grip)
+		return
 	match move:
 		Move.STOMP:
 			var part := 1.0

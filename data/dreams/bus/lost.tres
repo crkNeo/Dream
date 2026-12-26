@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "遺失物"
+role = "branch"
+layout = "_####_______
+_####.......
+............
+.s.b....s...
+............
+.......e....
+..t.........
+......s...t_
+_.l.......__
+___....____."
+surface = "brick"
+marking = "none"
+fenced = false

@@ -17,6 +17,9 @@ var is_echo := false
 var is_triggered := false
 var cast_power := 1.0
 
+## 傳奇「過期的彩券」這一次抽到幾倍。
+var _luck := 1.0
+
 var _has_stopped := false
 
 
@@ -36,12 +39,18 @@ func begin() -> void:
 	owner.aim = owner.look
 
 
+## 這一次要不要幫忙對準。自動觸發的本來就朝著敵人放。
+func _is_helped() -> bool:
+	return owner.has_aim_help and not is_triggered
+
+
 ## 按下去的那一刻。
 func start() -> void:
+	_luck = owner.keepsake.draw_luck()
 	released = false
 	_has_stopped = false
 	var is_free := randf() < minf(owner.talents.total(&"free"), Damage.FREE_CAP)
-	cooldown_left = 0.0 if is_free else cooldown()
+	cooldown_left = 0.0 if owner.keepsake.count_cast() or is_free else cooldown()
 	is_echo = false
 	casts_left = links().extra_casts()
 	begin()
@@ -85,6 +94,7 @@ func tick(delta: float) -> bool:
 	if now >= data.startup and now - delta < data.startup:
 		released = true
 		release()
+		owner.tape.strike()
 		owner.skill_released.emit(self)
 	return now >= length()
 
@@ -133,9 +143,14 @@ func hitstop(seconds: float) -> float:
 	return seconds
 
 
+## 玩家想放在哪裡。
+func _wanted_spot() -> Vector2:
+	return owner.target_point
+
+
 ## 游標指的位置。不超過施法距離，也不能隔著房子放。
 func _aimed_spot() -> Vector2:
-	var offset := (owner.target_point - owner.ground).limit_length(data.reach * TdMap.TILE)
+	var offset := (_wanted_spot() - owner.ground).limit_length(data.reach * TdMap.TILE)
 	if owner.map == null:
 		return owner.ground + offset
 	for part: int in range(10, 0, -1):
@@ -170,8 +185,9 @@ func make_hit_of(
 	var strength: float = power * owner.powers.get(data.id, 1.0) * links().power()
 	hit.increased = owner.talents.increase(data.style)
 	hit.amount = Damage.base_amount(owner.weapon(), strength, hit.increased, more, cast_power)
-	hit.amount *= 1.0 + boost
+	hit.amount *= (1.0 + boost) * _luck * owner.keepsake.glow_of(self)
 	owner.talents.roll_crit(hit, data.crit_base, owner.tuning.crit_damage)
+	hit.look = data.id
 	hit.panic = data.panic
 	hit.charm = data.charm * links().power() * cast_power
 	hit.knockback = data.knockback

@@ -1,0 +1,287 @@
+《夢境鋪子》用到的開源軟體與素材
+
+音效與音樂全部是 CC0（公眾領域），來源列在最後。遊戲引擎是 Godot Engine（MIT 授權，https://godotengine.org/license）。
+
+============================================================
+部分特效圖：TsubuNova
+============================================================
+
+MIT License
+
+Copyright (c) 2026 TsubuNova contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+============================================================
+地圖配置：Edgar.Godot
+============================================================
+
+The MIT License (MIT)
+
+Copyright (c) 2026 [RickyYCheng](https://github.com/RickyYCheng)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+============================================================
+字型：源流明體 GenRyuMin
+============================================================
+
+Copyright 2014-2019 Adobe (http://www.adobe.com/), with Reserved Font
+Name 'Source'. Source is a trademark of Adobe in the United States
+and/or other countries.
+
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+============================================================
+音效與音樂（CC0）
+============================================================
+
+Air Hiss / josepharaoh99 / https://freesound.org/s/367125/
+alarm clock / jackjames_tomknevitt / https://freesound.org/s/209536/
+Alarm Clock / ecfike / https://freesound.org/s/128910/
+wind_chimes / minian89 / https://freesound.org/s/217800/
+City_Ambience_Cars_Night / kmyers1316 / https://freesound.org/s/344573/
+Clock ticking / Mortifreshman / https://freesound.org/s/237210/
+Clock Ticking / PhilllChabbb / https://freesound.org/s/249580/
+Computer Hum / bmusic92 / https://freesound.org/s/232935/
+cricket / nicklubimov / https://freesound.org/s/208836/
+crickets / FreethinkerAnon / https://freesound.org/s/129678/
+Extractor Fan 01 / JarredGibb / https://freesound.org/s/219491/
+Appliance - refrigerator running / jodybruchon / https://freesound.org/s/433860/
+Freezer hum / NHumphrey / https://freesound.org/s/200978/
+NIGHT_AMB-03 / gthall / https://freesound.org/s/204484/
+Rain / sangtao / https://freesound.org/s/189337/
+Light Rain / soundrecorder7 / https://freesound.org/s/167034/
+160928_0049 wind / toiletrolltube / https://freesound.org/s/361414/
+dark bell / neizvestnost / https://freesound.org/s/184444/
+clothBelt.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+Body fall_01 / Adam_N / https://freesound.org/s/346695/
+Body fall_02 / Adam_N / https://freesound.org/s/346694/
+bookClose.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+bookOpen.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+bookPlace1.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+Orch 002 boom / Karma-Ron / https://freesound.org/s/151812/
+Tires Squeaking / RutgerMuller / https://freesound.org/s/104026/
+bus_engine_running_inside / 13FPanska_Sychra_Petr / https://freesound.org/s/379379/
+Car Passing / Johnnyfarmer / https://freesound.org/s/209767/
+card-place-1.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+card-place-2.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+card-place-3.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+card-place-4.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+card-slide-1.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+card-slide-2.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+card-slide-3.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+card-slide-4.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+chop.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+cloth1.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+cloth2.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+cloth3.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+handleCoins.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+handleCoins2.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+coldsnap.wav / bart / https://opengameart.org/content/ice-spells
+creak1.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+creak2.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+creak3.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+Orch 004 cymbal crash / Karma-Ron / https://freesound.org/s/151810/
+bicycle-bell_06 / newagesoup / https://freesound.org/s/383599/
+dice-shake-1.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+dice-throw-1.ogg / Kenney / https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+doorClose_1.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+Wing Flap (Flag Flapping) 1a / ani_music / https://freesound.org/s/244979/
+bookFlip1.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+bookFlip2.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+bookFlip3.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+Breaking Glass / Unopiate / https://freesound.org/s/189575/
+glass1 / drewkelly / https://freesound.org/s/171994/
+glass-shattering_04 / C_Rogers / https://freesound.org/s/203372/
+heartbeat_slow_0.wav / bart / https://opengameart.org/content/heartbeat-sounds
+qubodupImpactMeat01.ogg / qubodup / https://opengameart.org/content/impact
+qubodupImpactMeat02.ogg / qubodup / https://opengameart.org/content/impact
+qubodupImpactMetal.ogg / qubodup / https://opengameart.org/content/impact
+qubodupImpactStone.ogg / qubodup / https://opengameart.org/content/impact
+qubodupImpactWood.ogg / qubodup / https://opengameart.org/content/impact
+horn / dADDoiT / https://freesound.org/s/49974/
+Ice Crack 1 / j_p_higgins / https://freesound.org/s/262635/
+metalLatch.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+dropLeather.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+lightMatch / Zabuhailo / https://freesound.org/s/149106/
+metalClick.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+heartfelt-battle_loop.ogg / request / https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn
+heartfelt-battle_intro.ogg / request / https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn
+caverns_0.ogg / congusbongus / https://opengameart.org/content/ancient-caverns-horror-ambient-loop
+haunting piano_0.mp3 / Emma_MA / https://opengameart.org/content/haunting-piano
+ambient_horror_track01.ogg / CleytonKauffman / https://opengameart.org/content/ambient-horror-track-01
+pianomys_0.ogg / Tozan / https://opengameart.org/content/piano-mys
+piano_nostalgia.ogg / Wolfgang_ / https://opengameart.org/content/regret-short-emotional-piano
+Telephone Ring (old German W48) / meisterleise / https://freesound.org/s/332073/
+metalPot1.ogg / Kenney / https://opengameart.org/content/50-rpg-sound-effects
+Fast Paper Rip / sgrowe / https://freesound.org/s/342541/
+paper rip / atzikas / https://freesound.org/s/148447/
+chain_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+creature_misc_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+creature_misc_03.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+creature_monster_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+item_coins_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+item_gem_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+item_gem_02.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+item_gem_03.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+item_misc_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+lock_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+lock_02.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+spell_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+spell_02.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+stones_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+wood_01.ogg / rubberduck / https://opengameart.org/content/80-cc0-rpg-sfx
+scissors / Daphne_in_Wonderland / https://freesound.org/s/127153/
+Door Slam / sKydran / https://freesound.org/s/131876/
+Door Slam 01 / chaosportal / https://freesound.org/s/137083/
+Back door slam / vacuumfan7072 / https://freesound.org/s/421478/
+Fantozzi-SandL1.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-SandL2.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-SandL3.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-SandR1.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-SandR2.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-SandR3.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-StoneL1.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-StoneL2.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-StoneL3.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-StoneR1.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-StoneR2.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Fantozzi-StoneR3.ogg / qubodup / https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+Swosh Sword Swing / qubodup / https://freesound.org/s/59992/
+swosh swinging sword 37 / qubodup / https://freesound.org/s/60024/
+Strong Melee Swing / SypherZent / https://freesound.org/s/420670/
+Sword Movement Single 3 / deleted_user_6479820 / https://freesound.org/s/395264/
+Sword Movement Single 2 / deleted_user_6479820 / https://freesound.org/s/395265/
+Sword Movement Single 1 / deleted_user_6479820 / https://freesound.org/s/395266/
+Fast Sword Swing Sound / qubodup / https://freesound.org/s/60004/
+pressing a light toggle switch / hintringer / https://freesound.org/s/249931/
+teleport.wav / Ogrebane / https://opengameart.org/content/teleport-spell
+Thump 1 / Adam_N / https://freesound.org/s/164585/
+Thump 2 / Adam_N / https://freesound.org/s/164584/
+Thump 3 / Adam_N / https://freesound.org/s/164583/
+back_002.ogg / Kenney / https://opengameart.org/content/interface-sounds
+click_003.ogg / Kenney / https://opengameart.org/content/interface-sounds
+confirmation_001.ogg / Kenney / https://opengameart.org/content/interface-sounds
+confirmation_002.ogg / Kenney / https://opengameart.org/content/interface-sounds
+confirmation_003.ogg / Kenney / https://opengameart.org/content/interface-sounds
+error_006.ogg / Kenney / https://opengameart.org/content/interface-sounds
+glass_001.ogg / Kenney / https://opengameart.org/content/interface-sounds
+glass_002.ogg / Kenney / https://opengameart.org/content/interface-sounds
+glass_003.ogg / Kenney / https://opengameart.org/content/interface-sounds
+pluck_001.ogg / Kenney / https://opengameart.org/content/interface-sounds
+tick_001.ogg / Kenney / https://opengameart.org/content/interface-sounds
+ewspr_01 / artfwo / https://freesound.org/s/120654/
+ewspr_07 / artfwo / https://freesound.org/s/120660/
+whisper trail 2 / Black Boe / https://freesound.org/s/22329/

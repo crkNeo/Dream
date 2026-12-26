@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "只剩一條縫"
+role = "path"
+layout = "______,,,,,_______
+_####.,,,,..####__
+_####..,,,..####..
+..t..c.,,,.c..t...
+,,,,,,,,,,,.......
+,,,,,,e,,,,,,,,,,,
+.......,,,,,,,,,,,
+..t..c..,,,.c..t..
+.cc.....,,,...cc..
+.cc....,,,,...cc.l
+_______,,,,_______"
+surface = "grass"
+marking = "none"
+fenced = false

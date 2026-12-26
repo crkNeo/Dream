@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/bus/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/bosses/yesterday.tres" id="4_boss"]
+[ext_resource type="Resource" path="res://data/dreams/bus/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/bus/stop.tres" id="c_stop"]
+[ext_resource type="Resource" path="res://data/dreams/bus/lane.tres" id="c_lane"]
+[ext_resource type="Resource" path="res://data/dreams/bus/yard.tres" id="c_yard"]
+[ext_resource type="Resource" path="res://data/dreams/bus/hall.tres" id="c_hall"]
+[ext_resource type="Resource" path="res://data/dreams/bus/lost.tres" id="c_lost"]
+[ext_resource type="Resource" path="res://data/dreams/bus/wash.tres" id="c_wash"]
+[ext_resource type="Resource" path="res://data/dreams/bus/last.tres" id="c_last"]
+[ext_resource type="Resource" path="res://data/dreams/bus/arena.tres" id="c_arena"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "開不完的末班車"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_stop"), ExtResource("c_lane"), ExtResource("c_yard"), ExtResource("c_hall"), ExtResource("c_lost"), ExtResource("c_wash"), ExtResource("c_last")])
+areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "c-door", "a-left", "b-right")
+forms = Array[PackedStringArray]([PackedStringArray("home-a", "a-b", "a-c", "c-door", "b-left", "c-right"), PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "left:branch", "right:branch", "door:exit", "home-a", "a-b", "b-c", "c-d", "d-a", "c-door", "b-left", "d-right"), PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "left:branch", "right:branch", "door:exit", "home-a", "a-b", "b-c", "b-d", "d-door", "c-left", "a-right")])
+spacing = 0
+mob = &"rider"
+rule = "開到終點，又是起點"
+loops = true
+wears_out = true
+arena = ExtResource("c_arena")
+boss = ExtResource("4_boss")
+atlas = ExtResource("3_atlas")
+street = Color(1, 0.84, 0.42, 1)
+window = Color(1, 0.74, 0.36, 1)
+sky = Color(0.018, 0.05, 0.055, 1)
+edge_depth = 26.0

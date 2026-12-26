@@ -25,6 +25,7 @@ func all() -> void:
 	await _check_ticket()
 	await _check_dream()
 	await _check_moments()
+	await _check_hud()
 	_check_pay()
 
 
@@ -84,10 +85,9 @@ func _check_board() -> void:
 	Story.reset()
 	Story.depth = 5
 	Story.refill_board()
-	var is_shallow: bool = Story.board[3].gift == &"shadow" and Story.board[3].tier == 4
 	var tiers := Story.board.slice(0, 3).map(func(job: Commission) -> int: return job.tier)
 	tiers.sort()
-	is_right = is_shallow and tiers[2] == 6 and tiers[1] < 6 and tiers[0] >= 4
+	is_right = tiers.size() == 3 and tiers[2] == 6 and tiers[1] < 6 and tiers[0] >= 4
 	# 放在牆上、階級沒變的，拿掉的詞綴不會長回來。
 	Story.board[0].affixes.clear()
 	Story.refill_board()
@@ -435,3 +435,68 @@ func _check_pay() -> void:
 	Story.settle(DreamRecord.Fate.RETURNED)
 	is_right = is_right and Story.shards == 20 and Story.last_record.earned == 20
 	run._check("錢和歸還的碎屑照詞綴增加，三選一寫的一樣", is_right and is_told, "%d 元 %d 個" % [Story.money, Story.shards])
+
+
+## 夢裡的介面：詞綴最多、觸發最多，每張地圖、每隻王輪一遍，都不能疊在一起或跑出畫面。
+func _check_hud() -> void:
+	var most: Array[StringName] = [&"limit", &"heavy", &"recall", &"foresight"]
+	var room := await _enter(forge(20, most))
+	var hud := room.hud
+	var player := room.player
+	player.has_shoes = true
+	for index: int in 4:
+		var made := Trigger.new()
+		made.support = Links.find(&"on_crit")
+		made.skill = Skill.create(player.skills[0].data, player)
+		player.triggers.append(made)
+	var wrong := ""
+	for count: int in 5:
+		room.job.affixes = most.slice(0, count)
+		wrong += _overlaps(hud, "跑圖 %d 條" % count)
+	room.build_arena(1)
+	var king := room.boss as TdBoss
+	var own := room.theme
+	for place: StringName in Commission.PLACES:
+		room.theme = load("res://data/dreams/%s/theme.tres" % place) as DreamTheme
+		king.data = room.theme.boss
+		for count: int in 2:
+			room.job.affixes = most.slice(0, count)
+			wrong += _overlaps(hud, "%s %d 條" % [place, count])
+	room.theme = own
+	king.data = own.boss
+	run._check("夢裡的介面最擠的時候也不會疊在一起", wrong == "", wrong)
+	# 打王時小地圖收起來，王倒下才回來。
+	await run._frames(2)
+	var is_right := not hud.minimap.visible
+	king.health = 0.0
+	king._enter(TdEnemy.State.DEAD)
+	await run._frames(2)
+	run._check("打王時收起小地圖，王倒下就回來", is_right and hud.minimap.visible)
+	player.triggers.clear()
+	# 票根上的字不能碰到紅章。
+	var wide := 0.0
+	for place: StringName in Commission.PLACES:
+		wide = maxf(wide, HudArt.width_of(Commission.PLACES[place], 11))
+	var rng := RandomNumberGenerator.new()
+	for index: int in 200:
+		wide = maxf(wide, HudArt.width_of(Commission.random_one(rng, index, 1).client + "的夢", 13))
+	run._check("票根上的字不會碰到紅章", wide <= 104.0, "最寬 %.0f" % wide)
+	var owned: Array[Array] = [[&"coin", 99999], [&"shard", 9999], [&"talent", 12]]
+	wide = ShopOverlay.owned_gap(owned) * 2.0
+	for thing: Array in owned:
+		wide += HudArt.width_of(str(thing[1])) + 15.0
+	run._check("錢很多的時候也寫得進鋪子的票根", wide <= 131.0, "%.0f" % wide)
+
+
+func _overlaps(hud: TdHud, where: String) -> String:
+	var boxes := hud.boxes()
+	var names := boxes.keys()
+	var wrong := ""
+	for index: int in names.size():
+		var box := boxes[names[index]]
+		if not Rect2(0, 0, 640, 360).encloses(box):
+			wrong += "%s：%s 跑出畫面 %s　" % [where, names[index], box]
+		for other: int in range(index + 1, names.size()):
+			if box.intersects(boxes[names[other]]):
+				wrong += "%s：%s 碰到 %s　" % [where, names[index], names[other]]
+	return wrong

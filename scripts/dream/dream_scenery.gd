@@ -191,6 +191,8 @@ func _place_cell(cell: Vector2i) -> Array[DreamLamp]:
 			if marking == "crosswalk" and not _has_booth:
 				_has_booth = true
 				lamps.append(_place_booth(center))
+			elif marking == "bench":
+				_put("bench", center, false)
 			else:
 				var choices: Array = SINGLES.get(_surface_at(cell), SINGLES_ELSE)
 				var part: String = choices[posmod(pick, choices.size())]
@@ -287,9 +289,11 @@ func _put(part: String, at: Vector2, fades: bool) -> Array[DreamSprite]:
 		var sprite := _make_sprite(slice)
 		sprite.position = TdMap.to_screen((at + Vector2(slice[6], slice[7])) * TILE) + drop
 		group.append(sprite)
+	group[0].spot = at * TILE
+	group[0].kind = part
+	group[0].group = group
 	if fades:
 		group[0].watch = _player
-		group[0].group = group
 	for sprite: DreamSprite in group:
 		_world.add_child(sprite)
 	_mark_block(part, at)

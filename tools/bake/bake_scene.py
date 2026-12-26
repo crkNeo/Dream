@@ -36,12 +36,15 @@ def layers(o):
     n=u(o[...,4:7]*.5+.5)*k;d=np.dstack([np.clip(np.round(o[...,7]),0,255).astype('uint8'),u(o[...,8]),u(o[...,9])])*k;e=u(o[...,10:13])*k
     return alb,n.astype('uint8'),d.astype('uint8'),e.astype('uint8')
 def main():
-    os.makedirs(OUT,exist_ok=True);items=[];lit={};lamps={};t0=time.time()
+    os.makedirs(OUT,exist_ok=True);items=[];lit={};lamps={};done={};same={};t0=time.time()
     def add(name,m,W,H,ox,oy,strips=None,blk=None):
         """blk: 影子範圍（格，左上角 x0,y0 與寬高）。"""
         if PLACE and name in SAND: return
         m=OWN.get(name,m)
         if PLACE: W,H,ox,oy=PLACE.FRAMES.get(name,(W,H,ox,oy))
+        key=(m.arr().tobytes(),W,H,ox,oy)
+        if key in done: same[name]=done[key];return # 一模一樣的款式共用同一張圖
+        done[key]=name
         o,_=render(m,W,H,ox,oy);L=layers(o);B=None
         if blk:
             x0,y0,bw,bh=blk;t,b=heights(m,bw*8,bh*8,x0*32,y0*32);B=(t,b,round(x0*8),round(y0*8))
@@ -86,6 +89,9 @@ def main():
         for i,(gx,gy) in enumerate(cols):
             sx=(gx-gy)*32;l=int(ox+sx-16) if i else 0;r=int(ox+sx+16) if i<len(cols)-1 else w;R.append([X+l,Y,r-l,h,int(l-ox-sx),int(-oy-(gx+gy)*16),gx,gy])
         E[n]=R
+    for n,s in same.items():
+        E[n]=E[s]
+        if s in Bk: Bk[n]=Bk[s]
     for n,s in zip(('albedo','normal','data','extra'),S): Image.fromarray(s).save(OUT+n+'.png')
     Image.fromarray(BI[:by+bh_]).save(OUT+'blocks.png');print('影子',by+bh_)
     # 地面：2 欄 4 列；高度偏移 128

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CoatData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/coat_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+title = "你"
+max_health = 2300.0
+fade = 0.0
+rage_line = ""
+stomp_radius = 58.0
+stomp_damage = 30.0
+stomp_windup = 0.4
+sweep_reach = 118.0
+sweep_half_angle = 80.0
+sweep_damage = 26.0
+sweep_windup = 0.27
+chase_damage = 22.0
+chase_windup = 0.2
+chase_speed = 620.0

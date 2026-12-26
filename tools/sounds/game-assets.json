@@ -1,0 +1,3758 @@
+{
+ "air_hiss": {
+  "status": "placeholder",
+  "title": "Air Hiss",
+  "made": "",
+  "pack": "",
+  "author": "josepharaoh99",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/367125/",
+  "asset_id": "fsd50k:367125",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/367125.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "josepharaoh99, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/air_hiss.wav": "8a8503a31c6295125533fcc40f8f355c07417c8ae940174b9194ea223db96bea"
+  }
+ },
+ "alarm": {
+  "status": "placeholder",
+  "title": "alarm clock",
+  "made": "",
+  "pack": "",
+  "author": "jackjames_tomknevitt",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/209536/",
+  "asset_id": "fsd50k:209536",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/209536.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "jackjames_tomknevitt, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/alarm.wav": "9651cd6fff621f0ec5fb6af6dd31589f504f06cc1808fbfef683807838e1d3c7"
+  }
+ },
+ "alarm2": {
+  "status": "placeholder",
+  "title": "Alarm Clock",
+  "made": "",
+  "pack": "",
+  "author": "ecfike",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/128910/",
+  "asset_id": "fsd50k:128910",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/128910.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "ecfike, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/alarm2.wav": "8ffaaa146a8f6f7162448004ca0f1c02779d5d9587bfa403d1e0bc43a4142b2b"
+  }
+ },
+ "amb_chimes": {
+  "status": "placeholder",
+  "title": "wind_chimes",
+  "made": "",
+  "pack": "",
+  "author": "minian89",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/217800/",
+  "asset_id": "fsd50k:217800",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/217800.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "minian89, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_chimes.wav": "f5c7fb12f01e39213c5869c0fbd4d982fed06c207ac1a48131d7fa522e1f95b6"
+  }
+ },
+ "amb_city": {
+  "status": "placeholder",
+  "title": "City_Ambience_Cars_Night",
+  "made": "",
+  "pack": "",
+  "author": "kmyers1316",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/344573/",
+  "asset_id": "fsd50k:344573",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/344573.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "kmyers1316, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_city.wav": "303947cde3059cd328601e80ee05c2134886ad01bb6dfbb9d1b5439262e6f9c0"
+  }
+ },
+ "amb_clock": {
+  "status": "placeholder",
+  "title": "Clock ticking",
+  "made": "",
+  "pack": "",
+  "author": "Mortifreshman",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/237210/",
+  "asset_id": "fsd50k:237210",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/237210.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Mortifreshman, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_clock.wav": "d9864eebdc3218a33b7886373aa4f2aca7a24140361e7af9280eec61d00fff5c"
+  }
+ },
+ "amb_clock2": {
+  "status": "placeholder",
+  "title": "Clock Ticking",
+  "made": "",
+  "pack": "",
+  "author": "PhilllChabbb",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/249580/",
+  "asset_id": "fsd50k:249580",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/249580.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "PhilllChabbb, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_clock2.wav": "21daf161767bd13adc834c4aa92e6126050e91a8e5bbac5a1b1c1472ab7fd32a"
+  }
+ },
+ "amb_computer": {
+  "status": "placeholder",
+  "title": "Computer Hum",
+  "made": "",
+  "pack": "",
+  "author": "bmusic92",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/232935/",
+  "asset_id": "fsd50k:232935",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/232935.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "bmusic92, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_computer.wav": "1269395ede358d3284a513627c2e350cc352fb877e74e58af2174d659c04a138"
+  }
+ },
+ "amb_crickets": {
+  "status": "placeholder",
+  "title": "cricket",
+  "made": "",
+  "pack": "",
+  "author": "nicklubimov",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/208836/",
+  "asset_id": "fsd50k:208836",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/208836.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "nicklubimov, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_crickets.wav": "5c8178091ed230c048984f7a20dcc33c984047a60101c5c49a8b435ade443566"
+  }
+ },
+ "amb_crickets2": {
+  "status": "placeholder",
+  "title": "crickets",
+  "made": "",
+  "pack": "",
+  "author": "FreethinkerAnon",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/129678/",
+  "asset_id": "fsd50k:129678",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/129678.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "FreethinkerAnon, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_crickets2.wav": "2875becefd985961d637e4497b4b3f6c2affba80cbe90488eb60696f5b1d16e3"
+  }
+ },
+ "amb_fan": {
+  "status": "placeholder",
+  "title": "Extractor Fan 01",
+  "made": "",
+  "pack": "",
+  "author": "JarredGibb",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/219491/",
+  "asset_id": "fsd50k:219491",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/219491.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "JarredGibb, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_fan.wav": "700703b621a3814916cdbddcbaed309b3e372824395c8facee7ad3f712bc840f"
+  }
+ },
+ "amb_fridge": {
+  "status": "placeholder",
+  "title": "Appliance - refrigerator running",
+  "made": "",
+  "pack": "",
+  "author": "jodybruchon",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/433860/",
+  "asset_id": "fsd50k:433860",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/433860.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "jodybruchon, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_fridge.wav": "5a72ac8477e79de5fa5fda4de4d5845ec7d0ffdc0f391b971c309aaa990701b8"
+  }
+ },
+ "amb_hum": {
+  "status": "placeholder",
+  "title": "Freezer hum",
+  "made": "",
+  "pack": "",
+  "author": "NHumphrey",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/200978/",
+  "asset_id": "fsd50k:200978",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/200978.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "NHumphrey, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_hum.wav": "0a1eace27a2086a3b8c26a03434ae76393b1e403fc8c08e5f4ddd894ad3be3bd"
+  }
+ },
+ "amb_night": {
+  "status": "placeholder",
+  "title": "NIGHT_AMB-03",
+  "made": "",
+  "pack": "",
+  "author": "gthall",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/204484/",
+  "asset_id": "fsd50k:204484",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/204484.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "gthall, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_night.wav": "66d85a224c0be24ac185ec08f2e79808b3f04abedb289c4b5eee971543792900"
+  }
+ },
+ "amb_rain": {
+  "status": "placeholder",
+  "title": "Rain",
+  "made": "",
+  "pack": "",
+  "author": "sangtao",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/189337/",
+  "asset_id": "fsd50k:189337",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/189337.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "sangtao, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_rain.wav": "6dc740177c6996864f1e1c4a8ac6114bd1de8c5b86434688caee5f878a350c1e"
+  }
+ },
+ "amb_rain2": {
+  "status": "placeholder",
+  "title": "Light Rain",
+  "made": "",
+  "pack": "",
+  "author": "soundrecorder7",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/167034/",
+  "asset_id": "fsd50k:167034",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/167034.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "soundrecorder7, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_rain2.wav": "96b446cf422a23c0fd0c3ecc3d1bc21f6dcf30e5efae90988cc424cebd5f77bb"
+  }
+ },
+ "amb_wind": {
+  "status": "placeholder",
+  "title": "160928_0049 wind",
+  "made": "",
+  "pack": "",
+  "author": "toiletrolltube",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/361414/",
+  "asset_id": "fsd50k:361414",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/361414.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "toiletrolltube, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/amb_wind.wav": "052694022421b4a1b1073da9d8f6a38cfd50fffdd6130bc46f02d9366cc1374f"
+  }
+ },
+ "bell_dark": {
+  "status": "placeholder",
+  "title": "dark bell",
+  "made": "",
+  "pack": "",
+  "author": "neizvestnost",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/184444/",
+  "asset_id": "fsd50k:184444",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/184444.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "neizvestnost, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/bell_dark.wav": "02c1e0e604a2f8671b27bebe8e1f417e46e33295b116d40d9a2ac3a443fdc70d"
+  }
+ },
+ "belt": {
+  "status": "placeholder",
+  "title": "clothBelt.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/clothBelt.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/clothBelt.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/belt.ogg": "f29560a2aea95bbfeb643e1e8f56ec2b6f7e32f32ce4e140645a36db81de3253"
+  }
+ },
+ "bodyfall1": {
+  "status": "placeholder",
+  "title": "Body fall_01",
+  "made": "",
+  "pack": "",
+  "author": "Adam_N",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/346695/",
+  "asset_id": "fsd50k:346695",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/346695.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Adam_N, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/bodyfall1.wav": "6e543a2ca01a4b4794cb8dffa05984cb15ad73d0ba171e7a26609939af02e996"
+  }
+ },
+ "bodyfall2": {
+  "status": "placeholder",
+  "title": "Body fall_02",
+  "made": "",
+  "pack": "",
+  "author": "Adam_N",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/346694/",
+  "asset_id": "fsd50k:346694",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/346694.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Adam_N, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/bodyfall2.wav": "c7773a1a6a7984c2bd53c630aef5ba2547d85a5a3b57d74c80959eaeba935d2c"
+  }
+ },
+ "book_close": {
+  "status": "placeholder",
+  "title": "bookClose.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/bookClose.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/bookClose.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/book_close.ogg": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32"
+  }
+ },
+ "book_open": {
+  "status": "placeholder",
+  "title": "bookOpen.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/bookOpen.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/bookOpen.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/book_open.ogg": "953390534377222bee89ac8cd9e60a58fdc037c71a4d7c18c43cd647c7f34ba8"
+  }
+ },
+ "book_place": {
+  "status": "placeholder",
+  "title": "bookPlace1.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/bookPlace1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/bookPlace1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/book_place.ogg": "26f3ce60fbde85b678b0ad7f6624d80535fe540d88232ad1e38e47a96662d977"
+  }
+ },
+ "boom_orch": {
+  "status": "placeholder",
+  "title": "Orch 002 boom",
+  "made": "",
+  "pack": "",
+  "author": "Karma-Ron",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/151812/",
+  "asset_id": "fsd50k:151812",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/151812.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Karma-Ron, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/boom_orch.wav": "850b3e5ce91039e88fbd9d169554457a50a34afe1456b46b5baddd7c4ed7be0d"
+  }
+ },
+ "brake": {
+  "status": "placeholder",
+  "title": "Tires Squeaking",
+  "made": "",
+  "pack": "",
+  "author": "RutgerMuller",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/104026/",
+  "asset_id": "fsd50k:104026",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/104026.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "RutgerMuller, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/brake.wav": "fe4c01e544d2c001fae5efba211439b83eefa20e861013dc6492bdf90e9f9149"
+  }
+ },
+ "bus_in": {
+  "status": "placeholder",
+  "title": "bus_engine_running_inside",
+  "made": "",
+  "pack": "",
+  "author": "13FPanska_Sychra_Petr",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/379379/",
+  "asset_id": "fsd50k:379379",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/379379.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "13FPanska_Sychra_Petr, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/bus_in.wav": "686522afee403611734dfea8adc69d7704a491d08de6636e6a866ae16407e5ce"
+  }
+ },
+ "car": {
+  "status": "placeholder",
+  "title": "Car Passing",
+  "made": "",
+  "pack": "",
+  "author": "Johnnyfarmer",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/209767/",
+  "asset_id": "fsd50k:209767",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/209767.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Johnnyfarmer, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/car.wav": "e58b0c4d839f39f1c53d21278bf295574af37dafa223ef07f3cee8682a5b3761"
+  }
+ },
+ "card_place1": {
+  "status": "placeholder",
+  "title": "card-place-1.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/card-place-1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/card-place-1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/card_place1.ogg": "d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810"
+  }
+ },
+ "card_place2": {
+  "status": "placeholder",
+  "title": "card-place-2.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/card-place-2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/card-place-2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/card_place2.ogg": "903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8"
+  }
+ },
+ "card_place3": {
+  "status": "placeholder",
+  "title": "card-place-3.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/card-place-3.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/card-place-3.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/card_place3.ogg": "1d988631a6e5201ed1bb0d728f2e43a3ec79401258426858793598044ac95841"
+  }
+ },
+ "card_place4": {
+  "status": "placeholder",
+  "title": "card-place-4.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/card-place-4.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/card-place-4.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/card_place4.ogg": "18e3ba713b7259605fd27cdc048085ed56cf86b32403f070b6cb125019f77183"
+  }
+ },
+ "card_slide1": {
+  "status": "placeholder",
+  "title": "card-slide-1.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/card-slide-1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/card-slide-1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/card_slide1.ogg": "006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690"
+  }
+ },
+ "card_slide2": {
+  "status": "placeholder",
+  "title": "card-slide-2.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/card-slide-2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/card-slide-2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/card_slide2.ogg": "e674a1679ec87b507047fe012d068ad2c412125f56186f0e732684705c2a6888"
+  }
+ },
+ "card_slide3": {
+  "status": "placeholder",
+  "title": "card-slide-3.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/card-slide-3.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/card-slide-3.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/card_slide3.ogg": "af2ab62656cb3df73316ce5771b8ee1111a840962b21607e3202151e7413c52c"
+  }
+ },
+ "card_slide4": {
+  "status": "placeholder",
+  "title": "card-slide-4.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/card-slide-4.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/card-slide-4.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/card_slide4.ogg": "b9c82bcdbe6b7d00a06e2546bd2683a9ab082ca5fd090a42882f33eddd925b7f"
+  }
+ },
+ "chop": {
+  "status": "placeholder",
+  "title": "chop.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/chop.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/chop.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/chop.ogg": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486"
+  }
+ },
+ "cloth1": {
+  "status": "placeholder",
+  "title": "cloth1.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/cloth1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/cloth1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/cloth1.ogg": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d"
+  }
+ },
+ "cloth2": {
+  "status": "placeholder",
+  "title": "cloth2.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/cloth2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/cloth2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/cloth2.ogg": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201"
+  }
+ },
+ "cloth3": {
+  "status": "placeholder",
+  "title": "cloth3.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/cloth3.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/cloth3.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/cloth3.ogg": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b"
+  }
+ },
+ "coins1": {
+  "status": "placeholder",
+  "title": "handleCoins.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/handleCoins.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/handleCoins.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/coins1.ogg": "8a91f969e932df709df80ee124d86a51389eed9b67f22e5e716bc2bbf60d8dab"
+  }
+ },
+ "coins2": {
+  "status": "placeholder",
+  "title": "handleCoins2.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/handleCoins2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/handleCoins2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/coins2.ogg": "4b857968d64f9ac9336a10ffac6694d7547e1f01566ad6857b30bc8db3ee6c32"
+  }
+ },
+ "coldsnap": {
+  "status": "placeholder",
+  "title": "coldsnap.wav",
+  "made": "",
+  "pack": "Ice spells",
+  "author": "bart",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/ice-spells",
+  "asset_id": "opengameart:ice-spells:icespells/coldsnap.wav",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+   "entry": "ice-spells",
+   "files": [
+    "icespells/coldsnap.wav"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-12/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "bart on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/coldsnap.wav": "090977264d65d90a50b04e9f0c1c4e02fb194e5b50d9fe244f0079a4da54158c"
+  }
+ },
+ "creak1": {
+  "status": "placeholder",
+  "title": "creak1.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/creak1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/creak1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/creak1.ogg": "8a346186fd297254248cab8e8117060a52a5cf2a84f603153a762108550ea95e"
+  }
+ },
+ "creak2": {
+  "status": "placeholder",
+  "title": "creak2.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/creak2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/creak2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/creak2.ogg": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a"
+  }
+ },
+ "creak3": {
+  "status": "placeholder",
+  "title": "creak3.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/creak3.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/creak3.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/creak3.ogg": "f9638787f95004b9d2d06f8eff8e99d4e594c21b51947daf562856fbcec905d1"
+  }
+ },
+ "cymbal_rev": {
+  "status": "placeholder",
+  "title": "Orch 004 cymbal crash",
+  "made": "",
+  "pack": "",
+  "author": "Karma-Ron",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/151810/",
+  "asset_id": "fsd50k:151810",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/151810.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Karma-Ron, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/cymbal_rev.wav": "e55099be91f0cec00f074ba96c562f41ad46d95a46c84421d482cd44f10b6ece"
+  }
+ },
+ "desk_bell": {
+  "status": "placeholder",
+  "title": "bicycle-bell_06",
+  "made": "",
+  "pack": "",
+  "author": "newagesoup",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/383599/",
+  "asset_id": "fsd50k:383599",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/383599.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "newagesoup, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/desk_bell.wav": "aef06cf53f7433b1e445567642894f9fb34677f87beb589a00678e67febf8838"
+  }
+ },
+ "dice_shake": {
+  "status": "placeholder",
+  "title": "dice-shake-1.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/dice-shake-1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/dice-shake-1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/dice_shake.ogg": "ba603441c857204dbe3ff3345902c7e1c3f523bf1bd314acf088609bc6c1e4e5"
+  }
+ },
+ "dice_throw": {
+  "status": "placeholder",
+  "title": "dice-throw-1.ogg",
+  "made": "",
+  "pack": "54 Casino sound effects (cards, dice, chips)",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+  "asset_id": "opengameart:54-casino-sound-effects-cards-dice-chips:kenney_casino-audio/Audio/dice-throw-1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    "kenney_casino-audio/Audio/dice-throw-1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/dice_throw.ogg": "4e6581c73465cdd7ec32e86a709b4ea5c682e819c9bdb7989d1df1880ba67886"
+  }
+ },
+ "door_close": {
+  "status": "placeholder",
+  "title": "doorClose_1.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/doorClose_1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/doorClose_1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/door_close.ogg": "834d29c60a8a8bfb50b158cdb6b7dfa8f02812a408a1ee9703d038dfab0b1aeb"
+  }
+ },
+ "flap1": {
+  "status": "placeholder",
+  "title": "Wing Flap (Flag Flapping) 1a",
+  "made": "",
+  "pack": "",
+  "author": "ani_music",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/244979/",
+  "asset_id": "fsd50k:244979",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/244979.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "ani_music, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/flap1.wav": "64e21eba7d7aa6db62c012805d3c09141fcda2e5e12dd77a9d3a324c82581b40"
+  }
+ },
+ "flip1": {
+  "status": "placeholder",
+  "title": "bookFlip1.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/bookFlip1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/bookFlip1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/flip1.ogg": "fa81ac2fedc8c641661b87e349630a36c9800e795e0c800e029214efdbe26a7d"
+  }
+ },
+ "flip2": {
+  "status": "placeholder",
+  "title": "bookFlip2.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/bookFlip2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/bookFlip2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/flip2.ogg": "3409042acbfaebc24c1a6327dc073e36f9250841712e96c5040da566a97df73c"
+  }
+ },
+ "flip3": {
+  "status": "placeholder",
+  "title": "bookFlip3.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/bookFlip3.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/bookFlip3.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/flip3.ogg": "c85db5dceb3f1df073e960630277eaa88a5afda0477c1ddd68dad707621767be"
+  }
+ },
+ "glass1": {
+  "status": "placeholder",
+  "title": "Breaking Glass",
+  "made": "",
+  "pack": "",
+  "author": "Unopiate",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/189575/",
+  "asset_id": "fsd50k:189575",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/189575.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Unopiate, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/glass1.wav": "926baf37ec7ae71ed02209594f619a9817b4680dd565821a76e5919f1f50a78e"
+  }
+ },
+ "glass2": {
+  "status": "placeholder",
+  "title": "glass1",
+  "made": "",
+  "pack": "",
+  "author": "drewkelly",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/171994/",
+  "asset_id": "fsd50k:171994",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/171994.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "drewkelly, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/glass2.wav": "cf314697e8b1528ee20ff6c60989bc2991fae58abc2eb3ed240c22867cb8e6fc"
+  }
+ },
+ "glass3": {
+  "status": "placeholder",
+  "title": "glass-shattering_04",
+  "made": "",
+  "pack": "",
+  "author": "C_Rogers",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/203372/",
+  "asset_id": "fsd50k:203372",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/203372.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "C_Rogers, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/glass3.wav": "4bfc9c83aa67ca9299aa2cc98ccbe0e48a12104705b2834be540392acf573a75"
+  }
+ },
+ "heartbeat": {
+  "status": "placeholder",
+  "title": "heartbeat_slow_0.wav",
+  "made": "",
+  "pack": "Heartbeat sounds",
+  "author": "bart",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/heartbeat-sounds",
+  "asset_id": "opengameart:heartbeat-sounds:heartbeat_slow_0.wav",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "heartbeat-sounds",
+   "files": [
+    "heartbeat_slow_0.wav"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "bart on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/heartbeat.wav": "ce5d2bbe4c9e2a8843fc76419070b9e88f71b2aa4ba7226a5f50a6b45d13be60"
+  }
+ },
+ "hit_meat1": {
+  "status": "placeholder",
+  "title": "qubodupImpactMeat01.ogg",
+  "made": "",
+  "pack": "Impact",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/impact",
+  "asset_id": "opengameart:impact:qubodupImpact/qubodupImpact/qubodupImpactMeat01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "impact",
+   "files": [
+    "qubodupImpact/qubodupImpact/qubodupImpactMeat01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/hit_meat1.ogg": "1a3ef408f784204053bc1606c39bcad9dacce4bfb30f30980d0ba51ef1ca1379"
+  }
+ },
+ "hit_meat2": {
+  "status": "placeholder",
+  "title": "qubodupImpactMeat02.ogg",
+  "made": "",
+  "pack": "Impact",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/impact",
+  "asset_id": "opengameart:impact:qubodupImpact/qubodupImpact/qubodupImpactMeat02.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "impact",
+   "files": [
+    "qubodupImpact/qubodupImpact/qubodupImpactMeat02.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/hit_meat2.ogg": "44fb337b317e95c32531be17173b5a533e1513a80d5f889b477770a65fbc6b5e"
+  }
+ },
+ "hit_metal": {
+  "status": "placeholder",
+  "title": "qubodupImpactMetal.ogg",
+  "made": "",
+  "pack": "Impact",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/impact",
+  "asset_id": "opengameart:impact:qubodupImpact/qubodupImpact/qubodupImpactMetal.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "impact",
+   "files": [
+    "qubodupImpact/qubodupImpact/qubodupImpactMetal.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/hit_metal.ogg": "a76a4dd2ac5bf8df841a9af3c21fc55623900757556a64c2ff9804a70cd46786"
+  }
+ },
+ "hit_stone": {
+  "status": "placeholder",
+  "title": "qubodupImpactStone.ogg",
+  "made": "",
+  "pack": "Impact",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/impact",
+  "asset_id": "opengameart:impact:qubodupImpact/qubodupImpact/qubodupImpactStone.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "impact",
+   "files": [
+    "qubodupImpact/qubodupImpact/qubodupImpactStone.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/hit_stone.ogg": "d4d9026b983bfbe2fb54c6d767777d2ab63fced846d3529212350ced10c9aa9b"
+  }
+ },
+ "hit_wood": {
+  "status": "placeholder",
+  "title": "qubodupImpactWood.ogg",
+  "made": "",
+  "pack": "Impact",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/impact",
+  "asset_id": "opengameart:impact:qubodupImpact/qubodupImpact/qubodupImpactWood.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "impact",
+   "files": [
+    "qubodupImpact/qubodupImpact/qubodupImpactWood.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/hit_wood.ogg": "58aae44cb6edfe78d72a1854c83786fc8084ca87c6603d44905773e812cb101a"
+  }
+ },
+ "horn": {
+  "status": "placeholder",
+  "title": "horn",
+  "made": "",
+  "pack": "",
+  "author": "dADDoiT",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/49974/",
+  "asset_id": "fsd50k:49974",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/49974.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "dADDoiT, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/horn.wav": "82d85ba65b92bfed7824a3ce19fd30f0b3b91d4e580080ea4be8ae0382ecb062"
+  }
+ },
+ "ice1": {
+  "status": "placeholder",
+  "title": "Ice Crack 1",
+  "made": "",
+  "pack": "",
+  "author": "j_p_higgins",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/262635/",
+  "asset_id": "fsd50k:262635",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/262635.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "j_p_higgins, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ice1.wav": "e6ebcae8b4b309de6e2694c08131e550da3018902ad4296a5558b43ffd6a4c27"
+  }
+ },
+ "latch": {
+  "status": "placeholder",
+  "title": "metalLatch.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/metalLatch.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/metalLatch.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/latch.ogg": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708"
+  }
+ },
+ "leather": {
+  "status": "placeholder",
+  "title": "dropLeather.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/dropLeather.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/dropLeather.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/leather.ogg": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45"
+  }
+ },
+ "match": {
+  "status": "placeholder",
+  "title": "lightMatch",
+  "made": "",
+  "pack": "",
+  "author": "Zabuhailo",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/149106/",
+  "asset_id": "fsd50k:149106",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/149106.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Zabuhailo, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/match.wav": "ddba6a5fd16b3a67775c4b7718e595a3ef0472b6f77c5c15249a716b5523f9c1"
+  }
+ },
+ "metal_click": {
+  "status": "placeholder",
+  "title": "metalClick.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/metalClick.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/metalClick.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/metal_click.ogg": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+  }
+ },
+ "music_battle": {
+  "status": "placeholder",
+  "title": "heartfelt-battle_loop.ogg",
+  "made": "",
+  "pack": "Heartfelt Battle (Loopable, fantasy, strings/piano/horn)",
+  "author": "request",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn",
+  "asset_id": "opengameart:heartfelt-battle-loopable-fantasy-stringspianohorn:heartfelt-battle_loop.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-music-50",
+   "entry": "heartfelt-battle-loopable-fantasy-stringspianohorn",
+   "files": [
+    "heartfelt-battle_loop.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-music-50/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "request on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/music_battle.ogg": "fbe7e37515e0e17a0c3b46df7c5c2977cd1b607e70d6f9494b09f1795a3ae4d3"
+  }
+ },
+ "music_battle_in": {
+  "status": "placeholder",
+  "title": "heartfelt-battle_intro.ogg",
+  "made": "",
+  "pack": "Heartfelt Battle (Loopable, fantasy, strings/piano/horn)",
+  "author": "request",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn",
+  "asset_id": "opengameart:heartfelt-battle-loopable-fantasy-stringspianohorn:heartfelt-battle_intro.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-music-50",
+   "entry": "heartfelt-battle-loopable-fantasy-stringspianohorn",
+   "files": [
+    "heartfelt-battle_intro.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-music-50/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "request on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/music_battle_in.ogg": "9da9524b54c2ee3b624fba6978205160db82e3bc12211e9d73a8159a54af5ab5"
+  }
+ },
+ "music_cavern": {
+  "status": "placeholder",
+  "title": "caverns_0.ogg",
+  "made": "",
+  "pack": "Ancient caverns (horror ambient loop)",
+  "author": "congusbongus",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/ancient-caverns-horror-ambient-loop",
+  "asset_id": "opengameart:ancient-caverns-horror-ambient-loop:caverns_0.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-music-29",
+   "entry": "ancient-caverns-horror-ambient-loop",
+   "files": [
+    "caverns_0.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-music-29/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "congusbongus on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/music_cavern.ogg": "5c841ef1a7bacd2a038801ecee0741e200d1cf1cd08f36a6a89cce95bcfb6a8a"
+  }
+ },
+ "music_haunt": {
+  "status": "placeholder",
+  "title": "haunting piano_0.mp3",
+  "made": "",
+  "pack": "Haunting piano",
+  "author": "Emma_MA",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/haunting-piano",
+  "asset_id": "opengameart:haunting-piano:haunting piano_0.mp3",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-music-74",
+   "entry": "haunting-piano",
+   "files": [
+    "haunting piano_0.mp3"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-music-74/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Emma_MA on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/music_haunt.mp3": "54721bfb4515ac0d50eb6f29e9176aff58e19f900b52b7cdd52dd422177e7685"
+  }
+ },
+ "music_horror": {
+  "status": "placeholder",
+  "title": "ambient_horror_track01.ogg",
+  "made": "",
+  "pack": "Ambient Horror Track 01",
+  "author": "CleytonKauffman",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/ambient-horror-track-01",
+  "asset_id": "opengameart:ambient-horror-track-01:ambient_horror_track_01_0/Ambient Horror Track 01/ambient_horror_track01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-music-57",
+   "entry": "ambient-horror-track-01",
+   "files": [
+    "ambient_horror_track_01_0/Ambient Horror Track 01/ambient_horror_track01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-music-57/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "CleytonKauffman on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/music_horror.ogg": "0c7ac65060abfedc63ab6cdf04ecb2fb012948b6a7dff5436e96926eeabc4785"
+  }
+ },
+ "music_mys": {
+  "status": "placeholder",
+  "title": "pianomys_0.ogg",
+  "made": "",
+  "pack": "Piano Mys",
+  "author": "Tozan",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/piano-mys",
+  "asset_id": "opengameart:piano-mys:pianomys_0.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-music-52",
+   "entry": "piano-mys",
+   "files": [
+    "pianomys_0.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-music-52/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Tozan on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/music_mys.ogg": "99e477ed2c470b283ec7890408603450a349f2aeacdacbee52c5136beb5f3d6e"
+  }
+ },
+ "music_nostalgia": {
+  "status": "placeholder",
+  "title": "piano_nostalgia.ogg",
+  "made": "",
+  "pack": "Regret - Short Emotional Piano",
+  "author": "Wolfgang_",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/regret-short-emotional-piano",
+  "asset_id": "opengameart:regret-short-emotional-piano:piano_nostalgia.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-music-59",
+   "entry": "regret-short-emotional-piano",
+   "files": [
+    "piano_nostalgia.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-music-59/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Wolfgang_ on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/music_nostalgia.ogg": "44077bed1d767efbb647bf495d720da8c6e215bde329afa3d80810a12f347663"
+  }
+ },
+ "phone": {
+  "status": "placeholder",
+  "title": "Telephone Ring (old German W48)",
+  "made": "",
+  "pack": "",
+  "author": "meisterleise",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/332073/",
+  "asset_id": "fsd50k:332073",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/332073.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "meisterleise, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/phone.wav": "50f60faae1d538c5e02c032c1102ab588e3266db11db45a0d6ff0f9e5d8adf25"
+  }
+ },
+ "pot": {
+  "status": "placeholder",
+  "title": "metalPot1.ogg",
+  "made": "",
+  "pack": "50 RPG sound effects",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "asset_id": "opengameart:50-rpg-sound-effects:RPGsounds_Kenney/OGG/metalPot1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "50-rpg-sound-effects",
+   "files": [
+    "RPGsounds_Kenney/OGG/metalPot1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/pot.ogg": "159def979e8e386c2c539f5e99cc30a080eb2dcb6c911fa2e4ccc0785b2522fd"
+  }
+ },
+ "rip1": {
+  "status": "placeholder",
+  "title": "Fast Paper Rip",
+  "made": "",
+  "pack": "",
+  "author": "sgrowe",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/342541/",
+  "asset_id": "fsd50k:342541",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/342541.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "sgrowe, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rip1.wav": "e35fb8e5120a21c1bd564ad6101c6ad1028c5eca72269489431ffca48a3a7b2f"
+  }
+ },
+ "rip2": {
+  "status": "placeholder",
+  "title": "paper rip",
+  "made": "",
+  "pack": "",
+  "author": "atzikas",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/148447/",
+  "asset_id": "fsd50k:148447",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/148447.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "atzikas, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rip2.wav": "629e691fceff101fa75acee676e0a23c6403e0f406f70a3df92c71885aa2665f"
+  }
+ },
+ "rpg_chain_01": {
+  "status": "placeholder",
+  "title": "chain_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/chain_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/chain_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_chain_01.ogg": "d376caf0f61384b1d2e0b447f64f06be56d0ee0622ba70dd01cfdd78b3a10687"
+  }
+ },
+ "rpg_creature_misc_01": {
+  "status": "placeholder",
+  "title": "creature_misc_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/creature_misc_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/creature_misc_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_creature_misc_01.ogg": "62cbd7cc9b898932d15d05d62dc262dafb3381123ec778c4cf0e65f6ea341088"
+  }
+ },
+ "rpg_creature_misc_03": {
+  "status": "placeholder",
+  "title": "creature_misc_03.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/creature_misc_03.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/creature_misc_03.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_creature_misc_03.ogg": "f12261611d2a93ecb38555a3a1297ef2d0db2e669c9bce1f451d53c1e7c31b35"
+  }
+ },
+ "rpg_creature_monster_01": {
+  "status": "placeholder",
+  "title": "creature_monster_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/creature_monster_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/creature_monster_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_creature_monster_01.ogg": "28d047e95058cecc3513eb831d14072318526fcb9207d8a50aad0f666e17893a"
+  }
+ },
+ "rpg_item_coins_01": {
+  "status": "placeholder",
+  "title": "item_coins_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/item_coins_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/item_coins_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_item_coins_01.ogg": "4e701b281a4f88768beccbe87af4574d13ac5a4bc5cab6c522f0e79823d6e428"
+  }
+ },
+ "rpg_item_gem_01": {
+  "status": "placeholder",
+  "title": "item_gem_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/item_gem_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/item_gem_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_item_gem_01.ogg": "8a5d2964febb0c69cc4df2ee5257d173f2cae6960d9534df0001dbf356f27028"
+  }
+ },
+ "rpg_item_gem_02": {
+  "status": "placeholder",
+  "title": "item_gem_02.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/item_gem_02.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/item_gem_02.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_item_gem_02.ogg": "a5f4b0b3ae0e272765619289ef6709513e0dfa0785d7559e8a223176a8bcf181"
+  }
+ },
+ "rpg_item_gem_03": {
+  "status": "placeholder",
+  "title": "item_gem_03.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/item_gem_03.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/item_gem_03.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_item_gem_03.ogg": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba"
+  }
+ },
+ "rpg_item_misc_01": {
+  "status": "placeholder",
+  "title": "item_misc_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/item_misc_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/item_misc_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_item_misc_01.ogg": "b1a884ddff3c77f1bb365c466fe6bff1507be82a910e10e56b6166dff0804387"
+  }
+ },
+ "rpg_lock_01": {
+  "status": "placeholder",
+  "title": "lock_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/lock_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/lock_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_lock_01.ogg": "e828ad2a936e34a0212f3309c5ac706c0ded412b9b383a87f10bcfa1d1445271"
+  }
+ },
+ "rpg_lock_02": {
+  "status": "placeholder",
+  "title": "lock_02.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/lock_02.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/lock_02.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_lock_02.ogg": "e183464a4e28c1764c70e980465faaf6ea8c33c8ea4a2b636a3ae2c58e8740f5"
+  }
+ },
+ "rpg_spell_01": {
+  "status": "placeholder",
+  "title": "spell_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/spell_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/spell_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_spell_01.ogg": "09821a53c418c5eeeac4fa25bada9d245e822fed302eeeae9ae4151522a45ae5"
+  }
+ },
+ "rpg_spell_02": {
+  "status": "placeholder",
+  "title": "spell_02.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/spell_02.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/spell_02.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_spell_02.ogg": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4"
+  }
+ },
+ "rpg_stones_01": {
+  "status": "placeholder",
+  "title": "stones_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/stones_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/stones_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_stones_01.ogg": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d"
+  }
+ },
+ "rpg_wood_01": {
+  "status": "placeholder",
+  "title": "wood_01.ogg",
+  "made": "",
+  "pack": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "asset_id": "opengameart:80-cc0-rpg-sfx:80-CC0-RPG-SFX_0/wood_01.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+   "entry": "80-cc0-rpg-sfx",
+   "files": [
+    "80-CC0-RPG-SFX_0/wood_01.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-10/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "rubberduck on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/rpg_wood_01.ogg": "55d4527a1f7d8e158eff0921f7a533340ab6be69a7b9b52fdac7a19b9d8e1cb2"
+  }
+ },
+ "scissors": {
+  "status": "placeholder",
+  "title": "scissors",
+  "made": "",
+  "pack": "",
+  "author": "Daphne_in_Wonderland",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/127153/",
+  "asset_id": "fsd50k:127153",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/127153.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Daphne_in_Wonderland, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/scissors.wav": "55b4667aaf583f422e3bcb4e225a079b05b31baed94f992e941b22de2ef2dc87"
+  }
+ },
+ "slam1": {
+  "status": "placeholder",
+  "title": "Door Slam",
+  "made": "",
+  "pack": "",
+  "author": "sKydran",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/131876/",
+  "asset_id": "fsd50k:131876",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/131876.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "sKydran, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/slam1.wav": "e44a73900da7ff3d4130c810d5e721b2b45bbfde58b78c74fff970fc6e541966"
+  }
+ },
+ "slam2": {
+  "status": "placeholder",
+  "title": "Door Slam 01",
+  "made": "",
+  "pack": "",
+  "author": "chaosportal",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/137083/",
+  "asset_id": "fsd50k:137083",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/137083.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "chaosportal, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/slam2.wav": "d703abc9fd53facbef7df9d4686e10abfa91b0e5ba69acfcb9aeb17c64c0bff0"
+  }
+ },
+ "slam3": {
+  "status": "placeholder",
+  "title": "Back door slam",
+  "made": "",
+  "pack": "",
+  "author": "vacuumfan7072",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/421478/",
+  "asset_id": "fsd50k:421478",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/421478.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "vacuumfan7072, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/slam3.wav": "cac0590b8ba505dd75ebc44e994e4710ae58bd96281c845d70c2e2937b0de71f"
+  }
+ },
+ "step_sand_l1": {
+  "status": "placeholder",
+  "title": "Fantozzi-SandL1.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_sand_l1.ogg": "fe6ec00cbe8790be0f37540cb8db8d245ca062337b121003685b6a96700cd0ae"
+  }
+ },
+ "step_sand_l2": {
+  "status": "placeholder",
+  "title": "Fantozzi-SandL2.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_sand_l2.ogg": "68ba66063efa32b3a83979194582b1420f808cd217ccb5839c382d0e08522e18"
+  }
+ },
+ "step_sand_l3": {
+  "status": "placeholder",
+  "title": "Fantozzi-SandL3.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL3.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL3.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_sand_l3.ogg": "0a526053424687c18735bca107b7234e48aceeb6bf12eec1f182d89aaf792b71"
+  }
+ },
+ "step_sand_r1": {
+  "status": "placeholder",
+  "title": "Fantozzi-SandR1.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_sand_r1.ogg": "439ffe4d6fdf38194caf87e103897354756d69607bd4e48cef923e1ade68ee70"
+  }
+ },
+ "step_sand_r2": {
+  "status": "placeholder",
+  "title": "Fantozzi-SandR2.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_sand_r2.ogg": "5eec48117da8fa433963ba06a93f67705f0bbd86ac3f473ab7b3bd120bf55fce"
+  }
+ },
+ "step_sand_r3": {
+  "status": "placeholder",
+  "title": "Fantozzi-SandR3.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR3.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR3.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_sand_r3.ogg": "7498c4e50282acc4e7e0442a9f2e551fae685898f8261152dbc627f04901ddbe"
+  }
+ },
+ "step_stone_l1": {
+  "status": "placeholder",
+  "title": "Fantozzi-StoneL1.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_stone_l1.ogg": "2d85768f04a85b6068f3548b33d6e0b0424c5e62b0941042d593affd3a9555d4"
+  }
+ },
+ "step_stone_l2": {
+  "status": "placeholder",
+  "title": "Fantozzi-StoneL2.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_stone_l2.ogg": "1cdd36f02590d2b968b1dd311334e71db8514d7c276e62ad474d01c26b37d4de"
+  }
+ },
+ "step_stone_l3": {
+  "status": "placeholder",
+  "title": "Fantozzi-StoneL3.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL3.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL3.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_stone_l3.ogg": "6e008bba3c24c6adc20151126768eba8c9259ec9f40b7c0b8399d60a9ca67812"
+  }
+ },
+ "step_stone_r1": {
+  "status": "placeholder",
+  "title": "Fantozzi-StoneR1.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR1.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR1.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_stone_r1.ogg": "d6949efd0255d50efe4853cc077b18e3ee96b155707ccf4199fd530aaac82d58"
+  }
+ },
+ "step_stone_r2": {
+  "status": "placeholder",
+  "title": "Fantozzi-StoneR2.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR2.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR2.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_stone_r2.ogg": "075c27afbf29b7771cb01a7bf51530b835e82c56698ca5551318fa0c6b7adb9f"
+  }
+ },
+ "step_stone_r3": {
+  "status": "placeholder",
+  "title": "Fantozzi-StoneR3.ogg",
+  "made": "",
+  "pack": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "asset_id": "opengameart:fantozzis-footsteps-grasssand-stone:Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR3.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+   "entry": "fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "Fantozzi-footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR3.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-11/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "qubodup on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/step_stone_r3.ogg": "73bbdfc3d9e891bc1afbab7050de3bd59adf13cf5145ff3fb2f1fa7b251d6d82"
+  }
+ },
+ "swing_a": {
+  "status": "placeholder",
+  "title": "Swosh Sword Swing",
+  "made": "",
+  "pack": "",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/59992/",
+  "asset_id": "fsd50k:59992",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/59992.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "qubodup, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/swing_a.wav": "5fe41800c33fa57fbffcf228bc21d922d28cb26bb5097076ce8861cf7858d01a"
+  }
+ },
+ "swing_b": {
+  "status": "placeholder",
+  "title": "swosh swinging sword 37",
+  "made": "",
+  "pack": "",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/60024/",
+  "asset_id": "fsd50k:60024",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/60024.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "qubodup, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/swing_b.wav": "363f80d5b2abfa6c655275de517d7267aec1696df78730cd673d1ad9caed5267"
+  }
+ },
+ "swing_big": {
+  "status": "placeholder",
+  "title": "Strong Melee Swing",
+  "made": "",
+  "pack": "",
+  "author": "SypherZent",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/420670/",
+  "asset_id": "fsd50k:420670",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/420670.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "SypherZent, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/swing_big.wav": "513c51676e85e40b4da5c211b8c9ca8dab52a20813c4387a9d06bf31cc559b68"
+  }
+ },
+ "swing_c": {
+  "status": "placeholder",
+  "title": "Sword Movement Single 3",
+  "made": "",
+  "pack": "",
+  "author": "deleted_user_6479820",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/395264/",
+  "asset_id": "fsd50k:395264",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/395264.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "deleted_user_6479820, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/swing_c.wav": "c709c6b36939ae84cbf363ba7f312f48e91ae354f10973af2d9b529a2e835f6c"
+  }
+ },
+ "swing_d": {
+  "status": "placeholder",
+  "title": "Sword Movement Single 2",
+  "made": "",
+  "pack": "",
+  "author": "deleted_user_6479820",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/395265/",
+  "asset_id": "fsd50k:395265",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/395265.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "deleted_user_6479820, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/swing_d.wav": "8e6be76daa3404dc55948fb58d5d0c71c64cad0b71e23f172a8681604fd5f09d"
+  }
+ },
+ "swing_e": {
+  "status": "placeholder",
+  "title": "Sword Movement Single 1",
+  "made": "",
+  "pack": "",
+  "author": "deleted_user_6479820",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/395266/",
+  "asset_id": "fsd50k:395266",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/395266.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "deleted_user_6479820, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/swing_e.wav": "4f312a39b95b1648af9cb1d441bdc7b1e7be94b24c15477a934e4e92dcf3b78f"
+  }
+ },
+ "swing_f": {
+  "status": "placeholder",
+  "title": "Fast Sword Swing Sound",
+  "made": "",
+  "pack": "",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/60004/",
+  "asset_id": "fsd50k:60004",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/60004.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "qubodup, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/swing_f.wav": "55bb3ceee391e3b569555c6e3e0563aedcc934fbc2fbd821d1340950694847f4"
+  }
+ },
+ "switch": {
+  "status": "placeholder",
+  "title": "pressing a light toggle switch",
+  "made": "",
+  "pack": "",
+  "author": "hintringer",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/249931/",
+  "asset_id": "fsd50k:249931",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/249931.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "hintringer, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/switch.wav": "ad3ba6df75bcc0ac939df86f46fe8b9216e8377c9b6a9e617c94236f56e53cbf"
+  }
+ },
+ "teleport": {
+  "status": "placeholder",
+  "title": "teleport.wav",
+  "made": "",
+  "pack": "Teleport Spell",
+  "author": "Ogrebane",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/teleport-spell",
+  "asset_id": "opengameart:teleport-spell:teleport.wav",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+   "entry": "teleport-spell",
+   "files": [
+    "teleport.wav"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-12/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Ogrebane on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/teleport.wav": "23fe938e7e82931227196bf6b2978ad9154f627af26623acf52958d12125f3b8"
+  }
+ },
+ "thump1": {
+  "status": "placeholder",
+  "title": "Thump 1",
+  "made": "",
+  "pack": "",
+  "author": "Adam_N",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/164585/",
+  "asset_id": "fsd50k:164585",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/164585.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Adam_N, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/thump1.wav": "984ef2859a54f14d0a805831e8b81c40fa4404b6bd364835e44b784c3add5a17"
+  }
+ },
+ "thump2": {
+  "status": "placeholder",
+  "title": "Thump 2",
+  "made": "",
+  "pack": "",
+  "author": "Adam_N",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/164584/",
+  "asset_id": "fsd50k:164584",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/164584.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Adam_N, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/thump2.wav": "11021c0dd8a6f7d37da31f8aa26a3005bf867774eb157cab7b8d56d5d2368fea"
+  }
+ },
+ "thump3": {
+  "status": "placeholder",
+  "title": "Thump 3",
+  "made": "",
+  "pack": "",
+  "author": "Adam_N",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/164583/",
+  "asset_id": "fsd50k:164583",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/164583.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Adam_N, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/thump3.wav": "5b0ea5c4a670ab807284f7f29a5a237e18c869e4e858804d55f3377792787d09"
+  }
+ },
+ "ui_back_002": {
+  "status": "placeholder",
+  "title": "back_002.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/back_002.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/back_002.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_back_002.ogg": "61581c58194e3f19f531072edabbc344204c7e0a2887b8ededce4357bcf09195"
+  }
+ },
+ "ui_click_003": {
+  "status": "placeholder",
+  "title": "click_003.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/click_003.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/click_003.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_click_003.ogg": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+  }
+ },
+ "ui_confirmation_001": {
+  "status": "placeholder",
+  "title": "confirmation_001.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/confirmation_001.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/confirmation_001.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_confirmation_001.ogg": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a"
+  }
+ },
+ "ui_confirmation_002": {
+  "status": "placeholder",
+  "title": "confirmation_002.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/confirmation_002.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/confirmation_002.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_confirmation_002.ogg": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c"
+  }
+ },
+ "ui_confirmation_003": {
+  "status": "placeholder",
+  "title": "confirmation_003.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/confirmation_003.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/confirmation_003.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_confirmation_003.ogg": "3091bf0be0497f825769ee0733ca7bdc3bcd59bd6c6e8f2ba8f93d580ff38022"
+  }
+ },
+ "ui_error_006": {
+  "status": "placeholder",
+  "title": "error_006.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/error_006.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/error_006.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_error_006.ogg": "a97513d7fd2b12b1210c423be943b4c1ab0e899b11db95855e9b74836e646ae0"
+  }
+ },
+ "ui_glass_001": {
+  "status": "placeholder",
+  "title": "glass_001.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/glass_001.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/glass_001.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_glass_001.ogg": "183eebee20eb0a532b0b85104d139cbf2673eb66d95c3cc733ac9ea98362e7e8"
+  }
+ },
+ "ui_glass_002": {
+  "status": "placeholder",
+  "title": "glass_002.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/glass_002.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/glass_002.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_glass_002.ogg": "08e972c73e53c91d6d310e107e80db60edce78ae47225889a028e628a6f3da49"
+  }
+ },
+ "ui_glass_003": {
+  "status": "placeholder",
+  "title": "glass_003.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/glass_003.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/glass_003.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_glass_003.ogg": "9a6f16e3c2eff6fe5d017a4755a28306b14555728831cd00d70308e8f9689566"
+  }
+ },
+ "ui_pluck_001": {
+  "status": "placeholder",
+  "title": "pluck_001.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/pluck_001.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/pluck_001.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_pluck_001.ogg": "be97ec4893a02d6eccfb678daa76c83e34cb2583b834ec2593d2641def739fa4"
+  }
+ },
+ "ui_tick_001": {
+  "status": "placeholder",
+  "title": "tick_001.ogg",
+  "made": "",
+  "pack": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/interface-sounds",
+  "asset_id": "opengameart:interface-sounds:kenney_interfaceSounds/Audio/tick_001.ogg",
+  "origin": {
+   "mirror": "https://github.com/zuujis-cc0/opengameart-kenney-sound-effect",
+   "entry": "interface-sounds",
+   "files": [
+    "kenney_interfaceSounds/Audio/tick_001.ogg"
+   ]
+  },
+  "license_check": {
+   "checked": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-kenney-sound-effect/HEAD/README.md",
+   "quote": "dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).** Use",
+   "stated_by": "Kenney on OpenGameArt, as read by the mirror",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/ui_tick_001.ogg": "9d057b918024c787bbe6c00beed13a7ef72a3fa0c259add3cef36582792f4230"
+  }
+ },
+ "whisper1": {
+  "status": "placeholder",
+  "title": "ewspr_01",
+  "made": "",
+  "pack": "",
+  "author": "artfwo",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/120654/",
+  "asset_id": "fsd50k:120654",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/120654.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "artfwo, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/whisper1.wav": "d06d1466c502eb76e39c040059ea0325325eedd514670fe13148a68ac0dda1d5"
+  }
+ },
+ "whisper2": {
+  "status": "placeholder",
+  "title": "ewspr_07",
+  "made": "",
+  "pack": "",
+  "author": "artfwo",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/120660/",
+  "asset_id": "fsd50k:120660",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/dev/120660.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/dev_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "artfwo, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/whisper2.wav": "cc749c26d9ab2d36361c4bcd2e5b9ec0b40345810b3f48bf093acd88ac6ed42b"
+  }
+ },
+ "whisper3": {
+  "status": "placeholder",
+  "title": "whisper trail 2",
+  "made": "",
+  "pack": "",
+  "author": "Black Boe",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/s/22329/",
+  "asset_id": "fsd50k:22329",
+  "origin": {
+   "dataset": "https://huggingface.co/datasets/Fhrozen/FSD50k",
+   "commit": "ccf1acaff12f3f4a4c10052dddafbb6d22152c9b",
+   "file": "clips/eval/22329.wav"
+  },
+  "license_check": {
+   "checked": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/metadata/eval_clips_info_FSD50K.json",
+   "quote": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "stated_by": "Black Boe, when uploading it to Freesound",
+   "date": "2026-12-26"
+  },
+  "kind": "audio",
+  "added": "2026-12-26",
+  "files": {
+   "assets/audio/whisper3.wav": "60b975de5ab0f4370a8f97328d448464dbed564e9412457592a0f07b59e0cfb7"
+  }
+ }
+}

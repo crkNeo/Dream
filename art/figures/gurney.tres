@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigureSheet" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/topdown/figure_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://art/figures/gurney.png" id="2_color"]
+[ext_resource type="Texture2D" path="res://art/figures/gurney_normal.png" id="3_normal"]
+
+[resource]
+script = ExtResource("1_sheet")
+color = ExtResource("2_color")
+normal = ExtResource("3_normal")
+cell = 116
+origin = Vector2(58, 82)
+columns = 35
+actions = {
+"idle": [0, 10, true],
+"walk": [10, 12, true],
+"windup": [22, 10, false],
+"strike": [32, 10, true],
+"stagger": [42, 6, false],
+"tilt": [48, 10, true]
+}
+lamps = {
+
+}

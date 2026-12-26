@@ -16,7 +16,8 @@ static var _is_stick_ready := true
 ## 用按鍵選過之後，滑鼠要真的移開才算，不然碰一下桌子就搶走選擇。
 static var _is_mouse_still := false
 static var _mouse_at := Vector2.INF
-static var _serif: SystemFont
+static var _serif: Font
+static var _lamp: GradientTexture2D
 static var _smooth: Dictionary[String, Texture2D] = {}
 
 var clock := 0.0
@@ -27,7 +28,8 @@ var is_grid := false
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# 介面零件是像素圖，放大要利。有立繪的畫面自己改成平滑。
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	visible = false
 
 
@@ -36,6 +38,7 @@ func _process(delta: float) -> void:
 		clock += delta
 		if is_grid:
 			_read_stick()
+		modulate.a = arrive()
 		queue_redraw()
 
 
@@ -44,7 +47,10 @@ func open() -> void:
 	# 搖桿可能在上一個介面關掉之後才放開。
 	var pushed := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	_is_stick_ready = pushed.length() < 0.3
+	if not visible:
+		Sounds.play(&"ui_page")
 	visible = true
+	modulate.a = arrive()
 	queue_redraw()
 
 
@@ -56,6 +62,7 @@ func _read_stick() -> void:
 		_is_stick_ready = true
 	elif pushed.length() > 0.8 and _is_stick_ready and clock >= 0.35:
 		_is_stick_ready = false
+		Sounds.play(&"ui_move")
 		steer(pushed.normalized())
 
 
@@ -87,12 +94,10 @@ static func is_cancel(event: InputEvent) -> bool:
 	return event.is_action_pressed("cancel") and not event.is_echo()
 
 
-## 當票用的襯線字。
+## 標題用的粗字。內文是專案設定裡的那一套，同一家的，細一點。
 static func serif() -> Font:
 	if _serif == null:
-		_serif = SystemFont.new()
-		_serif.font_names = PackedStringArray(["Noto Serif TC", "PMingLiU", "MingLiU", "serif"])
-		_serif.fallbacks = [ThemeDB.fallback_font]
+		_serif = load("res://art/fonts/GenRyuMin2TW-H.otf") as Font
 	return _serif
 
 
@@ -125,11 +130,92 @@ func write_wrapped(
 	box: Rect2, text: String, font_size: int, color: Color, font: Font = null
 ) -> void:
 	var used := font if font != null else ThemeDB.fallback_font
-	var breaks := TextServer.BREAK_MANDATORY | TextServer.BREAK_GRAPHEME_BOUND
 	var align := HORIZONTAL_ALIGNMENT_LEFT
 	draw_multiline_string(
-		used, box.position, text, align, box.size.x, font_size, -1, color, breaks
+		used, box.position, text, align, box.size.x, font_size, -1, color, HudArt.BREAKS
 	)
+
+
+## 進場走到哪裡，0 到 1。檢查和錄影不等，一開就到。
+func arrive() -> float:
+	return 1.0 if is_instant else 1.0 - pow(1.0 - minf(clock / 0.32, 1.0), 3.0)
+
+
+## 桌上的東西從下面一點點升上來。燈光底不動，所以先畫 _dusk 再叫這個。
+func _rise(on: CanvasItem = self) -> void:
+	on.draw_set_transform(Vector2(0, (1.0 - arrive()) * 16.0))
+
+
+## 後面的鋪子暗下來，桌上留一盞燈。
+func _dusk(power: float, lamp_at := Vector2(320, 150), on: CanvasItem = self) -> void:
+	on.draw_rect(Rect2(0, 0, 640, 360), Color(0.035, 0.02, 0.055, power))
+	_shine(lamp_at, 330.0, 0.5 + sin(clock * 1.7) * 0.02, on)
+
+
+## 一盞燈照下來的暖光。
+func _shine(at: Vector2, reach: float, power := 1.0, on: CanvasItem = self) -> void:
+	if _lamp == null:
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(1.0, 0.62, 0.28, 0.42))
+		ramp.set_color(1, Color(1.0, 0.45, 0.2, 0.0))
+		_lamp = GradientTexture2D.new()
+		_lamp.gradient = ramp
+		_lamp.fill = GradientTexture2D.FILL_RADIAL
+		_lamp.fill_from = Vector2(0.5, 0.5)
+		_lamp.fill_to = Vector2(1.0, 0.5)
+	var box := Rect2(at - Vector2.ONE * reach, Vector2.ONE * reach * 2.0)
+	on.draw_texture_rect(_lamp, box, false, Color(1, 1, 1, power))
+
+
+## 左上角的票根，和鋪子、夢裡同一張：這是哪裡，手上有多少。
+func _head(title: String, icon: StringName, count: String, aside := "") -> void:
+	var at := HudArt.stub(self, Vector2(6, 6), 22.0).position
+	write(at + Vector2(1, 18), title, 17, HudArt.PRINT, serif())
+	var left := at.x + 129.0 - HudArt.width_of(count)
+	write(Vector2(left, at.y + 17.0), count, 12, HudArt.PRINT)
+	HudArt.put(self, icon, Vector2(left - 15.0, at.y + 6.0))
+	HudArt.say(self, Vector2(162, 32), aside, HudArt.DIM, 11)
+
+
+## 最下面兩行：選到的是什麼，和每個鍵做什麼。每個畫面都在同一個高度。
+func _foot(words: String, hint: String, tint := HudArt.TEXT) -> void:
+	if words != "":
+		var left := 320.0 - HudArt.width_of(words) * 0.5
+		HudArt.say(self, Vector2(maxf(left, 6.0), 327), words)
+	HudArt.hint(self, Vector2(320, 349), hint, tint)
+
+
+## 墊在下面、畫大圖的一層：要平滑，才不會有鋸齒。
+func _add_under(paint: Callable) -> void:
+	var under := Control.new()
+	under.set_anchors_preset(Control.PRESET_FULL_RECT)
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	under.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	under.show_behind_parent = true
+	under.draw.connect(paint.bind(under))
+	draw.connect(under.queue_redraw)
+	add_child(under)
+
+
+## 疊在上面、只畫像素零件的一層。立繪要平滑，零件要利，不能在同一層畫。
+func _add_front(paint: Callable) -> void:
+	var front := Control.new()
+	front.set_anchors_preset(Control.PRESET_FULL_RECT)
+	front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	front.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	front.draw.connect(paint.bind(front))
+	draw.connect(front.queue_redraw)
+	add_child(front)
+
+
+## 蓋在紙上的圓章。
+func stamp(at: Vector2, text: String, grown := 1.0, light := 0.8) -> void:
+	var red := Color(0.70, 0.13, 0.16, light)
+	draw_arc(at, 24.0 * grown, 0.0, TAU, 40, red, 2.0, true)
+	draw_arc(at, 20.0 * grown, 0.0, TAU, 40, red, 0.8, true)
+	var wide := 48.0 * grown
+	var box := Rect2(at + Vector2(-wide * 0.5, 6.0 * grown), Vector2(wide, 20))
+	write_center(box, text, roundi(15.0 * grown), red, serif())
 
 
 ## 由上往下變暗的底。

@@ -13,5 +13,8 @@ extends Resource
 @export var stats: Dictionary[StringName, float] = {}
 @export var brief := ""
 @export var is_legend := false
+## 主線的傳奇有兩種：打倒是撿到的，放下燈是客人送的。同一對只能有一件。
+@export var pair := &""
+@export var is_gift := false
 ## 穿上會變成什麼樣子。只有傳奇會換裝。
 @export var sheet: FigureSheet

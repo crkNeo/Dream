@@ -7,6 +7,8 @@ var heading := Vector2.RIGHT
 var is_left := false
 var reach := 50.0
 var life := 2.6
+## 裂縫裡透出來的光。
+var glow := Color(1.0, 0.7, 0.35)
 
 var _age := 0.0
 var _lines: Array[PackedVector2Array] = []
@@ -43,7 +45,7 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, reach * 0.5, Color(0.02, 0.01, 0.04, 0.4 * fade))
 		for line: PackedVector2Array in _lines:
 			draw_polyline(line, Color(0.02, 0.01, 0.04, 0.85 * fade), 3.0)
-			draw_polyline(line, Color(1.0, 0.45, 0.35, 0.5 * fade * fade), 1.0)
+			draw_polyline(line, Color(glow, 0.75 * fade * fade), 1.0)
 		return
 	var side := heading.orthogonal() * (9.0 if is_left else -9.0)
 	var ink := Color(0.10, 0.01, 0.05, 0.62 * fade)

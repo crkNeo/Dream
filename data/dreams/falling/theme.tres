@@ -21,6 +21,7 @@ title = "會飛然後墜落"
 chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_meadow"), ExtResource("c_tower"), ExtResource("c_slope"), ExtResource("c_ring"), ExtResource("c_poles"), ExtResource("c_nest"), ExtResource("c_balcony"), ExtResource("c_bridge"), ExtResource("c_long_bridge"), ExtResource("c_broken"), ExtResource("c_exit")])
 areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "left:branch", "right:branch", "door:exit")
 links = PackedStringArray("home~a", "a~b", "b~c", "c~d", "d~a", "c~door", "b~left", "d~right")
+forms = Array[PackedStringArray]([PackedStringArray("home~a", "a~b", "b~c", "c~d", "d~door", "b~left", "c~right"), PackedStringArray("home~a", "a~b", "b~c", "b~d", "d~door", "c~left", "d~right"), PackedStringArray("home~a", "a~b", "a~c", "c~d", "d~door", "b~left", "c~right")])
 spacing = 2
 ground = Color(0.427, 0.541, 0.525, 1)
 ground_alt = Color(0.471, 0.588, 0.565, 1)

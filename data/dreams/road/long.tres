@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "一直沒有燈"
+role = "long"
+layout = "_==t=======t=====c=t=======t=======t=c_
+=,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,=
+.......................................
+..........e...............e............
+.......................................
+.......................................
+=,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,=
+_===c========t====c=========t=====c===_"
+surface = "road"
+marking = "lane"
+fenced = true

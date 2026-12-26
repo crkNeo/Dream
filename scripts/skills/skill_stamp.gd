@@ -3,6 +3,10 @@ extends Skill
 ## 蓋章重壓：巨大的印章從天上砸在指定的位置，打斷敵人。
 
 
+func _wanted_spot() -> Vector2:
+	return AimHelp.spot(owner, data.reach * TdMap.TILE) if _is_helped() else super._wanted_spot()
+
+
 func release() -> void:
 	var stamp := TdStamp.new()
 	stamp.skill = self

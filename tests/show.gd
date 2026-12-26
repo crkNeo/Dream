@@ -1,7 +1,7 @@
 extends Node
 ## 每招各自近看，再連著放一次。由 record_skills.bat 錄成 tests/output/show.avi。
 
-const BossBot := preload("res://tests/boss_bot.gd")
+const BossBot := preload("res://scripts/topdown/td_bot.gd")
 const Kit := preload("res://tests/kit.gd")
 ## 四顆輔助各接在哪一招示範。0 是揮打，之後是右鍵、Q、E。
 const GEMS: Array[Array] = [["again", 0], ["again", 3], ["fear", 2], ["love", 1], ["burst", 3]]

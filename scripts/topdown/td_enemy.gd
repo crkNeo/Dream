@@ -5,6 +5,8 @@ extends TdActor
 ## 丟東西的在 td_thrower.gd，守著的在 td_keeper.gd，王在 td_boss.gd。
 
 signal charged
+## 出手的那一刻，特效用。
+signal swung
 ## 恐慌每半秒結算一次的傷害。
 signal panic_hurt(amount: float)
 signal charm_started
@@ -19,7 +21,8 @@ signal shield_broken
 ## 委託詞綴「早就知道」：第一下打不中。
 signal evaded
 
-enum Kind { SHADE, BEAST, GUARD, THROWER, KEEPER }
+## LOCAL 是這張地圖自己的怪，哪一種看 DreamTheme.mob。
+enum Kind { SHADE, BEAST, GUARD, THROWER, KEEPER, LOCAL }
 enum State { SLEEP, APPROACH, WINDUP, STRIKE, RECOVER, STAGGER, DEAD, SWOON }
 
 ## 被打斷後多久之內不會再被打斷。
@@ -307,7 +310,7 @@ func hurt_quietly(amount: float) -> void:
 		tick_hit.amount = amount
 		_soak(tick_hit)
 		amount = tick_hit.amount
-	health = maxf(health - amount, 0.0)
+	health = maxf(health - amount, least_health)
 	_panic_total += amount
 	if state == State.SLEEP:
 		_enter(State.APPROACH)
@@ -476,6 +479,7 @@ func _think(delta: float, player: TdPlayer) -> void:
 		State.WINDUP:
 			if state_time >= windup_time:
 				_enter(State.STRIKE)
+				swung.emit()
 				if charge_speed > 0.0:
 					charged.emit()
 				_try_strike(player)
@@ -632,6 +636,18 @@ func _strike(victim: TdActor, player: TdPlayer) -> void:
 		struck_kin.emit(victim as TdEnemy, hit, aim)
 
 
+## 所在的房間，要特效或要多生一隻時用。
+func _host_room() -> TdRoom:
+	return get_parent().get_parent() as TdRoom
+
+
+## 圖上標記的那一點在畫面上離腳底多遠。圖是從 30 度往下看烤的，所以高度要壓一點。
+func _mark_on_sheet() -> Vector2:
+	var spots: Array = sheet.lamps[action]
+	var spot: Array = spots[frame * FigureSheet.DIRECTIONS + FigureSheet.direction_of(aim)]
+	return Vector2(spot[0], spot[1] * 0.5 - spot[2] * 0.866)
+
+
 # --- 畫面 -----------------------------------------------------------------
 
 
@@ -677,3 +693,8 @@ func _animate() -> void:
 	set_effect_color(&"outline_light", LOVE_EDGE if is_in_love() else Vector3.ZERO)
 	if state == State.DEAD:
 		set_effect(&"dissolve", clampf(state_time / 0.6, 0.0, 1.0))
+
+
+## 倒戈的打不到主角，預告畫成粉紅色。
+func _is_harmless() -> bool:
+	return is_charmed()

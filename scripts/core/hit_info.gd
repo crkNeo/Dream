@@ -17,6 +17,8 @@ var blocked := 0.0
 var charm := 0.0
 ## 倒戈多久，加在原本的時間上。
 var charm_extra := 0.0
+## 從四面八方來的，像腳下的圓圈，沒有正面背面。
+var is_around := false
 ## 恐慌傷害乘多少。
 var panic_power := 1.0
 ## 恐慌多幾秒。
@@ -31,3 +33,5 @@ var burst: SupportData
 var trigger: Trigger
 ## 這一下是被觸發出來的話，是哪一招放的。
 var cast_by: Skill
+## 看起來是哪一招打的，特效用。不影響傷害。
+var look := &"lantern"

@@ -10,18 +10,17 @@ var shop: Shop
 
 func _ready() -> void:
 	visible = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _draw() -> void:
 	if shop.is_viewing():
 		return
-	write(Vector2(14, 24), "第 %d 晚" % Story.night, 16, CREAM, serif())
-	var owned := "%d 元　%d 碎屑" % [Story.money, Story.shards]
-	if Story.talent_points > 0:
-		owned += "　%d 天賦點" % Story.talent_points
-	write(Vector2(14, 42), owned, 11, DIM)
+	_draw_stub()
 	if shop.hint != "":
-		write_center(Rect2(0, 350, 640, 20), shop.hint, 12, GOLD)
+		var room := HudArt.width_of(shop.hint) + 40.0
+		HudArt.panel(self, &"plate", Rect2(roundf(320.0 - room * 0.5), 333, room, 23))
+		HudArt.hint(self, Vector2(320, 349), shop.hint, HudArt.GOLD)
 	if is_marked():
 		_mark_ledger()
 	if shop.near != &"" and not shop.is_busy:
@@ -29,17 +28,37 @@ func _draw() -> void:
 		var at := ShopActor.to_screen(spot) + Vector2(0, -66)
 		if shop.near == &"dream":
 			at.y -= 28.0
-		elif shop.near == &"things":
-			# 名牌放在那排東西上面，不蓋住它們。
-			at.y -= 44.0
 		var text := "%s　%s" % [confirm_name(), shop.label_of(shop.near)]
-		var width := ThemeDB.fallback_font.get_string_size(text, 0, -1, 12).x + 16.0
-		at.x = clampf(at.x, width * 0.5 + 6.0, 634.0 - width * 0.5)
-		at.y = maxf(at.y, 26.0)
-		var box := Rect2(at - Vector2(width * 0.5, 13), Vector2(width, 19))
-		draw_rect(box, Color(0.05, 0.03, 0.07, 0.86))
-		draw_rect(box, Color(GOLD, 0.7), false, 0.8)
-		write_center(Rect2(box.position + Vector2(0, 13.5), box.size), text, 12, CREAM)
+		var width := HudArt.width_of(text) + 22.0
+		at.x = roundf(clampf(at.x, width * 0.5 + 6.0, 634.0 - width * 0.5))
+		at.y = roundf(maxf(at.y, 26.0))
+		var box := Rect2(at - Vector2(roundf(width * 0.5), 16), Vector2(roundf(width), 24))
+		HudArt.panel(self, &"plate", box)
+		HudArt.hint(self, Vector2(at.x, at.y), text)
+
+
+## 數字變長就靠近一點，才不會寫到紙外面。
+static func owned_gap(owned: Array[Array]) -> float:
+	var used := 0.0
+	for thing: Array in owned:
+		used += HudArt.width_of(str(thing[1])) + 15.0
+	return clampf((130.0 - used) / maxf(owned.size() - 1.0, 1.0), 1.0, 10.0)
+
+
+## 和夢裡同一張票根：第幾晚，手上有什麼。
+func _draw_stub() -> void:
+	var at := HudArt.stub(self, Vector2(6, 6), 31.0).position
+	write(at + Vector2(0, 15), "第 %d 晚" % Story.night, 15, HudArt.PRINT, serif())
+	var owned: Array[Array] = [[&"coin", Story.money], [&"shard", Story.shards]]
+	if Story.talent_points > 0:
+		owned.append([&"talent", Story.talent_points])
+	var left := at.x
+	var gap := owned_gap(owned)
+	for thing: Array in owned:
+		HudArt.put(self, thing[0] as StringName, Vector2(left, at.y + 19.0))
+		var count := str(thing[1])
+		write(Vector2(left + 15.0, at.y + 29.0), count, 12, HudArt.PRINT)
+		left += HudArt.width_of(count) + 15.0 + gap
 
 
 ## 過場時先不出現，不然會比「天賦點 +1」還早。站在帳本旁邊就換成名牌。
@@ -52,6 +71,6 @@ func _mark_ledger() -> void:
 	var at := LEDGER + Vector2(0, sin(clock * 2.5) * 2.0)
 	var text := "+%d" % Story.talent_points
 	var tip := PackedVector2Array([at + Vector2(-4, 5), at + Vector2(4, 5), at + Vector2(0, 10)])
-	draw_colored_polygon(tip, GOLD)
-	draw_rect(Rect2(at - Vector2(12, 9), Vector2(24, 14)), GOLD)
-	write_center(Rect2(at + Vector2(-12, 2), Vector2(24, 12)), text, 11, INK)
+	draw_colored_polygon(tip, HudArt.INK)
+	HudArt.panel(self, &"plate_on", Rect2(at - Vector2(15, 13), Vector2(30, 19)))
+	write_center(Rect2(at + Vector2(-15, 1), Vector2(30, 12)), text, 11, HudArt.GOLD)

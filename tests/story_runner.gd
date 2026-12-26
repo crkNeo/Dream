@@ -2,7 +2,7 @@ extends Node
 ## 故事流程的自動檢查：三種選擇各走一次完整的第一晚，再驗第二晚和驚醒。
 ## 結果寫到 tests/output/result_story.txt，截圖存成 story_*.png。
 
-const EXPECTED_CHECKS := 185
+const EXPECTED_CHECKS := 292
 const OUT := "res://tests/output/"
 
 var _lines: Array[String] = []
@@ -24,7 +24,8 @@ func _run() -> void:
 	var is_safe := Story.save_path == ""
 	Story.is_testing = true
 	Story.travelled.connect(func(path: String) -> void: _went = path)
-	# -- story、-- menus、-- gear、-- shelf、-- nights、-- jobs 只跑一部分，可以同時跑。
+	# -- story、-- menus、-- gear、-- shelf、-- nights、-- jobs、-- verdict、
+	# -- kings、-- late、-- overture 只跑一部分，可以同時跑。
 	var parts := OS.get_cmdline_user_args()
 	if parts.is_empty() or "story" in parts:
 		await _test_story()
@@ -37,6 +38,14 @@ func _run() -> void:
 		await ShelfCheck.new(self).all()
 	if parts.is_empty() or "nights" in parts:
 		await NightCheck.new(self).all()
+	if parts.is_empty() or "verdict" in parts:
+		await VerdictCheck.new(self).rules()
+	if parts.is_empty() or "kings" in parts:
+		await VerdictCheck.new(self).kings()
+	if parts.is_empty() or "late" in parts:
+		await LateCheck.new(self).all()
+	if parts.is_empty() or "overture" in parts:
+		await OvertureCheck.new(self).all()
 	if parts.is_empty() or "jobs" in parts:
 		await JobCheck.new(self).all()
 	var is_untouched := is_safe and FileAccess.get_modified_time(place) == mine
@@ -140,6 +149,20 @@ func _fell(enemy: TdEnemy) -> void:
 	enemy.receive(hit, Vector2.RIGHT)
 
 
+## 王停下來之後，快轉到選完、話說完。
+func _pick_side(side: TdVerdict.Side) -> void:
+	var verdict := _room.story.verdict
+	for index: int in 3000:
+		if not verdict.is_busy():
+			return
+		verdict.held = [false, false]
+		verdict.held[side] = verdict.stage == TdVerdict.Stage.CHOICE and verdict._time > 0.1
+		verdict.advance(0.02)
+		_room.player.tick(0.02)
+		if index % 200 == 0:
+			await _frames(1)
+
+
 ## 整晚走一遍：開場、客人、單子、入夢、門、王、去留、天亮、第二晚。
 func _test_night(fate: DreamRecord.Fate) -> void:
 	var title := _names(fate)
@@ -175,13 +198,17 @@ func _test_night(fate: DreamRecord.Fate) -> void:
 	_check("%s：地圖的門通往王" % title, _room.boss != null and not _room.finished)
 	_went = ""
 	_fell(_room.boss)
+	# 歸還是在王面前放下燈，清除和收押是先舉起燈。
+	var is_spared := fate == DreamRecord.Fate.RETURNED
+	await _pick_side(TdVerdict.Side.SPARE if is_spared else TdVerdict.Side.STRIKE)
 	player.place(_room.exit_marker.ground)
 	_room.advance(0.016)
 	await _until(func() -> bool: return _went == Story.SHOP)
-	_check("%s：打倒王就帶著夢回鋪子" % title, Story.phase == Story.Phase.CHOOSING)
+	_check("%s：選完就帶著夢回鋪子" % title, Story.phase == Story.Phase.CHOOSING)
 	await _open_shop()
-	await _until(func() -> bool: return _shop.choice.visible)
-	_shop.choice.close(fate)
+	if not is_spared:
+		await _until(func() -> bool: return _shop.choice.visible)
+		_shop.choice.close(fate)
 	await _until(func() -> bool: return Story.night == 2 and _shop.guest != null)
 	await _frames(3)
 	var record := Story.records[0]
@@ -281,9 +308,7 @@ func _test_input() -> void:
 	await _seconds(0.5)
 	var is_kept := Story.job != null and plain_count() == 2
 	_check("連按 F 不會把手上的單子蓋掉", is_kept, "牆上剩 %d 張" % Story.board.size())
-	while _shop.talk.visible:
-		_shop.talk.advance()
-		await _frames(1)
+	await _finish_talk()
 	var asked := Commission.main(&"ines")
 	_shop.choice.ask(asked)
 	await _seconds(1.0)
@@ -345,9 +370,47 @@ func _test_upgrades() -> void:
 	_press(KEY_ESCAPE)
 	await _frames(3)
 	_check("按 Esc 離開改造台，可以繼續走", not _shop.is_viewing() and not _shop.is_busy)
+	await _test_lessons()
 	Story.accept(Commission.main(&"ines"))
 	await _open_dream()
 	_check_powers(_room.player)
+
+
+## 下排用按鍵選到放下燈的 Ines 那一招，半價學起來。
+func _test_lessons() -> void:
+	var fates := {
+		&"ines": DreamRecord.Fate.RETURNED, &"paul": DreamRecord.Fate.CLEARED,
+		&"theo": DreamRecord.Fate.KEPT,
+	}
+	for who: StringName in fates:
+		var record := DreamRecord.new()
+		record.client_id = who
+		record.is_main = true
+		record.fate = fates[who]
+		record.night = 2
+		Story.records.append(record)
+	Story.money = 100
+	_shop.interact(&"bench")
+	await _seconds(0.5)
+	for key: Key in [KEY_S, KEY_A, KEY_A, KEY_A]:
+		_press(key)
+		await _frames(2)
+	var bench: UpgradeView = _shop.upgrades
+	var is_right := bench.id_of(bench.index) == &"chase" and "半價" in bench.words()
+	await _shot("16_lessons")
+	_press(KEY_F)
+	await _frames(2)
+	_press(KEY_F)
+	await _frames(2)
+	is_right = is_right and Story.learned == [&"chase"] and Story.money == 10
+	_press(KEY_W)
+	await _frames(2)
+	is_right = is_right and bench.index == 0
+	_press(KEY_ESCAPE)
+	await _frames(3)
+	_check("改造台下排學得到錯過的招，放下燈半價，不會買兩次", is_right, "剩 %d 元" % Story.money)
+	Story.records.resize(1)
+	Story.learned.clear()
 
 
 func _check_powers(player: TdPlayer) -> void:
@@ -637,7 +700,7 @@ func _test_save() -> void:
 	is_kept = Story.load_game() and Story.level_of(&"bell") == 2 and Story.money == 80
 	is_kept = is_kept and Story.talents.taken == [&"fear_0"] and Story.talent_points == 1
 	var after := Story.board.map(func(job: Commission) -> String: return job.note)
-	_check("技能級數、天賦和牆上的單子都記得", is_kept and before == after and after.size() == 4)
+	_check("技能級數、天賦和牆上的單子都記得", is_kept and before == after and after.size() == 3)
 	_test_bad_saves(path)
 	Story.save()
 	await _check_start(path)
@@ -830,14 +893,24 @@ func _test_walls() -> void:
 func _take_pictures() -> void:
 	Story.reset()
 	await _open_shop()
-	await _seconds(1.6)
+	await _until_seconds(func() -> bool: return _shop.talk.visible, 6.0)
+	await _seconds(1.4)
+	await _shot("0_wake_up")
+	await _finish_talk()
+	await _until_seconds(func() -> bool: return _shop.ticket.visible, 6.0)
+	await _seconds(0.8)
 	await _shot("1_my_ticket")
 	_shop.ticket.close(0)
-	await _seconds(0.2)
-	while _shop.talk.visible:
-		_shop.talk.advance()
-		await _frames(1)
+	await _until_seconds(func() -> bool: return _shop.talk.visible, 6.0)
+	await _finish_talk()
+	# 燈沒點之前，鋪子是暗的，只碰得到燈，也不會有人來。
+	await _seconds(2.0)
+	await _shot("1b_dark_shop")
+	var is_right := _shop.guest == null and _shop.near == &"lamp" and _shop.spots().size() == 1
+	_press(KEY_F)
 	await _until_seconds(func() -> bool: return _shop.guest != null, 8.0)
+	is_right = is_right and _shop.is_lit and _shop.modulate == Color.WHITE
+	_check("第一晚：把燈點亮，客人才進門", is_right, str(_shop.near))
 	await _seconds(1.2)
 	_shop.hero.place(Vector2(180, 160))
 	await _seconds(0.2)
@@ -849,13 +922,13 @@ func _take_pictures() -> void:
 	_shop.interact(&"guest")
 	await _seconds(1.4)
 	await _shot("4_talk_ines")
-	for index: int in 6:
+	for index: int in 2:
 		_shop.talk.advance()
 	await _seconds(1.2)
 	await _shot("5_talk_keeper")
-	while _shop.talk.visible:
-		_shop.talk.advance()
-		await _frames(1)
+	while not _shop.ticket.visible:
+		await _finish_talk()
+		await get_tree().physics_frame
 	await _seconds(1.0)
 	await _shot("6_ticket")
 	_shop.ticket.close(0)
@@ -908,7 +981,7 @@ func _take_pictures() -> void:
 func _finish_talk() -> void:
 	while _shop.talk.visible:
 		_shop.talk.advance()
-		await _frames(1)
+		await get_tree().physics_frame
 
 
 func _seconds(time: float) -> void:

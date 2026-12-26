@@ -88,6 +88,19 @@ func stand(at: Vector2) -> void:
 	place(at)
 
 
+## 演一次就停在最後一格，再回到站著。沒有這個動作的人不演。
+func perform(title: String, seconds := 1.3) -> void:
+	if ShopView.is_instant or not sheet.actions.has(title):
+		return
+	action = title
+	var spent := 0.0
+	while spent < seconds:
+		await get_tree().physics_frame
+		spent += get_physics_process_delta_time()
+		_phase = minf(spent / seconds * 1.4, 0.99)
+	action = "idle"
+
+
 func _shift_to(at: Vector2) -> void:
 	if ShopView.is_instant:
 		return

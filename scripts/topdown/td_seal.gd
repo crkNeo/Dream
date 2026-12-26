@@ -5,6 +5,8 @@ extends Node2D
 const LIFE := 2.4
 const INK := Color(0.2, 0.36, 0.95)
 
+static var _shared: ShaderMaterial
+
 var reach := 48.0
 
 var _age := 0.0
@@ -12,6 +14,11 @@ var _age := 0.0
 
 func _init() -> void:
 	z_index = -3
+	if _shared == null:
+		_shared = ShaderMaterial.new()
+		_shared.shader = preload("res://shaders/dream_ink.gdshader")
+		_shared.set_shader_parameter("noise_tex", TdEffects.NOISE)
+	material = _shared
 
 
 func _process(delta: float) -> void:

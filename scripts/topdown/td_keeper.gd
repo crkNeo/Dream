@@ -40,9 +40,11 @@ func is_warning() -> bool:
 	return not _is_casting and super.is_warning()
 
 
-## 平常用傘打人的動作，只有加護盾時才是舉傘。
+## 平常用傘打人的動作，只有加護盾時才是舉傘。影印機沒有另外畫，兩種都用同一組。
 func show_frame(new_action: String, progress: float) -> void:
-	if not _is_casting and new_action == "windup":
+	if not sheet.actions.has("swing"):
+		super.show_frame(new_action, progress)
+	elif not _is_casting and new_action == "windup":
 		super.show_frame("swing", progress * 0.35)
 	elif not _is_casting and new_action == "strike":
 		super.show_frame("swing", 0.5 + progress * 0.5)
@@ -50,15 +52,19 @@ func show_frame(new_action: String, progress: float) -> void:
 		super.show_frame(new_action, progress)
 
 
+## 舉傘比打人久。不改寫 windup_time，別的地方調過的倍率才不會被蓋掉。
+func _pace() -> float:
+	var is_slow := _is_casting and state == State.WINDUP
+	return super._pace() * (SWING_TIME / CAST_TIME if is_slow else 1.0)
+
+
 func _approach(delta: float, target: TdActor) -> void:
 	_is_casting = false
-	windup_time = SWING_TIME
 	if is_charmed() or not target is TdPlayer:
 		super._approach(delta, target)
 		return
 	if _cast_left <= 0.0 and not _needy().is_empty():
 		_is_casting = true
-		windup_time = CAST_TIME
 		_enter(State.WINDUP)
 		return
 	var front := _nearest_friend()

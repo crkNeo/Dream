@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_data")
 title = "來退貨的人"
+emblem = 7
 max_health = 5000.0
 fade = 0.0
 weak_line = "開錯門了，快打！"

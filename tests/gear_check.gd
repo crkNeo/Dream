@@ -129,7 +129,7 @@ func _check_save() -> void:
 	Story.worn[4] = Gear.roll(rng, 5, 0)
 	while Story.worn[4].base.place != &"pocket":
 		Story.worn[4] = Gear.roll(rng, 5, 3)
-	Gear.give_legend(&"night_shoes")
+	Gear.give_legend(&"night_shoes", true)
 	Story.bits = {&"fear": 3, &"wake": 2}
 	var before := _written()
 	Story.save()
@@ -218,11 +218,32 @@ func _check_chest() -> void:
 	is_right = is_right and Story.bag.size() == 2 and Story.shards == 11 + 2
 	run._check("碎屑加得上詞綴，拆解要按兩次", is_right, "%d 個碎屑" % Story.shards)
 	await _check_pointer(chest)
-	await _keys([KEY_ESCAPE, KEY_ESCAPE])
+	_check_taps(chest)
+	await _keys([KEY_ESCAPE])
 	is_right = not run._shop.is_viewing()
 	Gear.take_off(2)
 	await run._physics(2)
 	run._check("離開木箱，脫掉傳奇就換回來", is_right and run._shop.hero.sheet == Gear.HERO)
+
+
+## 晃滑鼠不出聲；翻一格響一聲，放開按鍵不再響。
+func _check_taps(chest: GearView) -> void:
+	var slide := InputEventMouseMotion.new()
+	var heard := Sounds.count
+	for index: int in 30:
+		slide.position = Vector2(2 + index % 3, 2)
+		run._shop._unhandled_input(slide)
+	var is_right := Sounds.count == heard
+	Sounds._next.clear()
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_D
+	key.keycode = KEY_D
+	var before := chest.index
+	for is_down: bool in [true, false]:
+		key.pressed = is_down
+		run._shop._unhandled_input(key)
+	is_right = is_right and chest.index != before and Sounds.count == heard + 1
+	run._check("介面真的有反應才出聲", is_right, "%d 聲" % (Sounds.count - heard))
 
 
 func _check_pointer(chest: GearView) -> void:
@@ -335,13 +356,16 @@ func _check_trip() -> void:
 	var is_right := room._loot.is_empty() and room.story.loot.size() == fell
 	room.shards = 3
 	await room.story.pass_door()
-	_kill_all(room)
+	run._fell(room.boss)
+	await run._pick_side(TdVerdict.Side.STRIKE)
 	fell += room._loot.size()
 	for loot: TdLoot in room._loot.duplicate():
 		room.player.place(loot.ground)
 		room.advance(0.001)
 	await room.story.pass_door()
-	is_right = is_right and Story.bag.size() == fell and Story.shards == 3
+	# 王倒下掉的夜班鞋直接穿上，其他進木箱。
+	is_right = is_right and Story.bag.size() == fell - 1 and Story.shards == 3
+	is_right = is_right and Story.worn[2].base.id == &"night_shoes_found"
 	var before := _written()
 	Story.reset()
 	is_right = is_right and Story.load_game() and _written() == before

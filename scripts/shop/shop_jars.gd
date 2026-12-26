@@ -1,9 +1,8 @@
 class_name ShopJars
 extends Node2D
-## 架子四欄三列，收押的夢一格一罐，發著光。客人留下的東西裱起來，掛在時鐘旁邊的牆上。
+## 架子四欄三列，收押的夢一格一罐，發著光。
 
 const ORIGIN := Vector3(11, 21.5, 27)
-const ICONS := preload("res://art/skills/gear.png")
 
 var _clock := 0.0
 
@@ -27,12 +26,3 @@ func _draw() -> void:
 		draw_circle(at + Vector2(0, -5), 3.4, Color(tint, 0.9 * pulse))
 		draw_circle(at + Vector2(0, -5.5), 1.5, Color(1.0, 0.95, 0.9, 0.9 * pulse))
 		draw_rect(Rect2(at + Vector2(-3.5, -13), Vector2(7, 2.2)), Color(0.55, 0.38, 0.24))
-	var things := Shelf.things()
-	for index: int in things.size():
-		# 三欄三列，剛好放得下九位客人。
-		var ground := Vector2(ORIGIN.x, 160.0 + index % 3 * 18.0)
-		var height := 89.0 - index / 3 * 17.0
-		var box := Rect2(ShopActor.to_screen(ground) - Vector2(6, height), Vector2(12, 12))
-		draw_rect(box.grow(1.5), Color(0.55, 0.38, 0.24))
-		var size := ICONS.get_height()
-		draw_texture_rect_region(ICONS, box, Rect2(things[index].icon * size, 0, size, size))

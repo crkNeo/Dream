@@ -51,9 +51,32 @@ const FREE_CAP := 0.4
 const SUPPORT_STEP := 0.2
 ## 裝備「閃避後傷害增加」維持多久。
 const RIPOSTE_TIME := 3.0
+## 傳奇「沒剪過的車票」回到幾秒前時，至少剩幾成體力、多久不會受傷。
+const COME_BACK := 0.4
+const COME_BACK_TIME := 1.5
 ## 裝備「受傷時震開敵人」推多遠、多用力。
 const SHOCK_REACH := 80.0
 const SHOCK_PUSH := 260.0
+## 撿到的夜班鞋：影子擋過一次，隔多久才會再來。
+const SHADE_REST := 30.0
+## 送的手電筒：照得到多遠，兩格。
+const NEAR_REACH := 64.0
+## 送的黃傘：閃避後撐多久。
+const COVER_TIME := 3.0
+## 送的外套：剩下的分幾秒扣完，揮打打中一次少扣幾成。
+const BEAR_TIME := 4.0
+const BEAR_EASE := 0.25
+## 撿到的車票：每幾次揮打，昨天的你出手一次。
+const AGAIN_EVERY := 4
+## 薰衣草：睡意剩幾成以上算睡得飽；多久沒受傷才開始恢復。
+const FRESH_LINE := 0.8
+const REST_AFTER := 4.0
+## 彩券最差少幾成。
+const GAMBLE_LOSS := 0.45
+## 燈泡多久亮一次、亮的那一招算多久；站著不動多久才算站穩。
+const CHARGE_REST := 7.0
+const CHARGE_LAST := 1.2
+const STEADY_AFTER := 1.0
 ## 夜班鞋：每走一格，下一擊增加多少，最多多少。
 const STRIDE_STEP := 0.06
 const STRIDE_MAX := 0.6

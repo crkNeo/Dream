@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "單獨夾著的那一張"
+role = "exit"
+layout = "####______####
+####......####
+_...X.......__
+_...........c_
+..............
+.l.........r..
+..............
+......G.......
+..............
+..e.......e...
+_t..........t_
+_l.........l__
+_____....____."
+surface = "brick"
+marking = "none"
+fenced = true

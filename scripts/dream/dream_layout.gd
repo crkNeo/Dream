@@ -11,7 +11,7 @@ const LOW := 5
 const MARGIN := 3
 const MAX_ATTEMPTS := 8
 const LOOP_ATTEMPTS := 4
-const ITERATION_LIMIT := 6000
+const ITERATION_LIMIT := 1500
 const MIN_EXIT_DISTANCE := 28
 const SIDES: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)
@@ -26,7 +26,7 @@ const SURFACES := {"road": 1, "lot": 2, "grass": 3, "brick": 4, "sand": 5, "walk
 const WALK := 6
 const STONE := 7
 const CAR: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
-const TILE_TYPES := {"_": VOID, "#": BUILDING, "t": TREE, "l": LAMP, "c": LOW, "r": LOW}
+const TILE_TYPES := {"_": VOID, "#": BUILDING, "t": TREE, "l": LAMP, "c": LOW, "r": LOW, "b": LOW}
 
 var size := Vector2i.ZERO
 var cells := PackedByteArray()
@@ -35,23 +35,31 @@ var exit_cell := Vector2i.ZERO
 ## 最深處那樣東西的位置，沒有的話是 (-1, -1)。
 var relic_cell := Vector2i(-1, -1)
 var guard_cell := Vector2i.ZERO
+## 主路上的長椅。
+var benches: Array[Vector2i] = []
 var pack_cells: Array[Vector2i] = []
 var shard_cells: Array[Vector2i] = []
 var planks: Dictionary[Vector2i, bool] = {}
 var surfaces := PackedByteArray()
 var markings := PackedByteArray()
 var fenced := PackedByteArray()
+## 每一種用途的區，中間在哪一格。
+var centers: Dictionary[StringName, Vector2i] = {}
 var houses: Array[Rect2i] = []
 ## x、y 是左上角的格子，z 是 0 沿 x 停、1 沿 y 停。
 var cars: Array[Vector3i] = []
 ## 單格矮障礙所在地塊的標線種類，用來決定放什麼。
 var single_places: Dictionary[Vector2i, String] = {}
 var area_count := 0
+## 用了第幾種地形，0 是原本那種。
+var form := 0
 var attempts := 0
 var error := ""
 
 var _theme: DreamTheme
 var _seed := 0
+var _areas := PackedStringArray()
+var _links := PackedStringArray()
 var _generator: GraphBasedGeneratorGrid2D
 var _chunk_of: Dictionary[RoomTemplateGrid2D, DreamChunk] = {}
 var _owner := PackedInt32Array()
@@ -62,9 +70,58 @@ var _linked: Dictionary[Vector2i, bool] = {}
 func begin(theme: DreamTheme, map_seed: int) -> void:
 	_theme = theme
 	_seed = map_seed
+	if not theme.seeds.is_empty():
+		_seed = theme.seeds[posmod(map_seed, theme.seeds.size())]
 	attempts = 0
 	error = ""
 	_next_attempt()
+
+
+## 種子決定是哪一種地形，所以同一個種子永遠是同一張圖。
+func _pick_form() -> void:
+	_areas = _theme.areas.duplicate()
+	_links = _theme.links.duplicate()
+	form = posmod(_seed, _theme.forms.size() + 1)
+	if form == 0:
+		return
+	_links = PackedStringArray()
+	var own := PackedStringArray()
+	for entry: String in _theme.forms[form - 1]:
+		if entry.contains(":"):
+			own.append(entry)
+		else:
+			_links.append(entry)
+	if not own.is_empty():
+		_areas = own
+
+
+## 骨架再打散：岔路改接到同一種區的別處，路中間有時多一段。拼不起來時就不打散。
+func _shuffle_form() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_seed, attempts])
+	var roles: Dictionary[String, String] = {}
+	for entry: String in _areas:
+		roles[entry.get_slice(":", 0)] = entry.get_slice(":", 1)
+	var longer: Array[int] = []
+	for index: int in _links.size():
+		var mark := "~" if _links[index].contains("~") else "-"
+		var from := _links[index].get_slice(mark, 0)
+		var to := _links[index].get_slice(mark, 1)
+		if roles[to] == "branch":
+			var spots: Array[String] = []
+			for area: String in roles:
+				if roles[area] == roles[from]:
+					spots.append(area)
+			_links[index] = spots[rng.randi() % spots.size()] + mark + to
+		elif roles[from] == "path" or roles[to] == "path":
+			longer.append(index)
+	if longer.is_empty() or rng.randf() < 0.4:
+		return
+	var at := longer[rng.randi() % longer.size()]
+	var joint := "~" if _links[at].contains("~") else "-"
+	_areas.append("more:path")
+	_links.append("more" + joint + _links[at].get_slice(joint, 1))
+	_links[at] = _links[at].get_slice(joint, 0) + joint + "more"
 
 
 ## 只有一塊地的固定場地，王的房間用這個。
@@ -73,9 +130,12 @@ func build_arena(theme: DreamTheme, chunk: DreamChunk, map_seed: int) -> void:
 	_seed = map_seed
 	attempts = 1
 	error = ""
-	size = chunk.size() + Vector2i.ONE * MARGIN * 2
+	# 一半的時候左右翻過來，同一隻王的場地也不會每次一樣。
+	var is_flipped := map_seed % 2 == 0
+	var wide := chunk.size()
+	size = (Vector2i(wide.y, wide.x) if is_flipped else wide) + Vector2i.ONE * MARGIN * 2
 	_clear_grids()
-	_stamp_chunk(chunk, Vector2i.ONE * MARGIN, false, 0)
+	_stamp_chunk(chunk, Vector2i.ONE * MARGIN, is_flipped, 0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = map_seed
 	_roughen(rng)
@@ -124,12 +184,15 @@ func type_at(cell: Vector2i) -> int:
 
 func _next_attempt() -> void:
 	attempts += 1
+	_pick_form()
+	if attempts <= LOOP_ATTEMPTS:
+		_shuffle_form()
 	var level := LevelDescriptionGrid2D.new()
 	level.room_template_repeat_mode_default = RoomTemplateRepeatMode.NO_IMMEDIATE
 	level.minimum_room_distance = _theme.spacing
 	_chunk_of.clear()
 	var descriptions: Dictionary[String, RoomDescriptionGrid2D] = {}
-	for entry: String in _theme.areas:
+	for entry: String in _areas:
 		var parts := entry.split(":")
 		if not descriptions.has(parts[1]):
 			descriptions[parts[1]] = _describe(parts[1])
@@ -157,12 +220,12 @@ func _next_attempt() -> void:
 ## 前幾次照設定連接；一直排不出來時，拿掉會繞成圈的連接，保證做得出地圖。
 func _links_for_attempt() -> PackedStringArray:
 	if attempts <= LOOP_ATTEMPTS:
-		return _theme.links
+		return _links
 	var group: Dictionary[String, int] = {}
-	for index: int in _theme.areas.size():
-		group[_theme.areas[index].split(":")[0]] = index
+	for index: int in _areas.size():
+		group[_areas[index].split(":")[0]] = index
 	var kept := PackedStringArray()
-	for entry: String in _theme.links:
+	for entry: String in _links:
 		var ends := entry.split("~") if entry.contains("~") else entry.split("-")
 		var from := group[ends[0]]
 		var to := group[ends[1]]
@@ -204,7 +267,7 @@ func _assemble(layout: LayoutGrid2D) -> bool:
 	_seal_unlinked(layout)
 	_roughen(rng)
 	_smooth()
-	area_count = _theme.areas.size()
+	area_count = _areas.size()
 	if _has_leak() or not _clean_up():
 		return false
 	_dress()
@@ -244,7 +307,9 @@ func _clear_grids() -> void:
 	fenced = PackedByteArray()
 	fenced.resize(cells.size())
 	pack_cells.clear()
+	benches.clear()
 	shard_cells.clear()
+	centers.clear()
 
 
 func _stamp(room: LayoutRoomGrid2D, index: int) -> void:
@@ -254,6 +319,8 @@ func _stamp(room: LayoutRoomGrid2D, index: int) -> void:
 
 func _stamp_chunk(chunk: DreamChunk, corner: Vector2i, is_flipped: bool, index: int) -> void:
 	var lines := chunk.rows()
+	var wide := chunk.size()
+	centers[StringName(chunk.role)] = corner + (Vector2i(wide.y, wide.x) if is_flipped else wide) / 2
 	for y: int in lines.size():
 		for x: int in lines[y].length():
 			var cell := corner + (Vector2i(y, x) if is_flipped else Vector2i(x, y))
@@ -266,6 +333,10 @@ func _stamp_chunk(chunk: DreamChunk, corner: Vector2i, is_flipped: bool, index: 
 			markings[index_of(cell)] = _marking(chunk, Vector2i(x, y), is_flipped)
 			if symbol == "c":
 				single_places[cell] = chunk.marking
+			elif symbol == "b":
+				single_places[cell] = "bench"
+				if chunk.role == "path":
+					benches.append(cell)
 			elif symbol == "r":
 				relic_cell = cell
 			if type != FLOOR:
@@ -519,6 +590,9 @@ func _can_grow(cell: Vector2i) -> bool:
 	for step: Vector2i in RING:
 		if type_at(cell + step) == VOID:
 			continue
+		# 窄板旁邊不長東西，板子才真的窄。
+		if planks.has(cell + step):
+			return false
 		var owner := _owner[index_of(cell + step)]
 		if near >= 0 and owner != near:
 			return false

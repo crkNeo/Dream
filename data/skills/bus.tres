@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/skills/skill_bus.gd" id="2_behavior"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"bus"
+title = "公車折返"
+summary = "小公車穿過敵人開出去，再開回來，來回各撞一次。"
+style = 2
+element = 2
+behavior = ExtResource("2_behavior")
+icon = 9
+power = 1.1
+cooldown = 4.0
+crit_base = 0.07
+panic = 1
+count = 1
+reach = 8.0
+radius = 0.6
+knockback = 60.0
+action = "throw"
+startup = 0.08
+recovery = 0.2
+brand_title = "末班車"
+brand_summary = "回程會帶著撞到的敵人一起走。"

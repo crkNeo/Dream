@@ -105,6 +105,19 @@ def umbrella():
     return finish(s)
 
 
+def uncut():
+    """傳奇：金色底。四個角都在，一個洞也沒有。"""
+    s, c = canvas((.20, .46, .44), (.05, .08, .16)); c.translate(12, 12)
+    for grow, col in ((3.4, (1, .86, .45)), (2.4, (.30, .56, .50))): c.save(); c.rotate(.30); c.rectangle(-8 - grow, -4.6 - grow, 16 + 2 * grow, 9.2 + 2 * grow); c.set_source_rgba(*col, .35); c.fill(); c.restore()
+    c.rotate(.30)
+    for grow, col in ((1.3, INK), (0, (1, .95, .80))): c.rectangle(-8.6 - grow, -5 - grow, 17.2 + 2 * grow, 10 + 2 * grow); c.set_source_rgb(*col); c.fill()
+    c.rectangle(-8.6, -5, 17.2, 2.6); c.set_source_rgb(.78, .28, .24); c.fill()
+    c.set_source_rgb(.44, .30, .30)
+    for y, w in ((-.8, 8), (1.4, 5.4)): c.rectangle(-7, y, w, 1.2); c.fill()
+    c.rectangle(3.4, -1, 3.6, 3.8); c.set_source_rgb(.22, .46, .44); c.fill()
+    return finish(s)
+
+
 def coat():
     s, c = canvas((.52, .36, .14), (.12, .06, .10))
     body = [(8.6, 4.4), (15.4, 4.4), (19.4, 7), (21.8, 15.4), (18.4, 16.4), (17.2, 11.4), (17.6, 21), (6.4, 21), (6.8, 11.4), (5.6, 16.4), (2.2, 15.4), (4.6, 7)]
@@ -132,6 +145,83 @@ def night_shoes():
         c.restore()
     shoe(10, 8.6, .82); shoe(12.6, 16.6, 1.08)
     return finish(s)
+
+
+def lavender():
+    """傳奇：一小束薰衣草，用緞帶綁著。"""
+    s, c = canvas((.36, .26, .58), (.08, .05, .16)); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    stems = ((5.4, 5.6), (9, 3.6), (12.4, 3), (15.8, 3.8), (19, 6))
+    for x, y in stems: line(c, [(12, 17), (x, y + 3)], 2.6, INK); line(c, [(12, 17), (x, y + 3)], 1.2, (.40, .62, .42))
+    for x, y in stems:
+        for grow, col in ((1, INK), (0, None)):
+            for k in range(4):
+                t = k / 4; px, py = x + (12 - x) * t * .5, y + k * 2
+                for side in (-1, 1): c.arc(px + side * .9, py, 1.25 + grow, 0, 7); c.set_source_rgb(*(col or ((.80, .66, 1) if side < 0 else (.58, .42, .86)))); c.fill()
+    for grow, col in ((1, INK), (0, (.36, .56, .38))): poly(c, [(10.6 - grow, 16), (13.4 + grow, 16), (16 + grow, 22 + grow * .6), (8 - grow, 22 + grow * .6)], col)
+    for grow, col in ((.9, INK), (0, (.98, .86, .62))): c.rectangle(9.4 - grow, 15.2 - grow, 5.2 + 2 * grow, 2.4 + 2 * grow); c.set_source_rgb(*col); c.fill()
+    return finish(s)
+
+
+def slip():
+    """傳奇：一張皺掉的彩券，六個號碼圈起來。"""
+    s, c = canvas((.60, .24, .22), (.14, .05, .10)); c.translate(12, 12); c.rotate(-.16)
+    for grow, col in ((1.3, INK), (0, (1, .95, .84))): poly(c, [(-7.4 - grow, -9.4 - grow), (7.4 + grow, -8.8 - grow), (6.8 + grow, 9.4 + grow), (-6.8 - grow, 8.8 + grow)], col)
+    c.rectangle(-7, -8.8, 14, 3.4); c.set_source_rgb(.92, .32, .28); c.fill()
+    for k in range(6):
+        x, y = -4.2 + 4.2 * (k % 3), -2 + 4.6 * (k // 3)
+        c.arc(x, y, 1.8, 0, 7); c.set_source_rgb(*((1, .78, .26) if k in (0, 4) else (.80, .74, .66))); c.fill(); c.set_source_rgb(.62, .16, .18); c.rectangle(x - .5, y - .9, 1, 1.8); c.fill()
+    c.rectangle(-4.8, 6, 9.4, 1); c.set_source_rgb(.60, .44, .42); c.fill()
+    return finish(s)
+
+
+def spare_bulb():
+    """傳奇：換到一半的燈泡，還是好的。"""
+    s, c = canvas((.58, .42, .14), (.12, .06, .12))
+    g = cairo.RadialGradient(12, 9, 2, 12, 9, 12); g.add_color_stop_rgba(0, 1, .92, .6, .75); g.add_color_stop_rgba(1, 1, .8, .4, 0); c.set_source(g); c.paint()
+    icon_bulb(c, 12, 10.4, -.22, 2.35, 1)
+    return finish(s)
+
+
+def headlights():
+    """第九晚的王：黑暗裡的兩盞車燈。只用在血條旁邊。"""
+    s, c = canvas((.16, .16, .26), (.03, .02, .07))
+    for x in (7.6, 16.4):
+        g = cairo.RadialGradient(x, 12, 1, x, 12, 7.5); g.add_color_stop_rgba(0, 1, .97, .8, 1); g.add_color_stop_rgba(1, 1, .8, .4, 0); c.set_source(g); c.paint()
+        c.arc(x, 12, 3.6, 0, 7); c.set_source_rgb(*INK); c.fill()
+        c.arc(x, 12, 2.8, 0, 7); c.set_source_rgb(1, .98, .88); c.fill()
+    c.rectangle(4, 16.6, 16, 2.2); c.set_source_rgb(*INK); c.fill(); c.rectangle(4.6, 16.9, 14.8, 1); c.set_source_rgb(.52, .56, .68); c.fill()
+    return finish(s)
+
+
+def handset():
+    """第十晚的王：拿起來的話筒。只用在血條旁邊。"""
+    s, c = canvas((.26, .22, .50), (.06, .04, .14)); c.translate(12, 12); c.rotate(-.7)
+    for wide, col in ((7, INK), (4.6, (.44, .46, .78))): line(c, [(-6.4, 1.4), (-5, -4.6, 5, -4.6, 6.4, 1.4)], wide * .72, col)
+    for x in (-6.6, 6.6):
+        for grow, col in ((1.2, INK), (0, (.62, .64, .94))): c.rectangle(x - 2.6 - grow, .6 - grow, 5.2 + 2 * grow, 4.4 + 2 * grow); c.set_source_rgb(*col); c.fill()
+    line(c, [(-4.4, -2.8), (-2, -3.9, 2, -3.9, 4.4, -2.8)], .9, (.80, .82, 1))
+    return finish(s)
+
+
+def show_things():
+    """結局放在桌上的東西：同樣的畫法，沒有底框，大四倍。"""
+    global canvas, finish
+    scale, cell = 16, 96
+
+    def canvas(*_colors):
+        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, S * scale, S * scale)
+        c = cairo.Context(surface); c.scale(scale, scale)
+        return surface, c
+
+    def finish(surface):
+        im = Image.frombuffer('RGBa', surface.get_size() if hasattr(surface, 'get_size') else (S * scale, S * scale), bytes(surface.get_data()), 'raw', 'BGRa', 0, 1)
+        return im.convert('RGBA').resize((cell, cell), Image.LANCZOS)
+    makers = (night_shoes, torch, umbrella, coat, uncut, lavender, slip, spare_bulb)
+    strip = Image.new('RGBA', (cell * len(makers), cell))
+    for i, f in enumerate(makers):
+        strip.paste(f(), (i * cell, 0))
+    os.makedirs(OUT + '/../story', exist_ok=True)
+    strip.save(OUT + '/../story/things.png')
 
 
 def dye(name, boot='', sole='', coat=()):
@@ -169,12 +259,13 @@ def dye(name, boot='', sole='', coat=()):
 
 
 if __name__ == '__main__':
-    # 順序就是 GearBase 的 icon，和 tools/make_gear.py 的 BASES 一樣。
-    makers = (wick, pin, lace, ring, stub, dead_bulb, night_shoes, torch, umbrella, coat)
+    # 順序就是 GearBase 的 icon，和 tools/make_gear.py 的 ICONS 一樣。
+    makers = (wick, pin, lace, ring, stub, dead_bulb, night_shoes, torch, umbrella, coat, uncut, lavender, slip, spare_bulb, headlights, handset)
     icons = Image.new('RGB', (S * len(makers), S))
     for i, f in enumerate(makers):
         icons.paste(f(), (i * S, 0))
     icons.save(OUT + '/gear.png')
+    show_things()
     dye('hero_night', 'd23a48', 'fff0dc')
     # 外套的內裡也換，綠色才不會和原本的青綠混在一起。
     green = (('c8995c', '3f9a62'), ('b28348', '2f744c'), ('2f6a6c', '54483c'))

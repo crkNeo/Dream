@@ -24,10 +24,11 @@ func learn(ids: Array[StringName]) -> void:
 			_sums[stat] = total(stat) + stats[stat]
 
 
-## 進夢時把裝備的數值加進來。回傳新的一份，帳本上的不會跟著變。
+## 進夢時把裝備的數值加進來，夢裡的強化再往上加。回傳新的一份，帳本上的不會跟著變。
 func with(extra: Dictionary[StringName, float]) -> Talents:
 	var found := Talents.new()
-	found.learn(taken)
+	found.taken = taken.duplicate()
+	found._sums = _sums.duplicate()
 	for stat: StringName in extra:
 		found._sums[stat] = found.total(stat) + extra[stat]
 	return found

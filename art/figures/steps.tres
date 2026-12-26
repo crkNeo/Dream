@@ -10,15 +10,17 @@ color = ExtResource("2_color")
 normal = ExtResource("3_normal")
 cell = 176
 origin = Vector2(88, 134)
-columns = 23
+columns = 44
 actions = {
-"idle": [0, 4, true],
-"walk": [4, 8, true],
-"run": [12, 6, true],
-"stomp": [18, 10, false],
-"sweep": [28, 9, false],
-"trip": [37, 7, false],
-"down": [44, 4, true]
+"idle": [0, 8, true],
+"walk": [8, 12, true],
+"run": [20, 10, true],
+"stomp": [30, 15, false],
+"sweep": [45, 14, false],
+"trip": [59, 10, false],
+"down": [69, 8, true],
+"bar": [77, 12, false],
+"cower": [89, 9, false]
 }
 lamps = {
 

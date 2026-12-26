@@ -2,20 +2,20 @@
 extends Node
 ## 斜俯視版的自動檢查，結果寫到 tests/output/result_topdown.txt。
 
-const BossBot := preload("res://tests/boss_bot.gd")
+const BossBot := preload("res://scripts/topdown/td_bot.gd")
 const Kit := preload("res://tests/kit.gd")
 const ROOM := preload("res://scenes/topdown_test.tscn")
 const STEP := 1.0 / 60.0
-const MAP_SAMPLES := 10
+const MAP_SAMPLES := 12
 const DREAMS: Array[String] = [
 	"chased", "party", "awake", "tomorrow", "falling", "hospital", "doors",
-	"notes", "office"
+	"notes", "office", "bus", "flower", "lotto", "poles", "road", "home"
 ]
 ## 有正式美術的地圖。
-const PAINTED: Array[int] = [0, 5, 6, 7]
+const PAINTED: Array[int] = [0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 ## 只放在沙地上的東西，別張地圖沒有沙地。
 const SANDY: Array[String] = ["slide", "swing", "horse"]
-const EXPECTED_CHECKS := 237
+const EXPECTED_CHECKS := 449
 const OUTPUT := "res://tests/output"
 
 var _lines: Array[String] = []
@@ -32,13 +32,21 @@ func _ready() -> void:
 
 func _run() -> void:
 	seed(7)
-	# 加上 -- first 或 -- rest 只跑一半，兩邊同時跑比較快。平常不加，全部跑。
+	# 加上 -- first、-- rest、-- mobs、-- kings 或 -- finds 只跑一份，同時跑比較快。平常不加，全部跑。
 	var part := "".join(OS.get_cmdline_user_args())
 	await _open_room()
-	if part != "rest":
+	if part in ["", "first"]:
 		await _run_first()
-	if part != "first":
+	if part in ["", "rest"]:
 		await _run_rest()
+	if part in ["", "mobs"]:
+		await MobCheck.new(self).all()
+	if part in ["", "kings"]:
+		Kit.wear(_player, Kit.DREAM, Kit.DREAM_SPARE)
+		await LateKingCheck.new(self).all()
+	if part in ["", "finds"]:
+		await FindCheck.new(self).all()
+		SoundCheck.new(self).all()
 	await _finish(part)
 
 
@@ -100,6 +108,12 @@ func _run_rest() -> void:
 	_test_boss_fight("只用開場三招也打得倒王", 95.0)
 	Kit.wear(_player, Kit.DREAM, Kit.DREAM_SPARE)
 	ReturnsCheck.new(self).all()
+	await KingCheck.new(self).all()
+	await YesterdayCheck.new(self).all()
+	await AimCheck.new(self).all()
+	await FxCheck.new(self).all()
+	await LegendCheck.new(self).all()
+	Kit.wear(_player, Kit.DREAM, Kit.DREAM_SPARE)
 	_test_switch()
 	await _test_exit_ghosts()
 	_test_path()
@@ -155,6 +169,9 @@ func _open_room() -> void:
 
 ## 停掉自動更新，由測試一格一格推進。
 func _hold() -> void:
+	# 檢查自己決定方向，不要幫忙對準。
+	_player.has_aim_help = false
+	_player.is_stick_aiming = false
 	_player.set_physics_process(false)
 	_room.set_physics_process(false)
 	for enemy: TdEnemy in _room.enemies():
@@ -208,6 +225,7 @@ func _test_dream(theme: DreamTheme) -> void:
 	var shortest := 9999
 	var longest := 0
 	var shapes: Dictionary[PackedByteArray, bool] = {}
+	var forms: Dictionary[int, bool] = {}
 	for map_seed: int in range(1, MAP_SAMPLES + 1):
 		var layout := DreamLayout.new()
 		var begin := Time.get_ticks_msec()
@@ -222,15 +240,20 @@ func _test_dream(theme: DreamTheme) -> void:
 			continue
 		made += 1
 		shapes[layout.cells] = true
+		forms[layout.form] = true
 		var map := TdMap.new()
 		map.apply(layout, theme)
 		map.update_distance(TdMap.cell_center(map.start_cell))
 		shortest = mini(shortest, map.distance_at(map.exit_cell))
 		longest = maxi(longest, map.distance_at(map.exit_cell))
 		map.free()
+	# 最後一段路只有一種走法，用挑過的幾個種子。
+	var is_varied := shapes.size() == made and forms.size() == 4
+	if not theme.seeds.is_empty():
+		is_varied = shapes.size() == theme.seeds.size() and theme.seeds.size() >= 4
 	_check(
-		"「%s」%d 張都走得通、都不一樣" % [theme.title, MAP_SAMPLES],
-		made == MAP_SAMPLES and shapes.size() == made,
+		"「%s」%d 張都走得通、都不一樣，四種地形都有" % [theme.title, MAP_SAMPLES],
+		made == MAP_SAMPLES and is_varied,
 		"成功 %d 張，出口距離 %d 到 %d 格" % [made, shortest, longest]
 	)
 	var average := total / MAP_SAMPLES
@@ -441,11 +464,11 @@ func _test_figures() -> void:
 	var needed: Dictionary[FigureSheet, Array] = {
 		TdRoom.HERO: ["idle", "walk", "attack_1", "attack_2", "attack_3", "dodge", "hurt", "down",
 			"throw", "cast", "whisper"],
-		TdRoom.SHADE: ["idle", "walk", "windup", "strike", "stagger"],
-		TdRoom.BEAST: ["idle", "walk", "windup", "strike", "stagger"],
-		TdRoom.GUARD: ["idle", "walk", "windup", "strike", "stagger"],
-		TdRoom.SHEETS[TdEnemy.Kind.THROWER]: ["idle", "walk", "windup", "strike", "stagger"],
-		TdRoom.SHEETS[TdEnemy.Kind.KEEPER]: [
+		TdPacks.SHEETS[TdEnemy.Kind.SHADE]: ["idle", "walk", "windup", "strike", "stagger"],
+		TdPacks.SHEETS[TdEnemy.Kind.BEAST]: ["idle", "walk", "windup", "strike", "stagger"],
+		TdPacks.SHEETS[TdEnemy.Kind.GUARD]: ["idle", "walk", "windup", "strike", "stagger"],
+		TdPacks.SHEETS[TdEnemy.Kind.THROWER]: ["idle", "walk", "windup", "strike", "stagger"],
+		TdPacks.SHEETS[TdEnemy.Kind.KEEPER]: [
 			"idle", "walk", "windup", "strike", "swing", "stagger"],
 		TdRoom.STEPS: ["idle", "walk", "run", "stomp", "sweep", "trip", "down"],
 	}
@@ -528,7 +551,7 @@ func _clear_enemies() -> void:
 
 ## 在主角旁邊放一隻指定的敵人。
 func _put(offset: Vector2, kind: TdEnemy.Kind) -> TdEnemy:
-	var enemy := _room._spawn_enemy(_player.ground + offset, kind)
+	var enemy := _room.spawn_enemy(_player.ground + offset, kind)
 	enemy.set_physics_process(false)
 	if kind == TdEnemy.Kind.GUARD:
 		_room.guard = enemy
@@ -559,6 +582,8 @@ func _play(seconds: float) -> void:
 			elif child is TdChaser:
 				(child as TdChaser).advance(STEP)
 			elif child is TdTicket or child is TdBell or child is TdStamp or child is TdBlast:
+				child.call(&"advance", STEP)
+			elif child is TdRideBus or child is TdBus:
 				child.call(&"advance", STEP)
 
 
@@ -1898,7 +1923,10 @@ func _test_packs() -> void:
 			if steps < first - 6 and enemy.kind != TdEnemy.Kind.SHADE:
 				is_easy = false
 		is_easy = is_easy and first > 6
-	_check("4 種共用怪和守門的都會出現，開頭只有最簡單的", seen.size() == 5 and is_easy, str(seen))
+	_check(
+		"4 種共用怪、這張地圖的怪和守門的都會出現，開頭只有最簡單的",
+		seen.size() == 6 and is_easy, str(seen),
+	)
 
 
 func _test_chase_alone() -> void:

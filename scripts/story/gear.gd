@@ -28,6 +28,14 @@ static func find_base(id: StringName) -> GearBase:
 	return null
 
 
+## 主線的傳奇：撿到的那一種，或客人送的那一種。
+static func find_legend(pair: StringName, is_gift: bool) -> GearBase:
+	for base: GearBase in RULES.bases:
+		if pair != &"" and base.pair == pair and base.is_gift == is_gift:
+			return base
+	return null
+
+
 static func find_affix(id: StringName) -> AffixData:
 	for affix: AffixData in RULES.affixes:
 		if affix.id == id:
@@ -74,8 +82,13 @@ static func drops(
 ## 夢裡撿到的帶回鋪子。同一張單撿過的不會再給一次。
 static func collect(loot: Dictionary[String, GearItem]) -> void:
 	for id: String in loot:
-		if id not in Story.job.looted:
-			Story.job.looted.append(id)
+		if id in Story.job.looted:
+			continue
+		Story.job.looted.append(id)
+		var base := loot[id].base
+		if base.is_legend:
+			give_legend(base.pair, base.is_gift)
+		else:
 			Story.bag.append(loot[id])
 
 
@@ -124,22 +137,21 @@ static func take_off(slot: int) -> String:
 	return ""
 
 
-static func owns(base: GearBase) -> bool:
-	return (Story.worn + Story.bag).any(
-		func(item: GearItem) -> bool: return item != null and item.base == base
-	)
-
-
-## 拿到傳奇：那一格空著就直接穿上，不然放進木箱。滿了也放，不能弄丟。
-static func give_legend(id: StringName) -> void:
-	var item := GearItem.create(find_base(id))
-	for slot: int in PLACES.size():
-		# 有代價的先放木箱，要不要戴讓玩家自己決定。
-		if item.base.stats.has(&"dull"):
-			break
-		if PLACES[slot] == item.base.place and Story.worn[slot] == null:
+## 拿到傳奇：已經有另一種就原地換掉；那一格空著就直接穿上，不然放進木箱。滿了也放，不能弄丟。
+static func give_legend(pair: StringName, is_gift: bool) -> void:
+	var item := GearItem.create(find_legend(pair, is_gift))
+	for own: GearItem in Story.worn + Story.bag:
+		if own != null and own.base.pair == pair:
+			own.base = item.base
+			return
+	# 有代價的先放木箱，要不要戴讓玩家自己決定。
+	var has_cost := item.base.stats.has(&"dull") or item.base.stats.has(&"near")
+	var slot := PLACES.find(item.base.place)
+	while not has_cost and slot >= 0:
+		if Story.worn[slot] == null:
 			Story.worn[slot] = item
 			return
+		slot = PLACES.find(item.base.place, slot + 1)
 	Story.bag.append(item)
 
 

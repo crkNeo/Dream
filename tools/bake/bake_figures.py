@@ -9,9 +9,9 @@ OUT=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[2
 COLUMNS=44
 F.FIRE=F.t('ffe9a0')
 ONLY=sys.argv[2:]
-def sheet(name,cell,actions,draw):
+def sheet(name,cell,actions,draw,widest=4096):
     if ONLY and name not in ONLY and name!='steps': return
-    F.CELL[:]=cell;P=cell[0];col=min(COLUMNS,4096//P);frames=[];info={};lamps={}
+    F.CELL[:]=cell;P=cell[0];col=min(COLUMNS,widest//P);frames=[];info={};lamps={}
     for act,count,loops,extra in actions:
         info[act]=[len(frames)//8,count,loops]
         for i in range(count):
@@ -41,19 +41,24 @@ lamps = {j(lamps)}
 ''',encoding='utf-8');print(name,A.shape,len(frames))
 if __name__=='__main__':
     OUT.mkdir(parents=True,exist_ok=True)
-    sheet('hero',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('attack_1',9,False,()),('attack_2',9,False,()),('attack_3',10,False,()),('dodge',7,False,()),('hurt',3,False,()),('down',7,False,()),('throw',8,False,()),('cast',9,False,()),('whisper',8,False,())],lambda a,k,y:H.sprite(a,k,y,(104,52,82)))
-    S=[('idle',6,True,()),('walk',8,True,()),('windup',6,False,(True,)),('strike',5,False,(True,)),('stagger',3,False,())]
+    sheet('hero',[104,52,82],[('idle',10,True,()),('walk',12,True,()),('attack_1',14,False,()),('attack_2',14,False,()),('attack_3',16,False,()),('dodge',12,False,()),('hurt',5,False,()),('down',12,False,()),('throw',12,False,()),('cast',14,False,()),('whisper',12,False,()),('kneel',10,False,()),('call',8,True,()),('give',10,False,())],lambda a,k,y:H.sprite(a,k,y,(104,52,82)))
+    S=[('idle',10,True,()),('walk',12,True,()),('windup',10,False,(True,)),('strike',8,False,(True,)),('stagger',6,False,())]
+    GUEST=[('idle',10,True,()),('walk',12,True,()),('talk',10,True,()),('sleep',10,True,()),('give',10,False,()),('weep',10,True,())]
     G={'windup':'wind','stagger':'stag'}
     sheet('shade',[88,44,72],S,lambda a,*r:F.shade_frame(G.get(a,a),*r))
     sheet('guard',[156,78,124],S,lambda a,k,y,g=False:F.shade_frame(G.get(a,a),k,y,g,1.7))
-    sheet('beast',[80,40,58],[('idle',4,True,()),('walk',8,True,()),('windup',5,False,(True,)),('strike',6,True,(True,)),('stagger',3,False,())],lambda a,*r:F.beast_frame({'windup':'wind','strike':'rush','stagger':'stag'}.get(a,a),*r))
+    sheet('beast',[80,40,58],[('idle',8,True,()),('walk',12,True,()),('windup',9,False,(True,)),('strike',10,True,(True,)),('stagger',6,False,())],lambda a,*r:F.beast_frame({'windup':'wind','strike':'rush','stagger':'stag'}.get(a,a),*r))
     sheet('thrower',[92,48,72],S,lambda a,*r:F.mob_frame(F.thrower,G.get(a,a),*r))
-    sheet('keeper',[116,58,96],[('idle',6,True,()),('walk',8,True,()),('windup',6,False,()),('strike',4,False,()),('swing',5,False,(True,)),('stagger',3,False,())],lambda a,*r:F.mob_frame(F.keeper,G.get(a,a),*r))
+    sheet('keeper',[116,58,96],[('idle',10,True,()),('walk',12,True,()),('windup',10,False,()),('strike',8,False,()),('swing',9,False,(True,)),('stagger',6,False,())],lambda a,*r:F.mob_frame(F.keeper,G.get(a,a),*r))
     import ines as I
-    sheet('ines',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('talk',6,True,()),('sleep',6,True,())],I.sprite)
+    sheet('ines',[104,52,82],GUEST,I.sprite)
     import paul as Q
-    sheet('paul',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('talk',6,True,()),('sleep',6,True,())],Q.sprite)
+    sheet('paul',[104,52,82],GUEST,Q.sprite)
     import theo as T
-    sheet('theo',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('talk',6,True,()),('sleep',6,True,())],T.sprite)
+    sheet('theo',[104,52,82],GUEST,T.sprite)
     import grace as K
-    sheet('grace',[104,52,82],[('idle',6,True,()),('walk',8,True,()),('talk',6,True,()),('sleep',6,True,())],K.sprite)
+    sheet('grace',[104,52,82],GUEST,K.sprite)
+    import walt as W
+    sheet('walt',[104,52,82],GUEST,W.sprite)
+    import late_guests as L
+    for who in L.WHO: sheet(who,[104,52,82],GUEST+([('call',12,False,())] if who=='brother' else []),lambda a,k,y,who=who:L.sprite(who,a,k,y))

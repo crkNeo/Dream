@@ -9,3 +9,5 @@ power_step = 0.1
 swing_step = 0.04
 first_cost = 40
 cost_step = 20
+learn_rate = 1.5
+half_rate = 0.5

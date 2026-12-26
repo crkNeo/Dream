@@ -109,6 +109,13 @@ func _begin(next: Move) -> void:
 		_shut_all()
 
 
+## 停下來時，擋路的箱子先收掉，客人和主角才走得過去。
+func _stop() -> void:
+	while not parcels.is_empty():
+		_smash(parcels[0])
+	super._stop()
+
+
 func _enter(next: State) -> void:
 	super._enter(next)
 	if next == State.DEAD:

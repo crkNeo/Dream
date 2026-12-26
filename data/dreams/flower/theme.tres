@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/flower/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/dreams/flower/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/flower/squeeze.tres" id="c_squeeze"]
+[ext_resource type="Resource" path="res://data/dreams/flower/racks.tres" id="c_racks"]
+[ext_resource type="Resource" path="res://data/dreams/flower/cooler.tres" id="c_cooler"]
+[ext_resource type="Resource" path="res://data/dreams/flower/ribbon.tres" id="c_ribbon"]
+[ext_resource type="Resource" path="res://data/dreams/flower/spill.tres" id="c_spill"]
+[ext_resource type="Resource" path="res://data/dreams/flower/cards.tres" id="c_cards"]
+[ext_resource type="Resource" path="res://data/dreams/flower/sink.tres" id="c_sink"]
+[ext_resource type="Resource" path="res://data/dreams/flower/drying.tres" id="c_drying"]
+[ext_resource type="Resource" path="res://data/dreams/flower/last.tres" id="c_last"]
+[ext_resource type="Resource" path="res://data/dreams/flower/arena.tres" id="c_arena"]
+[ext_resource type="Resource" path="res://data/bosses/hands.tres" id="4_boss"]
+[ext_resource type="Resource" path="res://art/figures/hands.tres" id="5_sheet"]
+
+
+[resource]
+script = ExtResource("1_theme")
+title = "開得太滿的花店"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_squeeze"), ExtResource("c_racks"), ExtResource("c_cooler"), ExtResource("c_ribbon"), ExtResource("c_spill"), ExtResource("c_cards"), ExtResource("c_sink"), ExtResource("c_drying"), ExtResource("c_last")])
+areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "left:branch", "right:branch", "side:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-door", "a-left", "b-right", "c-side")
+forms = Array[PackedStringArray]([PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "e:path", "left:branch", "right:branch", "side:branch", "door:exit", "home-a", "a-b", "b-c", "c-d", "d-a", "c-e", "e-door", "b-left", "d-right", "e-side"), PackedStringArray("home-a", "a-b", "b-c", "b-d", "d-door", "c-left", "d-right", "a-side"), PackedStringArray("home-a", "a-b", "a-c", "c-d", "d-door", "b-left", "c-right", "d-side")])
+spacing = 0
+mob = &"bud"
+rule = "花一直長，站在花裡走得慢，揮打會把花打散"
+wears_out = true
+arena = ExtResource("c_arena")
+atlas = ExtResource("3_atlas")
+street = Color(1.0, 0.76, 0.44, 1)
+window = Color(1.0, 0.78, 0.5, 1)
+sky = Color(0.03, 0.04, 0.06, 1)
+edge_depth = 26.0
+boss = ExtResource("4_boss")
+grows_every = 3.5
+boss_sheet = ExtResource("5_sheet")

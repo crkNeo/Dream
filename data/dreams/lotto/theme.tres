@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/lotto/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/chairs.tres" id="c_chairs"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/queue.tres" id="c_queue"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/drums.tres" id="c_drums"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/walls.tres" id="c_walls"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/counter.tres" id="c_counter"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/bin.tres" id="c_bin"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/store.tres" id="c_store"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/last.tres" id="c_last"]
+[ext_resource type="Resource" path="res://data/dreams/lotto/arena.tres" id="c_arena"]
+[ext_resource type="Resource" path="res://data/bosses/mishap.tres" id="4_boss"]
+
+
+[ext_resource type="Resource" path="res://art/figures/mishap.tres" id="5_sheet"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "還沒開獎的彩券行"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_chairs"), ExtResource("c_queue"), ExtResource("c_drums"), ExtResource("c_walls"), ExtResource("c_counter"), ExtResource("c_bin"), ExtResource("c_store"), ExtResource("c_last")])
+areas = PackedStringArray("home:start", "a:path", "b:path", "c:path", "d:path", "e:path", "left:branch", "right:branch", "door:exit")
+links = PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-a", "d-e", "e-door", "b-left", "c-right")
+forms = Array[PackedStringArray]([PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-e", "e-door", "b-left", "d-right"), PackedStringArray("home-a", "a-b", "b-c", "b-d", "d-e", "e-door", "c-left", "e-right"), PackedStringArray("home-a", "a-b", "b-c", "c-d", "d-e", "e-b", "d-door", "a-left", "c-right")])
+spacing = 0
+mob = &"ball"
+rule = "先看到自己倒下的影子，事情才發生"
+wears_out = true
+arena = ExtResource("c_arena")
+atlas = ExtResource("3_atlas")
+street = Color(1.0, 0.84, 0.5, 1)
+window = Color(1.0, 0.74, 0.32, 1)
+sky = Color(0.02, 0.045, 0.04, 1)
+edge_depth = 26.0
+boss = ExtResource("4_boss")
+foretells_every = 7.0
+boss_sheet = ExtResource("5_sheet")

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigureSheet" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/topdown/figure_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://art/figures/safe_locks.png" id="2_color"]
+[ext_resource type="Texture2D" path="res://art/figures/safe_locks_normal.png" id="3_normal"]
+
+[resource]
+script = ExtResource("1_sheet")
+color = ExtResource("2_color")
+normal = ExtResource("3_normal")
+cell = 160
+origin = Vector2(62, 114)
+columns = 8
+directions = 1
+actions = {
+"idle": [0, 1, true],
+"shut": [1, 8, true],
+"shake": [9, 8, true],
+"open": [17, 12, false]
+}
+lamps = {
+
+}

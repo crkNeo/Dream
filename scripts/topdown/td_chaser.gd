@@ -15,6 +15,8 @@ var player: TdPlayer
 var delay := 5.0
 var harm := 12.0
 var ground := Vector2.ZERO
+## 主角站在櫃台前讀字時不追。
+var finds: TdFinds
 ## 已經跟上來了，看得到人。
 var is_here := false
 
@@ -53,7 +55,7 @@ func _init() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not Feel.is_frozen():
+	if not Feel.is_frozen() and not (finds != null and finds.is_reading()):
 		advance(delta)
 
 

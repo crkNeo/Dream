@@ -7,6 +7,12 @@ const SPREAD := 12.0
 const SPEED := 420.0
 
 
+func begin() -> void:
+	super.begin()
+	if _is_helped():
+		owner.aim = AimHelp.line(owner, data.reach * TdMap.TILE)
+
+
 func release() -> void:
 	for index: int in count():
 		var part := float(index) / maxf(count() - 1.0, 1.0) - 0.5

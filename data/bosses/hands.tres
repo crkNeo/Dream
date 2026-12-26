@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SongData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/song_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+king = &"hands"
+numbers = Dictionary[StringName, float]({
+&"clap_harm": 15.0,
+&"clap_reach": 250.0,
+&"clap_half": 30.0,
+&"clap_wait": 0.85,
+&"clap_every": 0.62,
+&"snip_harm": 15.0,
+&"snip_reach": 270.0,
+&"snip_half": 19.0,
+&"snip_wait": 0.8,
+&"snip_every": 0.6,
+&"ribbon_harm": 18.0,
+&"ribbon_reach": 250.0,
+&"ribbon_hole": 74.0,
+&"ribbon_wait": 1.35,
+&"petals_harm": 18.0,
+&"petals_reach": 100.0,
+&"petals_wait": 1.15,
+&"petals_every": 1.2
+})
+wide = 26.0
+high = 96.0
+title = "還記得怎麼包花的手"
+emblem = 11
+move_speed = 74.0
+fade = 0.0
+weak_line = "花快掉了，牠去接了，快打！"
+rage_line = "緞帶用完了，換花瓣"
+stomp_count = 2

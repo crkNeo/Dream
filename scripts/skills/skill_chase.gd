@@ -99,8 +99,12 @@ func _hop(target: TdEnemy) -> void:
 	var hit := make_hit(more)
 	if repeats > 0:
 		hit.panic = 1
-	owner.deal(target, hit, owner.aim, 0.08 if is_last else 0.045, 5.0 if is_last else 3.0)
-	_has_felled = _has_felled or not target.is_alive()
+	var stop := 0.08 if is_last else 0.045
+	var has_landed := owner.deal(target, hit, owner.aim, stop, 5.0 if is_last else 3.0)
+	_has_felled = _has_felled or (has_landed and not target.is_alive())
+	if target is TdDouble:
+		# 砍到假的就停在這裡，不會自動換下一個，不然亂按也找得到真的。
+		_targets.resize(_done + 1)
 
 
 ## 敵人背後站不下時，改找旁邊。

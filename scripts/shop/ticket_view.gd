@@ -32,6 +32,8 @@ var _is_sure := false
 func _init() -> void:
 	super()
 	is_grid = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_add_front(_draw_front)
 
 
 func show_mine() -> void:
@@ -144,7 +146,7 @@ func _craft() -> void:
 
 
 func _act_box(card: int) -> Rect2:
-	return Rect2(BOX.position.x + card * 113.0, 300, 109, 30)
+	return Rect2(BOX.position.x + card * 113.0, 301, 109, 30)
 
 
 func _draw() -> void:
@@ -153,9 +155,14 @@ func _draw() -> void:
 	draw_set_transform(Vector2(320, 168 + (1.0 - rise) * 60.0), -0.012, Vector2.ONE)
 	_draw_paper(Rect2(BOX.position - Vector2(320, 168), BOX.size))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_front(on: Control) -> void:
+	if jobs.is_empty() and not is_mine:
+		return
 	for card: int in Gear.SHARDS.size() if _can_craft() else 0:
-		_draw_act(card, rise)
-	write_center(Rect2(0, 350, 640, 20), _hint(), 12, Color(CREAM, rise))
+		_draw_act(on, card)
+	HudArt.hint(on, Vector2(320, 349), _hint(), HudArt.TEXT if _refusal == "" else HudArt.GOLD)
 
 
 func _hint() -> String:
@@ -177,19 +184,16 @@ func _hint() -> String:
 	return words
 
 
-func _draw_act(card: int, rise: float) -> void:
+func _draw_act(on: Control, card: int) -> void:
 	var kind := Gear.SHARDS[card]
 	var box := _act_box(card)
-	var light := (0.4 if jobs[index].refusal(kind) != "" else 1.0) * rise
-	draw_rect(box, Color(0.10, 0.07, 0.13, 0.95 * rise))
-	var is_picked := card == act
-	var edge := Color(GOLD, rise) if is_picked else Color(CREAM, light * 0.35)
-	draw_rect(box, edge, false, 2.0 if is_picked else 1.0)
+	var light := 0.45 if jobs[index].refusal(kind) != "" else 1.0
+	HudArt.button(on, box, card == act, light)
 	var title := "%s碎屑 %d" % [Gear.SHARD_NAMES[kind], Story.bits.get(kind, 0)]
 	var tint := Color(Gear.SHARD_TINTS[kind], light)
-	write_center(Rect2(box.position + Vector2(0, 13), box.size), title, 11, tint)
-	var below := Rect2(box.position + Vector2(0, 26), box.size)
-	write_center(below, SHARD_WORDS[kind], 9, Color(CREAM, light * 0.8))
+	HudArt.center(on, Rect2(box.position + Vector2(0, 13), box.size), title, 11, tint)
+	var below := Rect2(box.position + Vector2(0, 25), box.size)
+	HudArt.center(on, below, SHARD_WORDS[kind], 9, Color(CREAM, light * 0.8))
 
 
 func _draw_paper(box: Rect2) -> void:
@@ -233,7 +237,7 @@ func _draw_paper(box: Rect2) -> void:
 		_field(left + Vector2(0, 134), "抵押品", "")
 		_field(left + Vector2(0, 164), "期　限", "")
 		_scratch(left + Vector2(62, 164))
-		_stamp(left + Vector2(212, 206), "代班")
+		stamp(left + Vector2(212, 206), "代班")
 		return
 	_field(left + Vector2(0, 98), "立票人", job.client)
 	_field(left + Vector2(0, 118), "抵押品", _pledge_of(job))
@@ -242,7 +246,7 @@ func _draw_paper(box: Rect2) -> void:
 	_field(left + Vector2(0, 178), "深　度", _depth_of(job))
 	write_wrapped(Rect2(left + Vector2(0, 200), Vector2(180, 40)), "「%s」" % job.note, 12, INK, font)
 	var kind := "生客" if job.is_main else "散客"
-	_stamp(left + Vector2(212, 210), "熟客" if job.client_id in Commission.REGULARS else kind)
+	stamp(left + Vector2(212, 210), "熟客" if job.client_id in Commission.REGULARS else kind)
 
 
 ## 我的當票上有好幾個日期，每個都塗掉了，看不出是什麼。
@@ -287,10 +291,3 @@ func _field(at: Vector2, label: String, value: String) -> void:
 	write(at, label, 11, Color(INK, 0.7), serif())
 	write(at + Vector2(48, 0), value, 14 if value.length() < 14 else 11, INK, serif())
 	draw_line(at + Vector2(46, 5), at + Vector2(244, 5), Color(INK, 0.55), 0.7)
-
-
-func _stamp(at: Vector2, text: String) -> void:
-	var red := Color(0.70, 0.13, 0.16, 0.8)
-	draw_arc(at, 24.0, 0.0, TAU, 40, red, 2.0, true)
-	draw_arc(at, 20.0, 0.0, TAU, 40, red, 0.8, true)
-	write_center(Rect2(at + Vector2(-24, 6), Vector2(48, 20)), text, 15, red, serif())

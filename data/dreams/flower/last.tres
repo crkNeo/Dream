@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DreamChunk" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="1_chunk"]
+
+[resource]
+script = ExtResource("1_chunk")
+title = "沒有人拿的那一束"
+role = "exit"
+layout = "_t_________t_
+####.....####
+####.....####
+_...X......t_
+_............
+.............
+.l........r..
+.............
+......G......
+.............
+t.e......e..t
+_l..........l
+____.....____"
+surface = "walk"
+marking = "none"
+fenced = true

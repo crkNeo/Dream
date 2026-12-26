@@ -23,6 +23,8 @@ var fog_material := ShaderMaterial.new()
 var is_enabled := true
 ## 夢的規則「越來越暗」：除了手上和地上要看得到的光，其他乘上這個。
 var dim := 1.0
+## 月光另外暗。夢本來就黑的時候留多一點，路邊和東西的輪廓才還在。
+var moon_dim := 1.0
 ## 最近的幾盞燈才算影子，其餘只算遠近。低階電腦可以調低。
 var shadow_lights := MAX_LIGHTS
 ## 這個畫面放不下而沒算的燈。
@@ -158,7 +160,7 @@ func tick(
 	var shown := used_count if is_enabled else 0
 	_light_image.set_pixel(COUNT_SLOT, 0, Color(shown, body_count, shadow_lights))
 	_light_image.set_pixel(AMBIENT_SLOT, 0, _ambient * dim)
-	_light_image.set_pixel(AMBIENT_SLOT, 1, _moon * dim)
+	_light_image.set_pixel(AMBIENT_SLOT, 1, _moon * moon_dim)
 	_light_texture.update(_light_image)
 
 	for index: int in body_count:
@@ -169,6 +171,12 @@ func tick(
 	for lamp: DreamLamp in _lamps:
 		if lamp.glow != null:
 			lamp.glow.modulate.a = lamp.power_at(_time) * dim if is_enabled else 0.0
+
+
+## lit 是提燈還剩多少，gloom 是這個夢本來有多黑。
+func darken(lit: float, gloom: float) -> void:
+	dim = lit * (1.0 - gloom)
+	moon_dim = lit * sqrt(1.0 - gloom)
 
 
 func set_enabled(value: bool) -> void:

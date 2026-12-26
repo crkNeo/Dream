@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="DreamTheme" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/dream/dream_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/dream/dream_chunk.gd" id="2_chunk"]
+[ext_resource type="Resource" path="res://art/home/atlas.tres" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/dreams/home/start.tres" id="c_start"]
+[ext_resource type="Resource" path="res://data/dreams/home/ines.tres" id="c_ines"]
+[ext_resource type="Resource" path="res://data/dreams/home/paul.tres" id="c_paul"]
+[ext_resource type="Resource" path="res://data/dreams/home/theo.tres" id="c_theo"]
+[ext_resource type="Resource" path="res://data/dreams/home/grace.tres" id="c_grace"]
+[ext_resource type="Resource" path="res://data/dreams/home/walt.tres" id="c_walt"]
+[ext_resource type="Resource" path="res://data/dreams/home/mara.tres" id="c_mara"]
+[ext_resource type="Resource" path="res://data/dreams/home/oscar.tres" id="c_oscar"]
+[ext_resource type="Resource" path="res://data/dreams/home/lena.tres" id="c_lena"]
+[ext_resource type="Resource" path="res://data/dreams/home/former.tres" id="c_former"]
+[ext_resource type="Resource" path="res://data/dreams/home/door.tres" id="c_door"]
+[ext_resource type="Resource" path="res://data/dreams/home/arena.tres" id="c_arena"]
+[ext_resource type="Resource" path="res://data/bosses/call.tres" id="4_boss"]
+
+[ext_resource type="Resource" path="res://art/figures/call.tres" id="5_sheet"]
+
+[resource]
+script = ExtResource("1_theme")
+title = "走到哥哥家的路"
+chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_ines"), ExtResource("c_paul"), ExtResource("c_theo"), ExtResource("c_grace"), ExtResource("c_walt"), ExtResource("c_mara"), ExtResource("c_oscar"), ExtResource("c_lena"), ExtResource("c_former"), ExtResource("c_door")])
+areas = PackedStringArray("start:start", "ines:ines", "paul:paul", "theo:theo", "grace:grace", "walt:walt", "mara:mara", "oscar:oscar", "lena:lena", "former:former", "door:exit")
+links = PackedStringArray("start-ines", "ines-paul", "paul-theo", "theo-grace", "grace-walt", "walt-mara", "mara-oscar", "oscar-lena", "lena-former", "former-door")
+seeds = PackedInt32Array(1, 4, 5, 7, 10)
+spacing = 0
+rule = "走過每位客人的地方，盡頭是門口亮著燈的家"
+arena = ExtResource("c_arena")
+atlas = ExtResource("3_atlas")
+street = Color(1, 0.76, 0.44, 1)
+window = Color(0.62, 0.82, 1, 1)
+sky = Color(0.03, 0.035, 0.07, 1)
+edge_depth = 26.0
+boss = ExtResource("4_boss")
+boss_sheet = ExtResource("5_sheet")

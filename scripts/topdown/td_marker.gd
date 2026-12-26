@@ -4,7 +4,11 @@ extends Node2D
 
 var ground := Vector2.ZERO
 var is_exit := false
-var is_open := false
+var is_open := false:
+	set(value):
+		if value and not is_open:
+			Sounds.play(&"gate_open")
+		is_open = value
 ## 有場景美術時用圖，沒有就畫簡單的形狀。
 var atlas: DreamAtlas
 var sheet_material: ShaderMaterial

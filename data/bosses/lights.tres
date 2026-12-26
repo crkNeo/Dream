@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SongData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/song_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+king = &"lights"
+numbers = Dictionary[StringName, float]({
+&"far_harm": 20.0,
+&"far_wait": 1.0,
+&"far_count": 2.0,
+&"beam_harm": 15.0,
+&"beam_reach": 290.0,
+&"beam_half": 15.0,
+&"beam_wait": 0.95,
+&"beam_every": 1.05,
+&"brake_harm": 15.0,
+&"brake_reach": 290.0,
+&"brake_half": 16.0,
+&"brake_wait": 0.9,
+&"brake_every": 0.7
+})
+wide = 28.0
+high = 108.0
+title = "以為還很遠"
+emblem = 14
+move_speed = 80.0
+fade = 0.0
+weak_line = "熄火了，快打！"
+rage_line = "另一邊也有燈"
+stomp_count = 2

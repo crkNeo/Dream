@@ -18,8 +18,6 @@ extends Resource
 ## 超時之後敵人的傷害變幾倍。
 @export var late_harm := 1.5
 @export var affixes: Array[JobAffix] = []
-## 第幾晚起，留在鋪子裡的東西可以拿下來穿。
-@export var legend_night := 9
 
 
 func find(id: StringName) -> JobAffix:

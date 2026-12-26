@@ -10,6 +10,8 @@ const DIRECTIONS := 8
 ## 腳底在格子裡的位置。
 @export var origin := Vector2.ZERO
 @export var columns := 44
+## 圖裡存了幾個方向。不會轉身的東西只存 1 個，省七份顯示記憶體。
+@export var directions := DIRECTIONS
 ## 動作名稱 → [起始格, 格數, 是否循環]。
 @export var actions := {}
 ## 動作名稱 → 每一格的提燈位置 [右, 前, 高]。沒有提燈的角色是空的。
@@ -32,9 +34,14 @@ static func direction_of(aim: Vector2) -> int:
 	return posmod(roundi((aim.angle() + PI * 0.25) / (PI * 0.25)), DIRECTIONS)
 
 
+## 反過來：第幾個方向，換成地面方向。
+static func aim_of(direction: int) -> Vector2:
+	return Vector2.from_angle((direction - 1) * PI * 0.25)
+
+
 func region(action: String, frame: int, direction: int) -> Rect2:
 	var first: int = actions[action][0]
-	var index := (first + frame) * DIRECTIONS + direction
+	var index := (first + frame) * directions + direction % directions
 	var at := Vector2(index % columns, index / columns) * cell
 	return Rect2(at, Vector2.ONE * cell)
 
@@ -44,7 +51,7 @@ func lamp_at(action: String, frame: int, direction: int) -> Vector3:
 	var spots: Array = lamps.get(action, [])
 	if spots.is_empty():
 		return Vector3(0, 0, 15)
-	var spot: Array = spots[frame * DIRECTIONS + direction]
+	var spot: Array = spots[frame * directions + direction % directions]
 	var right: float = spot[0]
 	var front: float = spot[1]
 	return Vector3((right + front) * 0.7071, (front - right) * 0.7071, maxf(spot[2], 6.0))

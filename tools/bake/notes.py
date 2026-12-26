@@ -254,6 +254,21 @@ def relic():
         m.cyl(q(.4,17),q(5,15.6),.45,.45,'9a6a10',weight=3);m.cyl(q(5,15.6),q(10,11.2),.45,.45,'9a6a10',weight=3);m.cyl(q(10,11.2),q(15,1),.45,.45,'9a6a10',weight=3)
     for x,c in((14,'5f7f8c'),(19,'5f7f8c')): m.ball((x,8,1.2),(1.9,4,1.2),c,'LEAF',rough=.9);m.ball((x,6.6,2.4),(1.8,2,1),dk(c,.8),rough=.9)
     return m
+def king_umbrella(turn=0.,down=False):
+    """王撐著的黃傘。turn 轉幾度，連著放就是在轉；down 是掉在地上。"""
+    m=Model(43);K=1.75;A,C=((.52,.52,.68),(-12,-12,7)) if down else ((0,0,1),(0,0,50))
+    U,V=((.707,-.707,0),(-.48,-.48,.735)) if down else ((1,0,0),(0,1,0));P=lambda t:tuple(C[i]+A[i]*t*K for i in range(3))
+    for a,b,r0,r1,c in((0,5,17,15.4,'d8a020'),(5,10,15.4,11,'ecb828'),(10,13.4,11,5.6,'f6c838'),(13.4,15,5.6,1,'ffd850')): m.cyl(P(a),P(b),r0*K,r1*K,c,rough=.45)
+    m.cyl(P(14),P(18),1.2,.8,'6a4a3c',weight=3)
+    if not down: m.cyl((0,0,0),(0,0,54),1.3,1.3,'6a4a3c',weight=2);m.cyl((0,0,-3),(0,0,3),2.2,2.2,'4a3228',weight=2)
+    for i in range(8):
+        t=i*math.pi/4+.2+math.radians(turn);q=lambda z,r:tuple(P(z)[k]+(U[k]*math.cos(t)+V[k]*math.sin(t))*r*K for k in range(3))
+        for (z0,r0),(z1,r1) in(((.4,17),(5,15.6)),((5,15.6),(10,11.2)),((10,11.2),(15,1))): m.cyl(q(z0,r0),q(z1,r1),.9,.9,'9a6a10',weight=3)
+    return m
+def king_note():
+    """貼在腳下的便條，上面什麼都沒寫。"""
+    m=Model(44);m.box(-9,9,-9,9,0,.6,'f7e27a',rough=.9);m.box(-9,9,-9,-6,.6,1,'e6c94e',rough=.9);return m
+KING={**{f'king_umbrella_{i}':(lambda i=i:king_umbrella(i*11.25),92,122,46,108) for i in range(4)},'king_umbrella_down':(lambda:king_umbrella(0,True),96,84,48,60),'king_note':(king_note,44,28,22,14)}
 def trace():
     """便條上畫著兩個人撐一把黃傘。"""
     m=Model(42);flat(m,0,0,0,8,.4,'f4ecd4',0)

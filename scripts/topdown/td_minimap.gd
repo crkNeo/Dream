@@ -8,7 +8,7 @@ var map: TdMap
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, BOX), Color(0, 0, 0, 0.45))
+	draw_rect(Rect2(Vector2.ZERO, BOX), Color(0.06, 0.04, 0.1, 0.6))
 	if map == null or map.size == Vector2i.ZERO:
 		return
 	var dot := maxf(1.0, unit() * 1.3)
@@ -17,7 +17,7 @@ func _draw() -> void:
 			var cell := Vector2i(x, y)
 			if map.is_walkable(cell) and map.is_seen(cell):
 				var at := locate(TdMap.cell_center(cell))
-				draw_rect(Rect2(at, Vector2.ONE * dot), Color(0.45, 0.45, 0.65, 0.8))
+				draw_rect(Rect2(at, Vector2.ONE * dot), Color(0.62, 0.58, 0.82, 0.9))
 
 
 ## 一格在小地圖上的大小。

@@ -19,6 +19,7 @@ title = "跟不該夢到的人曖昧"
 chunks = Array[ExtResource("2_chunk")]([ExtResource("c_start"), ExtResource("c_ballroom"), ExtResource("c_bar"), ExtResource("c_sofas"), ExtResource("c_passage"), ExtResource("c_garden"), ExtResource("c_terrace"), ExtResource("c_cloakroom"), ExtResource("c_pool"), ExtResource("c_exit")])
 areas = PackedStringArray("home:start", "hall:hub", "a:path", "b:path", "c:path", "d:path", "left:branch", "right:branch", "door:exit")
 links = PackedStringArray("home-hall", "hall-a", "a-b", "b-c", "c-hall", "hall-d", "d-door", "b-left", "d-right")
+forms = Array[PackedStringArray]([PackedStringArray("home-hall", "hall-a", "hall-b", "hall-c", "c-d", "d-door", "a-left", "b-right"), PackedStringArray("home-a", "a-hall", "hall-b", "b-c", "c-d", "d-door", "hall-left", "c-right"), PackedStringArray("home-a", "a-hall", "hall-b", "b-c", "c-d", "d-hall", "c-door", "a-left", "d-right")])
 spacing = 0
 ground = Color(0.290, 0.141, 0.220, 1)
 ground_alt = Color(0.333, 0.169, 0.251, 1)
